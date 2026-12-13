@@ -61,20 +61,28 @@
     <button id="mute">🔊</button>
   </div>
 
-  <button id="shout" class="hide">📣 HOLD &amp; SHOUT!</button>
+  <button id="shout" class="hide">📣 TAP, THEN SHOUT!</button>
 
   <div id="menu" class="ov">
     <h1>OOF<br>SURVIVORS</h1>
     <div class="stat" id="chal"></div>
     <div id="stages"></div>
     <button class="main" id="play">▶ Play</button>
-    <div class="stat">🪙 <b id="coins">0</b> &nbsp;·&nbsp; 🔥 <span id="streak">1</span> day streak &nbsp;·&nbsp; Best <span id="best">0:00</span></div>
+    <div class="stat">🪙 <b id="coins">0</b> · 🔥 <span id="streak">1</span> · 💀 <span id="best">0</span></div>
     <div class="card" id="quest"></div>
-    <div class="row"><button id="chest">🎁 Chest</button><button id="shopBtn">⬆ Upgrades</button></div>
+    <div class="row"><button id="chest">🎁 Chest</button><button id="shopBtn">⬆ Upgrades</button><button id="setBtn">⚙</button></div>
+  </div>
+
+  <div id="settings" class="ov hide">
+    <h2>Settings</h2>
     <button class="rec" id="rec">🎤 Hold to record your OOF</button>
+    <div class="stat">Your OOF plays when you die, beat a boss, or shout.</div>
     <div id="msg"></div>
-    <button class="small" id="reset">Use default sound</button>
+    <button id="reset">Use default sound</button>
+    <button id="mute2">🔊 Sound on</button>
+    <a href="../#contact"><button>💬 Send feedback</button></a>
     <div class="stat">More: <a href="../oof-runner/">OOF Runner</a> · <a href="../">HyperWumpus</a></div>
+    <button id="setBack">← Back</button>
   </div>
 
   <div id="shop" class="ov hide">
@@ -169,7 +177,7 @@ const recBtn=$("rec"); recBtn.addEventListener("pointerdown",recDown); ["pointer
 $("reset").onclick=()=>{ customSound=null; customBuf=null; try{ localStorage.removeItem("oof_sound"); }catch(e){} msg.textContent="Default sound restored."; tone(420,110,.3,"sawtooth",.15); };
 
 // ---------- Game state ----------
-let stage=1, curStage=1, miniDone=false, bossOut=false, win=false, banner=null, hearts=[], shout=0, shoutHold=false, shoutPeak=0, shoutT0=0, micOK=true, shoutAn=null, shoutSrc=null, shoutBuf=null, shoutFx=null, usedRevive=false;
+let shoutTap=false, stage=1, curStage=1, miniDone=false, bossOut=false, win=false, banner=null, hearts=[], shout=0, shoutHold=false, shoutPeak=0, shoutT0=0, micOK=true, shoutAn=null, shoutSrc=null, shoutBuf=null, shoutFx=null, usedRevive=false;
 let state="menu", t=0, P, enemies=[], shots=[], gems=[], pops=[], parts=[], kills=0, xp=0, lvl=1, spawnAcc=0, fireT=0, orbA=0, shake=0, revived=false, runCoins=0, hordeNext=45;
 let U; // in-run upgrades
 const cam={x:0,y:0};
@@ -196,7 +204,7 @@ const POOL = [
   {n:"Zoomies", d:"+12% move speed", f:()=>U.spd*=1.12},
   {n:"Snack break", d:"+15 max HP and heal 30", f:()=>{ P.max+=15; P.hp=Math.min(P.max,P.hp+30); }},
   {n:"Gem magnet", d:"Pick up gems from farther", f:()=>U.mag+=35},
-  {n:"Orbiting slipper", d:"+1 spinning slipper", f:()=>U.orbit=Math.min(5,U.orbit+1), ok:()=>U.orbit<5}
+  {n:"Orbiting slipper", d:"+1 slipper that spins around you and hurts what it touches", f:()=>U.orbit=Math.min(5,U.orbit+1), ok:()=>U.orbit<5}
 ];
 function offerLevel(){
   state="levelup"; const opts = POOL.filter(o=>!o.ok||o.ok()); const picks=[];
@@ -248,7 +256,7 @@ function fireShout(power){
 async function shoutDown(e){
   if(e) { e.preventDefault(); e.stopPropagation(); }
   if(state!=="play"||shout<100||shoutHold) return;
-  shoutHold=true; shoutPeak=0; shoutT0=performance.now(); $("shout").classList.add("live");
+  shoutTap=false; shoutHold=true; shoutPeak=0; shoutT0=performance.now(); $("shout").classList.add("live");
   try{ const st=await getMic(); const a=ac();
     if(!shoutSrc||shoutSrc.mediaStream!==st){ shoutSrc=a.createMediaStreamSource(st); shoutAn=a.createAnalyser(); shoutAn.fftSize=512; shoutSrc.connect(shoutAn); shoutBuf=new Float32Array(512); }
     micOK=true; }catch(err){ micOK=false; }
@@ -258,8 +266,10 @@ function shoutSample(){
   shoutAn.getFloatTimeDomainData(shoutBuf); let sum=0; for(let i=0;i<shoutBuf.length;i++) sum+=shoutBuf[i]*shoutBuf[i];
   shoutPeak=Math.max(shoutPeak,Math.sqrt(sum/shoutBuf.length));
 }
-function shoutUp(){
-  if(!shoutHold) return; shoutHold=false; $("shout").classList.remove("live");
+function shoutUp(force){
+  if(!shoutHold) return;
+  if(!force && !shoutTap && performance.now()-shoutT0<350){ shoutTap=true; return; }   // quick tap: keep listening for up to 2s
+  shoutTap=false; shoutHold=false; $("shout").classList.remove("live");
   if(state!=="play") return;
   const power = (micOK && shoutPeak>.02) ? Math.min(1,shoutPeak/.2) : .5;   // no mic or silence: medium blast
   fireShout(Math.max(.25,power));
@@ -275,7 +285,7 @@ function update(dt){
   const rate=Math.min(10,(.8+t*.04)*(1+.12*(stage-1)))*(bossOut?.4:1); spawnAcc+=dt*rate; while(spawnAcc>=1){ spawnAcc-=1; spawnEnemy(); }
   if(!miniDone && t>=STAGE_TIME/2){ miniDone=true; spawnBoss(4); }
   if(!bossOut && t>=STAGE_TIME){ bossOut=true; spawnBoss(5); }
-  shoutSample(); if(shoutHold && performance.now()-shoutT0>2500) shoutUp();
+  shoutSample(); if(shoutHold && performance.now()-shoutT0>(shoutTap?2000:2500)) shoutUp(true);
   if(shoutFx){ shoutFx.t-=dt; if(shoutFx.t<=0) shoutFx=null; }
   if(banner){ banner.t-=dt; if(banner.t<=0) banner=null; }
   if(t>=hordeNext && !bossOut){ hordeNext+=45; for(let i=0;i<14;i++) spawnEnemy(); pops.push({x:P.x,y:P.y-60,t:1.4,s:"HORDE!"}); }
@@ -396,7 +406,7 @@ function refreshMenu(){
   buildStages(); $("mute").textContent=muted?"🔇":"🔊";
   $("coins").textContent=S.coins; $("coins2").textContent=S.coins; $("streak").textContent=S.streak; $("best").textContent=S.best+" kills";
   const q=S.quest, done=q.kills>=QUEST_GOAL;
-  $("quest").innerHTML="📅 <b>Daily quest</b>: kill "+QUEST_GOAL+" enemies today<br>Progress: "+Math.min(q.kills,QUEST_GOAL)+" / "+QUEST_GOAL+" · reward "+QUEST_REWARD+" 🪙"+(q.claimed?" ✅":(done?' <button id="claimQ" style="min-width:0;padding:6px 10px;font-size:14px">Claim</button>':""));
+  $("quest").innerHTML="📅 Daily: kill "+QUEST_GOAL+" ("+Math.min(q.kills,QUEST_GOAL)+"/"+QUEST_GOAL+") → "+QUEST_REWARD+" 🪙"+(q.claimed?" ✅":(done?' <button id="claimQ" style="min-width:0;padding:6px 10px;font-size:14px">Claim</button>':""));
   const cq=$("claimQ"); if(cq) cq.onclick=()=>{ S.coins+=QUEST_REWARD; S.quest.claimed=true; save(); refreshMenu(); tone(600,1200,.2,"triangle",.15); };
   const ms=S.chestAt-Date.now(); $("chest").textContent = ms<=0 ? "🎁 Open chest!" : "🎁 "+Math.floor(ms/3600000)+"h "+Math.floor(ms%3600000/60000)+"m";
   $("chest").disabled = ms>0;
@@ -405,13 +415,16 @@ function refreshMenu(){
   $("chal").textContent = urlSeed ? "⚔ Friend challenge: same waves as theirs. Beat their time!" : "";
 }
 $("chest").onclick=()=>{ if(S.chestAt>Date.now()) return; const r=40+Math.floor(Math.random()*41)+5*S.streak; S.coins+=r; S.chestAt=Date.now()+CHEST_MS; save(); refreshMenu(); msg.textContent="Chest: +"+r+" 🪙. Come back in 4 hours!"; tone(600,1200,.2,"triangle",.15); };
+$("setBtn").onclick=()=>{ $("menu").classList.add("hide"); $("settings").classList.remove("hide"); $("mute2").textContent=muted?"🔇 Sound off":"🔊 Sound on"; };
+$("setBack").onclick=()=>{ $("settings").classList.add("hide"); $("menu").classList.remove("hide"); };
+$("mute2").onclick=()=>{ muted=!muted; try{ localStorage.setItem("oofsurv_mute",muted?"1":"0"); }catch(e){} $("mute2").textContent=muted?"🔇 Sound off":"🔊 Sound on"; $("mute").textContent=muted?"🔇":"🔊"; };
 $("shopBtn").onclick=()=>{ $("menu").classList.add("hide"); $("shop").classList.remove("hide"); refreshMenu(); };
 $("shopBack").onclick=()=>{ $("shop").classList.add("hide"); $("menu").classList.remove("hide"); refreshMenu(); };
 for(const k of ["dmg","hp","spd"]) $("u_"+k).onclick=()=>{ const c=costOf(k); if(S.coins>=c){ S.coins-=c; S.up[k]++; save(); refreshMenu(); tone(500,900,.12,"triangle",.12); } };
 $("play").onclick=()=>{ ac(); newRun(curStage); };
 $("next").onclick=()=>{ ac(); newRun(curStage); };
 $("mute").onclick=e=>{ e.stopPropagation(); muted=!muted; try{ localStorage.setItem("oofsurv_mute",muted?"1":"0"); }catch(err){} $("mute").textContent=muted?"🔇":"🔊"; };
-const sb=$("shout"); sb.addEventListener("pointerdown",shoutDown); ["pointerup","pointercancel","pointerleave"].forEach(ev=>sb.addEventListener(ev,shoutUp)); sb.addEventListener("contextmenu",e=>e.preventDefault());
+const sb=$("shout"); sb.addEventListener("pointerdown",shoutDown); ["pointerup","pointercancel"].forEach(ev=>sb.addEventListener(ev,()=>shoutUp())); sb.addEventListener("contextmenu",e=>e.preventDefault());
 $("retry").onclick=()=>{ ac(); newRun(stage); };
 $("toMenu").onclick=()=>{ $("dead").classList.add("hide"); $("menu").classList.remove("hide"); state="menu"; refreshMenu(); };
 $("revive").onclick=()=>{ if(!(ADS.enabled&&!revived)) return; ADS.showRewarded().then(ok=>{ if(!ok) return; revived=true; S.coins-=runCoins; P.hp=P.max/2; P.inv=2; enemies=enemies.filter(e=>(e.x-P.x)**2+(e.y-P.y)**2>200*200); state="play"; $("dead").classList.add("hide"); $("hud").classList.remove("hide"); lastT=performance.now(); }); };
