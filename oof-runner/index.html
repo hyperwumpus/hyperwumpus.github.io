@@ -18,7 +18,8 @@
   button{font:inherit;font-weight:800;font-size:20px;border:0;border-radius:16px;padding:16px 22px;min-height:56px;min-width:220px;background:#2f2561;color:#fff;cursor:pointer}
   button:active{transform:scale(.97)}
   button.main{background:#ffd23f;color:#1b1500}
-  button.rec{background:#ff4f8b}
+  button.rec{background:#ff4f8b;touch-action:none;-webkit-user-select:none;user-select:none}
+  button.rec.live{background:#e11d48;transform:scale(1.04)}
   button.small{font-size:16px;min-height:44px;padding:10px 16px;background:transparent;border:2px solid #2f2561;color:#b9b0e6}
   .big{font-size:64px;font-weight:900;line-height:1}
   #msg{min-height:20px;font-size:14px;color:#ffd23f}
@@ -37,7 +38,7 @@
     <p>Tap to jump. Don't hit anything.<br>When you die, everyone hears <b>your</b> OOF.</p>
     <button class="main" id="play">Play</button>
     <button id="daily">📅 Daily course</button>
-    <button class="rec" id="rec">🎤 Record my OOF</button>
+    <button class="rec" id="rec">🎤 Hold to record your OOF</button>
     <button class="small" id="reset">Use default OOF</button>
     <div id="msg"></div>
     <p id="bestMenu"></p>
@@ -102,47 +103,82 @@ function tone(f1, f2, dur, type, vol){
 function sfxJump(){ tone(300, 620, .12, "square", .08); }
 function sfxPoint(){ tone(880, 1180, .08, "triangle", .06); }
 function defaultOof(){ tone(420, 110, .45, "sawtooth", .22); setTimeout(()=>tone(300, 90, .3, "square", .1), 60); }
+let customBuf = null, micStream = null, micTimer = null;
+const MAX_REC = 4;   // seconds of recording allowed while holding
+function trimBuf(buf){
+  // cut leading silence so the sound hits the instant you die
+  const d = buf.getChannelData(0); let i = 0; const th = 0.02;
+  while(i < d.length && Math.abs(d[i]) < th) i++;
+  i = Math.max(0, i - Math.floor(buf.sampleRate * 0.02));
+  let j = d.length; while(j > i && Math.abs(d[j-1]) < th) j--;
+  j = Math.min(d.length, j + Math.floor(buf.sampleRate * 0.1));
+  if(j - i < buf.sampleRate * 0.1) return buf;
+  const out = ac().createBuffer(1, j - i, buf.sampleRate);
+  out.getChannelData(0).set(d.subarray(i, j));
+  return out;
+}
+async function loadCustom(dataUrl){
+  try{
+    const arr = await (await fetch(dataUrl)).arrayBuffer();
+    const buf = await new Promise((res, rej) => ac().decodeAudioData(arr, res, rej));
+    customBuf = trimBuf(buf);
+  }catch(e){ customBuf = null; }
+}
 function playOof(){
-  if(customSound){
-    try{ const au = new Audio(customSound); au.volume = 1; au.play().catch(defaultOof); return; }catch(e){}
+  if(customBuf){
+    try{ const a = ac(), src = a.createBufferSource(), g = a.createGain(); g.gain.value = 1.4; src.buffer = customBuf; src.connect(g); g.connect(a.destination); src.start(); return; }catch(e){}
   }
   defaultOof();
 }
+if(customSound) loadCustom(customSound);
 
-// ---------- Recording ----------
-async function recordOof(){
-  msg.textContent = "";
-  if(!navigator.mediaDevices || !window.MediaRecorder){ msg.textContent = "Recording isn't supported in this browser. Using the default OOF."; return; }
-  let stream;
-  try{ stream = await navigator.mediaDevices.getUserMedia({audio:true}); }
-  catch(e){ msg.textContent = "Mic blocked. Allow the microphone, or open this over https."; return; }
-  const chunks = []; let mr;
-  try{ mr = new MediaRecorder(stream); }catch(e){ msg.textContent = "Couldn't start recording."; stream.getTracks().forEach(t=>t.stop()); return; }
-  mr.ondataavailable = e => { if(e.data && e.data.size) chunks.push(e.data); };
-  mr.onstop = () => {
-    stream.getTracks().forEach(t=>t.stop());
-    const blob = new Blob(chunks, {type: mr.mimeType || "audio/webm"});
-    const fr = new FileReader();
-    fr.onload = () => {
-      customSound = fr.result;
-      try{ localStorage.setItem("oof_sound", customSound); msg.textContent = "Saved! Here's your OOF:"; }
-      catch(e){ msg.textContent = "Saved for this session only (too big to store)."; }
-      playOof();
-    };
-    fr.readAsDataURL(blob);
-  };
-  $("rec").disabled = true;
-  let n = 3; msg.textContent = "Get ready... " + n;
-  const cd = setInterval(() => {
-    n--;
-    if(n > 0){ msg.textContent = "Get ready... " + n; return; }
-    clearInterval(cd);
-    msg.textContent = "🔴 SAY YOUR OOF!";
-    mr.start();
-    setTimeout(() => { if(mr.state !== "inactive") mr.stop(); $("rec").disabled = false; }, 1400);
-  }, 700);
+// ---------- Recording: hold the button, say it, let go ----------
+let holding = false, mr = null, chunks = [], recStart = 0;
+async function getMic(){
+  if(micStream && micStream.active) return micStream;
+  micStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true}});
+  return micStream;
 }
-function resetOof(){ customSound = null; try{ localStorage.removeItem("oof_sound"); }catch(e){} msg.textContent = "Default OOF restored."; defaultOof(); }
+async function recDown(e){
+  e.preventDefault(); ac();
+  if(holding) return;
+  if(!navigator.mediaDevices || !window.MediaRecorder){ msg.textContent = "Recording isn't supported in this browser. Using the default OOF."; return; }
+  holding = true; msg.textContent = "";
+  let stream;
+  try{ stream = await getMic(); }
+  catch(err){ holding = false; msg.textContent = "Mic blocked. Allow the microphone, then hold the button again."; return; }
+  if(!holding){ return; }                       // let go while the permission prompt was open
+  chunks = [];
+  try{ mr = new MediaRecorder(stream); }catch(err){ holding = false; msg.textContent = "Couldn't start recording."; return; }
+  mr.ondataavailable = ev => { if(ev.data && ev.data.size) chunks.push(ev.data); };
+  mr.onstop = onRecStop;
+  mr.start(); recStart = performance.now();
+  $("rec").classList.add("live"); msg.textContent = "🔴 Recording… let go when done";
+  clearTimeout(micTimer); micTimer = setTimeout(recUp, MAX_REC * 1000);
+}
+function recUp(){
+  if(!holding) return; holding = false; clearTimeout(micTimer);
+  $("rec").classList.remove("live");
+  if(mr && mr.state === "recording"){
+    // keep recording a beat after release so the end of the sound isn't clipped
+    setTimeout(() => { if(mr.state !== "inactive") mr.stop(); }, 250);
+  }
+}
+function onRecStop(){
+  setTimeout(() => { if(micStream && !holding){ micStream.getTracks().forEach(t=>t.stop()); micStream = null; } }, 4000);
+  if(performance.now() - recStart < 700){ msg.textContent = "Too short. Hold the button while you say it."; return; }
+  const blob = new Blob(chunks, {type: mr.mimeType || "audio/webm"});
+  const fr = new FileReader();
+  fr.onload = async () => {
+    customSound = fr.result;
+    await loadCustom(customSound);
+    try{ localStorage.setItem("oof_sound", customSound); msg.textContent = "Saved! Here's your OOF:"; }
+    catch(err){ msg.textContent = "Saved for this session only (too big to store)."; }
+    playOof();
+  };
+  fr.readAsDataURL(blob);
+}
+function resetOof(){ customSound = null; customBuf = null; try{ localStorage.removeItem("oof_sound"); }catch(e){} msg.textContent = "Default OOF restored."; defaultOof(); }
 
 // ---------- Game ----------
 const P = {x:70, y:GY-44, w:40, h:44, vy:0, on:true};
@@ -290,7 +326,10 @@ $("revive").onclick = revive;
 $("share").onclick = share;
 $("retry").onclick = () => { if(performance.now() - deadAt > 500) start(mode); };
 $("toMenu").onclick = () => { dead.classList.add("hide"); menu.classList.remove("hide"); state = "menu"; hud.style.display = "none"; showBest(); };
-$("rec").onclick = recordOof;
+const recBtn = $("rec");
+recBtn.addEventListener("pointerdown", recDown);
+["pointerup","pointercancel","pointerleave"].forEach(ev => recBtn.addEventListener(ev, recUp));
+recBtn.addEventListener("contextmenu", e => e.preventDefault());
 $("reset").onclick = resetOof;
 hud.style.display = "none";
 reset();
