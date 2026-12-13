@@ -1,12 +1,12 @@
 {
- "name": "Toybox Heroes",
- "short_name": "Toybox Heroe",
+ "name": "Toybox Rumble",
+ "short_name": "Toybox",
  "start_url": "./",
  "scope": "./",
  "display": "fullscreen",
  "orientation": "portrait",
- "background_color": "#1b1450",
- "theme_color": "#1b1450",
+ "background_color": "#241659",
+ "theme_color": "#241659",
  "icons": [
   {
    "src": "icon-192.png",
