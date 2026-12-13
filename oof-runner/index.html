@@ -72,7 +72,7 @@ const ADS = {
   showRewarded(){ return Promise.resolve(true); },   // TODO: real rewarded video; resolve true only if watched
   showInterstitial(){ return Promise.resolve(); }    // TODO: real interstitial
 };
-const MORE = [["Top That! (party game)", "../top-that/index.html"]];
+const MORE = [["OOF Survivors", "../oof-survivors/"]];
 
 function dayKey(){ const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 function xmur3(str){ let h = 1779033703 ^ str.length; for(let i=0;i<str.length;i++){ h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h<<13 | h>>>19; } return function(){ h = Math.imul(h ^ h>>>16, 2246822507); h = Math.imul(h ^ h>>>13, 3266489909); return (h ^= h>>>16) >>> 0; }; }
