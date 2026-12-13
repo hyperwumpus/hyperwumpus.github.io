@@ -92,3 +92,13 @@
 @media(max-width:860px){.full-span{flex-basis:100%;width:100%}.demo-columns{gap:18px}.scouter-preview-grid h4{font-size:29px}}
 @media(max-width:620px){.portrait-front,.portrait-back{border-radius:22px 65px 22px 22px}.flip-hint{font-size:8px;padding:8px}.featured .full-span{order:2}.demo-columns,.scouter-preview-grid,.resume-grid{grid-template-columns:1fr}.lead-demo,.demo-result,.scouter-preview{padding:18px}.demo-intro h4{font-size:23px}.demo-columns .btn{width:100%;justify-content:center}.media-card{padding:18px}.media-heading h3{font-size:18px}.media-stage{min-height:230px}.media-stage iframe{min-height:230px}.play-button{font-size:14px;padding:16px}.resume-download{padding:25px}.project-embed-slot iframe{height:580px}.scouter-preview-head{font-size:8px}.scouter-preview-grid h4{font-size:30px}.preview-radar{max-width:230px}}
 @media(prefers-reduced-motion:reduce){.portrait-card{transition:none}.signal{animation:none!important}}
+
+/* OOF Runner card */
+.oof-art{position:relative;min-height:240px;border-radius:18px;overflow:hidden;background:linear-gradient(#241c4a,#1c3a4a);border:1px solid rgba(255,79,139,.35)}
+.oof-ground{position:absolute;left:0;right:0;bottom:0;height:22%;background:#0b0714;border-top:3px solid #ff4f8b}
+.oof-blob{position:absolute;left:18%;bottom:22%;width:44px;height:48px;border-radius:14px 14px 10px 10px;background:#ffd23f;animation:oofhop 1.6s ease-in-out infinite}
+.oof-blob:before{content:"";position:absolute;left:10px;top:14px;width:8px;height:8px;border-radius:50%;background:#0b0714;box-shadow:16px 0 #0b0714}
+.oof-block{position:absolute;right:-40px;bottom:22%;width:32px;height:56px;background:#ff4f8b;animation:ooflide 1.6s linear infinite}
+@keyframes oofhop{0%,35%,100%{transform:translateY(0)}55%{transform:translateY(-78px)}}
+@keyframes ooflide{from{right:-40px}to{right:105%}}
+@media (prefers-reduced-motion:reduce){.oof-blob,.oof-block{animation:none}.oof-block{right:25%}}

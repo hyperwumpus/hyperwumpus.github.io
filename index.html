@@ -102,6 +102,7 @@
       </div>
       <div class="project-filters" role="group" aria-label="Filter projects">
         <button type="button" data-filter="all" aria-pressed="true">All work</button>
+        <button type="button" data-filter="games" aria-pressed="false">Games</button>
         <button type="button" data-filter="business" aria-pressed="false">Business tools</button>
         <button type="button" data-filter="organization" aria-pressed="false">Organization</button>
         <button type="button" data-filter="creator" aria-pressed="false">Creator tools</button>
@@ -109,6 +110,18 @@
       </div>
       <p class="sr-only" id="filter-status" role="status" aria-live="polite"></p>
       <div class="project-list">
+      <article class="card featured oof-project" data-category="games" style="--project-accent:#ff4f8b">
+        <div class="featured-copy">
+          <p class="eyebrow">00 / First game · Playable now</p>
+          <h3>OOF Runner</h3>
+          <p class="project-hook">One tap. Record your own death sound.<br>Beat today's course.</p>
+          <p class="lede">A one-tap runner built in a day with Claude. Jump the blocks, die, and hear your own recorded “OOF.” A new daily course every day, and a share button for your score.</p>
+          <div class="tags"><span>HTML5 canvas</span><span>Web Audio</span><span>Daily seeded course</span></div>
+          <div class="row"><a class="btn btn-primary" href="oof-runner/">Play it now →</a><a class="project-text-link" href="https://github.com/hyperwumpus/hyperwumpus.github.io/tree/main/oof-runner" target="_blank" rel="noopener">View source ↗</a></div>
+          <details><summary>What is this?</summary><p>The first game from the HyperWumpus game studio, an early prototype. Art and sound are placeholders and will be replaced. Microphone recording works on this https page and stays on your device.</p></details>
+        </div>
+        <div class="featured-art oof-art" aria-hidden="true"><div class="oof-blob"></div><div class="oof-block"></div><div class="oof-ground"></div><p class="companion-caption">OOF RUNNER <span>Prototype</span></p></div>
+      </article>
       <article class="card featured leadflow-project" data-category="business" style="--project-accent:#53bbff">
         <div class="featured-copy">
           <p class="eyebrow">01 / Lead response · Local MVP</p>
