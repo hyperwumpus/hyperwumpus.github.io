@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0b0714">
+<title>OOF Survivors</title>
+<meta property="og:title" content="OOF Survivors">
+<meta property="og:description" content="Survive the horde. Every kill plays YOUR voice.">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:#0b0714;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+  #wrap{position:relative;height:100%;display:flex;align-items:center;justify-content:center}
+  #stage{position:relative;height:100%;max-height:100vh;aspect-ratio:9/16;max-width:100vw}
+  canvas{width:100%;height:100%;display:block;background:#1a1330}
+  .ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:18px;text-align:center;background:rgba(11,7,20,.88);overflow:auto}
+  .hide{display:none!important}
+  h1{margin:0;font-size:38px;letter-spacing:1px;color:#ffd23f;text-shadow:3px 3px 0 #ff4f8b}
+  h2{margin:0;font-size:30px;color:#ff4f8b}
+  button{font:inherit;font-weight:800;font-size:17px;border:0;border-radius:14px;padding:12px 18px;min-width:230px;color:#0b0714;background:#fff;cursor:pointer}
+  button:active{transform:scale(.97)}
+  button.main{background:#ffd23f;font-size:22px;padding:15px 24px}
+  button.rec{background:#ff4f8b;color:#fff;touch-action:none}
+  button.rec.live{background:#e11d48;transform:scale(1.05)}
+  button.small{background:transparent;color:#b9b0e6;font-size:14px;min-width:0;padding:6px}
+  button:disabled{opacity:.45}
+  .card{background:#241c4a;border-radius:14px;padding:10px 14px;width:100%;max-width:300px;font-size:14px;color:#d8d2ff}
+  .card b{color:#ffd23f}
+  .row{display:flex;gap:8px;width:100%;max-width:300px}
+  .row button{min-width:0;flex:1;font-size:15px;padding:10px 6px}
+  .pick{background:#241c4a;color:#fff;text-align:left;width:100%;max-width:300px;border:2px solid #ffd23f}
+  .pick small{display:block;font-weight:500;color:#b9b0e6;font-size:13px}
+  #msg{min-height:20px;font-size:14px;color:#ffd23f}
+  .stat{font-size:15px;color:#d8d2ff}
+  a{color:#ffd23f}
+  #hud{position:absolute;left:0;right:0;top:0;padding:8px 10px;pointer-events:none;font-weight:800;text-shadow:2px 2px 0 #000}
+  #bars{height:10px;background:#00000066;border-radius:6px;overflow:hidden;margin-top:4px}
+  #xp{height:100%;width:0;background:#3ddc97}
+  #hpbar{height:8px;background:#00000066;border-radius:6px;overflow:hidden;margin-top:4px;width:50%}
+  #hp{height:100%;width:100%;background:#ff4f8b}
+  #shoutbar{height:8px;background:#00000066;border-radius:6px;overflow:hidden;margin-top:4px;width:50%}
+  #shoutfill{height:100%;width:0;background:#a855f7}
+  #mute{position:absolute;right:8px;top:34px;pointer-events:auto;min-width:0;padding:4px 9px;font-size:18px;background:#00000066;color:#fff;border-radius:10px}
+  #shout{z-index:5;position:absolute;left:50%;bottom:22px;transform:translateX(-50%);min-width:210px;font-size:22px;background:#a855f7;color:#fff;touch-action:none;box-shadow:0 0 24px #a855f7;animation:pulse .7s infinite alternate}
+  #shout.live{background:#e11d48}
+  @keyframes pulse{to{transform:translateX(-50%) scale(1.06)}}
+  #stages{display:flex;gap:6px;width:100%;max-width:300px}
+  #stages button{min-width:0;flex:1;padding:8px 2px;font-size:13px}
+  #stages button.sel{background:#ffd23f}
+  #hudrow{display:flex;justify-content:space-between;font-size:16px}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <canvas id="c" width="360" height="640"></canvas>
+  <div id="hud" class="hide">
+    <div id="hudrow"><span id="hTime">0:00</span><span id="hLvl">Lv 1</span><span id="hKills">0 💀</span></div>
+    <div id="bars"><div id="xp"></div></div>
+    <div id="hpbar"><div id="hp"></div></div>
+    <div id="shoutbar"><div id="shoutfill"></div></div>
+    <button id="mute">🔊</button>
+  </div>
+
+  <button id="shout" class="hide">📣 HOLD &amp; SHOUT!</button>
+
+  <div id="menu" class="ov">
+    <h1>OOF<br>SURVIVORS</h1>
+    <div class="stat" id="chal"></div>
+    <div id="stages"></div>
+    <button class="main" id="play">▶ Play</button>
+    <div class="stat">🪙 <b id="coins">0</b> &nbsp;·&nbsp; 🔥 <span id="streak">1</span> day streak &nbsp;·&nbsp; Best <span id="best">0:00</span></div>
+    <div class="card" id="quest"></div>
+    <div class="row"><button id="chest">🎁 Chest</button><button id="shopBtn">⬆ Upgrades</button></div>
+    <button class="rec" id="rec">🎤 Hold to record your OOF</button>
+    <div id="msg"></div>
+    <button class="small" id="reset">Use default sound</button>
+    <div class="stat">More: <a href="../oof-runner/">OOF Runner</a> · <a href="../">HyperWumpus</a></div>
+  </div>
+
+  <div id="shop" class="ov hide">
+    <h2>Upgrades</h2>
+    <div class="stat">🪙 <b id="coins2">0</b></div>
+    <button id="u_dmg"></button>
+    <button id="u_hp"></button>
+    <button id="u_spd"></button>
+    <button id="shopBack">← Back</button>
+  </div>
+
+  <div id="lvl" class="ov hide">
+    <h2>LEVEL UP!</h2>
+    <div id="picks" style="width:100%;display:flex;flex-direction:column;gap:9px;align-items:center"></div>
+  </div>
+
+  <div id="dead" class="ov hide">
+    <h2 id="dTitle">YOU GOT OOF'D</h2>
+    <div class="stat" id="dSum"></div>
+    <div class="stat" id="dCoins"></div>
+    <button id="revive" class="hide">▶ Revive (watch ad)</button>
+    <button class="main hide" id="next">Next stage →</button>
+    <button class="main" id="retry">Retry</button>
+    <button id="share">Challenge a friend</button>
+    <button id="toMenu">Menu</button>
+  </div>
+</div></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const cv = $("c"), g = cv.getContext("2d"), W = 360, H = 640;
+
+// ---------- Ads (OFF until the no-ads baseline test is done) ----------
+const ADS = { enabled:false, showRewarded(){ return Promise.resolve(true); }, showInterstitial(){ return Promise.resolve(); } };
+
+// ---------- Save data ----------
+function dayKey(){ const d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
+function yesterdayKey(){ const d=new Date(Date.now()-864e5); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
+let S = { coins:0, up:{dmg:0,hp:0,spd:0}, best:0, quest:{day:"",kills:0,claimed:false}, chestAt:0, stage:1, stars:{}, lastDay:"", streak:1 };
+try{ const raw = localStorage.getItem("oofsurv_save"); if(raw) S = Object.assign(S, JSON.parse(raw)); }catch(e){}
+if(S.lastDay !== dayKey()){ S.streak = (S.lastDay === yesterdayKey()) ? (S.streak||0)+1 : 1; S.lastDay = dayKey(); }
+if(S.quest.day !== dayKey()) S.quest = {day:dayKey(), kills:0, claimed:false};
+function save(){ try{ localStorage.setItem("oofsurv_save", JSON.stringify(S)); }catch(e){} }
+save();
+const STAGE_TIME = 300, STAGES = 5;
+let muted=false; try{ muted = localStorage.getItem("oofsurv_mute")==="1"; }catch(e){}
+const QUEST_GOAL = 150, QUEST_REWARD = 60, CHEST_MS = 4*3600*1000;
+const fmt = s => Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+
+// ---------- RNG (same seed = same waves, for challenges) ----------
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const urlStage = parseInt(new URLSearchParams(location.search).get("stage")||"",10)||0;
+const urlSeed = parseInt(new URLSearchParams(location.search).get("seed")||"", 10) || 0;
+let R = Math.random, runSeed = 0;
+
+// ---------- Audio (shares the recording with OOF Runner) ----------
+let actx = null, customSound = null, customBuf = null, micStream = null;
+function ac(){ try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume(); }catch(e){} return actx; }
+function tone(f1,f2,dur,type,vol){ if(muted) return; const a=ac(); if(!a) return; const o=a.createOscillator(), gn=a.createGain(); o.type=type; o.frequency.setValueAtTime(f1,a.currentTime); o.frequency.exponentialRampToValueAtTime(Math.max(30,f2),a.currentTime+dur); gn.gain.setValueAtTime(vol,a.currentTime); gn.gain.exponentialRampToValueAtTime(.001,a.currentTime+dur); o.connect(gn); gn.connect(a.destination); o.start(); o.stop(a.currentTime+dur); }
+function trimBuf(buf){ const d=buf.getChannelData(0); let i=0; const th=.02; while(i<d.length&&Math.abs(d[i])<th) i++; i=Math.max(0,i-Math.floor(buf.sampleRate*.02)); let j=d.length; while(j>i&&Math.abs(d[j-1])<th) j--; j=Math.min(d.length,j+Math.floor(buf.sampleRate*.1)); if(j-i<buf.sampleRate*.1) return buf; const out=ac().createBuffer(1,j-i,buf.sampleRate); out.getChannelData(0).set(d.subarray(i,j)); return out; }
+async function loadCustom(url){ try{ const arr=await(await fetch(url)).arrayBuffer(); const buf=await new Promise((res,rej)=>ac().decodeAudioData(arr,res,rej)); customBuf=trimBuf(buf); }catch(e){ customBuf=null; } }
+try{ customSound = localStorage.getItem("oof_sound"); }catch(e){}
+if(customSound) loadCustom(customSound);
+let lastKillSnd = 0;
+function playKill(){
+  const now = performance.now(); if(now - lastKillSnd < 70) return; lastKillSnd = now;
+  tone(380+Math.random()*120,140,.07,"sawtooth",.035);   // quiet tick; your voice is saved for shouts, deaths and bosses
+}
+function playBigOof(){
+  if(muted) return;
+  if(customBuf){ try{ const a=ac(), s=a.createBufferSource(), gn=a.createGain(); s.buffer=customBuf; gn.gain.value=1.5; s.connect(gn); gn.connect(a.destination); s.start(); return; }catch(e){} }
+  tone(420,110,.45,"sawtooth",.22);
+}
+// hold-to-record
+const MAX_REC = 4; let holding=false, mr=null, chunks=[], recStart=0, micTimer=null;
+const msg = $("msg");
+async function getMic(){ if(micStream&&micStream.active) return micStream; micStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}); return micStream; }
+async function recDown(e){ e.preventDefault(); ac(); if(holding) return;
+  if(!navigator.mediaDevices||!window.MediaRecorder){ msg.textContent="Recording isn't supported here. Using the default sound."; return; }
+  holding=true; msg.textContent=""; let stream;
+  try{ stream=await getMic(); }catch(err){ holding=false; msg.textContent="Mic blocked. Allow the microphone, then hold the button again."; return; }
+  if(!holding) return; chunks=[];
+  try{ mr=new MediaRecorder(stream); }catch(err){ holding=false; msg.textContent="Couldn't start recording."; return; }
+  mr.ondataavailable=ev=>{ if(ev.data&&ev.data.size) chunks.push(ev.data); }; mr.onstop=onRecStop; mr.start(); recStart=performance.now();
+  $("rec").classList.add("live"); msg.textContent="🔴 Recording… let go when done"; clearTimeout(micTimer); micTimer=setTimeout(recUp,MAX_REC*1000); }
+function recUp(){ if(!holding) return; holding=false; clearTimeout(micTimer); $("rec").classList.remove("live"); if(mr&&mr.state==="recording") setTimeout(()=>{ if(mr.state!=="inactive") mr.stop(); },250); }
+function onRecStop(){ setTimeout(()=>{ if(micStream&&!holding){ micStream.getTracks().forEach(t=>t.stop()); micStream=null; } },4000);
+  if(performance.now()-recStart<700){ msg.textContent="Too short. Hold the button while you say it."; return; }
+  const fr=new FileReader(); fr.onload=async()=>{ customSound=fr.result; await loadCustom(customSound); try{ localStorage.setItem("oof_sound",customSound); msg.textContent="Saved! Here's your OOF:"; }catch(err){ msg.textContent="Saved for this session only."; } playBigOof(); };
+  fr.readAsDataURL(new Blob(chunks,{type:mr.mimeType||"audio/webm"})); }
+const recBtn=$("rec"); recBtn.addEventListener("pointerdown",recDown); ["pointerup","pointercancel","pointerleave"].forEach(ev=>recBtn.addEventListener(ev,recUp)); recBtn.addEventListener("contextmenu",e=>e.preventDefault());
+$("reset").onclick=()=>{ customSound=null; customBuf=null; try{ localStorage.removeItem("oof_sound"); }catch(e){} msg.textContent="Default sound restored."; tone(420,110,.3,"sawtooth",.15); };
+
+// ---------- Game state ----------
+let stage=1, curStage=1, miniDone=false, bossOut=false, win=false, banner=null, hearts=[], shout=0, shoutHold=false, shoutPeak=0, shoutT0=0, micOK=true, shoutAn=null, shoutSrc=null, shoutBuf=null, shoutFx=null, usedRevive=false;
+let state="menu", t=0, P, enemies=[], shots=[], gems=[], pops=[], parts=[], kills=0, xp=0, lvl=1, spawnAcc=0, fireT=0, orbA=0, shake=0, revived=false, runCoins=0, hordeNext=45;
+let U; // in-run upgrades
+const cam={x:0,y:0};
+const POPS=["OOF!","AGH","BONK","NOPE","OW","EEP","YEET"];
+const stick={on:false,ox:0,oy:0,x:0,y:0,id:null}, keys={};
+
+function newRun(st){
+  stage = st||curStage; miniDone=false; bossOut=false; win=false; banner={s:"STAGE "+stage,t:1.6}; hearts=[]; shout=0; shoutHold=false; shoutFx=null; usedRevive=false;
+  runSeed = urlSeed || (Math.floor(Math.random()*1e9)+1);
+  R = (urlSeed ? mulberry32(urlSeed) : mulberry32(runSeed));
+  const maxhp = 50 + 10*S.up.hp;
+  P = {x:0,y:0,r:14,hp:maxhp,max:maxhp,inv:0,flash:0,face:1};
+  U = {dmg:2+.4*S.up.dmg, cd:.5, multi:1, spd:110*(1+.06*S.up.spd), mag:55, orbit:0};
+  enemies=[]; shots=[]; gems=[]; pops=[]; parts=[]; kills=0; xp=0; lvl=1; t=0; spawnAcc=0; fireT=.3; orbA=0; shake=0; revived=false; hordeNext=45;
+  state="play"; ["menu","shop","lvl","dead"].forEach(i=>$(i).classList.add("hide")); $("hud").classList.remove("hide");
+}
+const xpNeed = () => 3 + lvl*2;
+
+// ---------- Upgrades ----------
+const POOL = [
+  {n:"Sharper OOFs", d:"+25% damage", f:()=>U.dmg*=1.25},
+  {n:"Rapid OOFs", d:"+20% fire rate", f:()=>U.cd*=.83},
+  {n:"Double shot", d:"+1 projectile", f:()=>U.multi=Math.min(5,U.multi+1), ok:()=>U.multi<5},
+  {n:"Zoomies", d:"+12% move speed", f:()=>U.spd*=1.12},
+  {n:"Snack break", d:"+15 max HP and heal 30", f:()=>{ P.max+=15; P.hp=Math.min(P.max,P.hp+30); }},
+  {n:"Gem magnet", d:"Pick up gems from farther", f:()=>U.mag+=35},
+  {n:"Orbiting slipper", d:"+1 spinning slipper", f:()=>U.orbit=Math.min(5,U.orbit+1), ok:()=>U.orbit<5}
+];
+function offerLevel(){
+  state="levelup"; const opts = POOL.filter(o=>!o.ok||o.ok()); const picks=[];
+  while(picks.length<3 && opts.length){ picks.push(opts.splice(Math.floor(R()*opts.length),1)[0]); }
+  const box=$("picks"); box.innerHTML="";
+  picks.forEach(o=>{ const b=document.createElement("button"); b.className="pick"; b.innerHTML=o.n+"<small>"+o.d+"</small>"; b.onclick=()=>{ o.f(); P.inv=1.5; $("lvl").classList.add("hide"); state="play"; lastT=performance.now(); }; box.appendChild(b); });
+  $("lvl").classList.remove("hide");
+}
+
+// ---------- Update ----------
+const DEFS=[
+  {hp:3,sp:50,r:12,dmg:5,c:"#ff4f8b",g:1},
+  {hp:2,sp:88,r:9,dmg:4,c:"#ff7a3d",g:1},
+  {hp:16,sp:34,r:19,dmg:9,c:"#8a5cff",g:5},
+  {hp:8,sp:44,r:14,dmg:7,c:"#3b82f6",g:3,shield:true},
+  {hp:140,sp:46,r:30,dmg:14,c:"#facc15",g:15},
+  {hp:420,sp:42,r:44,dmg:20,c:"#ef4444",g:30}
+];
+const stageHp = () => 1 + .45*(stage-1), stageSp = () => 1 + .06*(stage-1);
+function spawnEnemy(){
+  if(enemies.length>=230) return;
+  const a=R()*Math.PI*2, d=430, sc=(1+t/60)*stageHp();
+  let type=0; const r=R();
+  if(t>50 && r<.12) type=2; else if(stage>=2 && t>35 && r>.88) type=3; else if(t>20 && r<.35) type=1;
+  const def=DEFS[type];
+  enemies.push({x:P.x+Math.cos(a)*d,y:P.y+Math.sin(a)*d,r:def.r,hp:def.hp*sc,sp:def.sp*stageSp()*(1+Math.min(.5,t/400)),dmg:def.dmg,c:def.c,flash:0,orb:0,type,g:def.g,shield:!!def.shield});
+}
+function spawnBoss(type){
+  const def=DEFS[type], a=R()*Math.PI*2, d=380;
+  enemies.push({x:P.x+Math.cos(a)*d,y:P.y+Math.sin(a)*d,r:def.r,hp:def.hp*stageHp(),sp:def.sp*stageSp(),dmg:def.dmg,c:def.c,flash:0,orb:0,type,g:def.g,shield:false,boss:true});
+  banner={s:type===5?"BOSS!":"MINI-BOSS!",t:2};
+  tone(120,60,.5,"sawtooth",.2);
+}
+function killEnemy(e){
+  kills++; S.quest.kills++; gems.push({x:e.x,y:e.y,v:e.g||1});
+  shout=Math.min(100, shout + (e.boss?25:2.5));
+  for(let i=0;i<(e.boss?20:5);i++) parts.push({x:e.x,y:e.y,vx:(Math.random()-.5)*220,vy:(Math.random()-.5)*220,l:.4,c:e.c});
+  if(Math.random()<.14) pops.push({x:e.x,y:e.y-10,t:.7,s:POPS[Math.floor(Math.random()*POPS.length)]});
+  if(!e.boss && Math.random()<.016) hearts.push({x:e.x+8,y:e.y+8});
+  if(e.boss){ P.hp=P.max; playBigOof(); hearts=[]; if(e.type===5) win=true; } else playKill();
+}
+function fireShout(power){
+  const rad=140+300*power, dmg=15+60*power;
+  for(const e of enemies){ const dx=e.x-P.x, dy=e.y-P.y, d=Math.hypot(dx,dy)||1;
+    if(d<rad+e.r){ e.hp-=e.boss?dmg*.6:dmg; e.flash=.15; if(!e.boss){ e.x+=dx/d*40; e.y+=dy/d*40; } } }
+  shoutFx={t:.5,r:rad}; shake=.3; shout=0; playBigOof();
+  pops.push({x:P.x,y:P.y-30,t:.9,s:power>.7?"MEGA OOF!":"OOF!"});
+}
+async function shoutDown(e){
+  if(e) { e.preventDefault(); e.stopPropagation(); }
+  if(state!=="play"||shout<100||shoutHold) return;
+  shoutHold=true; shoutPeak=0; shoutT0=performance.now(); $("shout").classList.add("live");
+  try{ const st=await getMic(); const a=ac();
+    if(!shoutSrc||shoutSrc.mediaStream!==st){ shoutSrc=a.createMediaStreamSource(st); shoutAn=a.createAnalyser(); shoutAn.fftSize=512; shoutSrc.connect(shoutAn); shoutBuf=new Float32Array(512); }
+    micOK=true; }catch(err){ micOK=false; }
+}
+function shoutSample(){
+  if(!shoutHold||!micOK||!shoutAn) return;
+  shoutAn.getFloatTimeDomainData(shoutBuf); let sum=0; for(let i=0;i<shoutBuf.length;i++) sum+=shoutBuf[i]*shoutBuf[i];
+  shoutPeak=Math.max(shoutPeak,Math.sqrt(sum/shoutBuf.length));
+}
+function shoutUp(){
+  if(!shoutHold) return; shoutHold=false; $("shout").classList.remove("live");
+  if(state!=="play") return;
+  const power = (micOK && shoutPeak>.02) ? Math.min(1,shoutPeak/.2) : .5;   // no mic or silence: medium blast
+  fireShout(Math.max(.25,power));
+}
+function update(dt){
+  t+=dt;
+  let ix=(stick.on?stick.x:0)+((keys.d||keys.ArrowRight?1:0)-(keys.a||keys.ArrowLeft?1:0)), iy=(stick.on?stick.y:0)+((keys.s||keys.ArrowDown?1:0)-(keys.w||keys.ArrowUp?1:0));
+  const m=Math.hypot(ix,iy); if(m>1){ ix/=m; iy/=m; }
+  P.x+=ix*U.spd*dt; P.y+=iy*U.spd*dt; if(Math.abs(ix)>.1) P.face=ix>0?1:-1;
+  P.inv=Math.max(0,P.inv-dt); P.flash=Math.max(0,P.flash-dt); shake=Math.max(0,shake-dt);
+  cam.x=P.x; cam.y=P.y;
+  // spawning
+  const rate=Math.min(10,(.8+t*.04)*(1+.12*(stage-1)))*(bossOut?.4:1); spawnAcc+=dt*rate; while(spawnAcc>=1){ spawnAcc-=1; spawnEnemy(); }
+  if(!miniDone && t>=STAGE_TIME/2){ miniDone=true; spawnBoss(4); }
+  if(!bossOut && t>=STAGE_TIME){ bossOut=true; spawnBoss(5); }
+  shoutSample(); if(shoutHold && performance.now()-shoutT0>2500) shoutUp();
+  if(shoutFx){ shoutFx.t-=dt; if(shoutFx.t<=0) shoutFx=null; }
+  if(banner){ banner.t-=dt; if(banner.t<=0) banner=null; }
+  if(t>=hordeNext && !bossOut){ hordeNext+=45; for(let i=0;i<14;i++) spawnEnemy(); pops.push({x:P.x,y:P.y-60,t:1.4,s:"HORDE!"}); }
+  // auto fire
+  fireT-=dt;
+  if(fireT<=0){
+    let best=null, bd=300*300; for(const e of enemies){ const d=(e.x-P.x)**2+(e.y-P.y)**2; if(d<bd){ bd=d; best=e; } }
+    if(best){ fireT=U.cd; const base=Math.atan2(best.y-P.y,best.x-P.x); for(let i=0;i<U.multi;i++){ const a=base+(i-(U.multi-1)/2)*.2; shots.push({x:P.x,y:P.y,vx:Math.cos(a)*340,vy:Math.sin(a)*340,l:1.1}); } }
+    else fireT=.1;
+  }
+  // shots
+  for(const s of shots){ s.x+=s.vx*dt; s.y+=s.vy*dt; s.l-=dt;
+    for(const e of enemies){ if(e.hp>0 && (e.x-s.x)**2+(e.y-s.y)**2 < (e.r+5)**2){ e.hp-=U.dmg*(e.shield?.25:1); e.flash=.08; s.l=0; break; } } }
+  shots=shots.filter(s=>s.l>0);
+  // orbit
+  orbA+=3*dt;
+  for(let k=0;k<U.orbit;k++){ const a=orbA+k*Math.PI*2/U.orbit, ox=P.x+Math.cos(a)*52, oy=P.y+Math.sin(a)*52;
+    for(const e of enemies){ if(e.hp>0 && e.orb<=0 && (e.x-ox)**2+(e.y-oy)**2<(e.r+9)**2){ e.hp-=U.dmg*1.2; e.flash=.08; e.orb=.35; } } }
+  for(const e of enemies){ e.orb=Math.max(0,e.orb-dt); }
+  // enemies
+  for(const e of enemies){
+    if(e.hp<=0) continue; const dx=P.x-e.x, dy=P.y-e.y, d=Math.hypot(dx,dy)||1; e.x+=dx/d*e.sp*dt; e.y+=dy/d*e.sp*dt; e.flash=Math.max(0,e.flash-dt);
+    if(d<e.r+P.r && P.inv<=0){ P.hp-=e.dmg; P.inv=.7; P.flash=.2; shake=.15; tone(160,60,.12,"square",.12); }
+  }
+  for(let i=enemies.length-1;i>=0;i--){ if(enemies[i].hp<=0){ killEnemy(enemies[i]); enemies.splice(i,1); } }
+  // gems
+  for(let i=gems.length-1;i>=0;i--){ const q=gems[i], dx=P.x-q.x, dy=P.y-q.y, d=Math.hypot(dx,dy);
+    if(d<U.mag){ q.x+=dx/d*260*dt; q.y+=dy/d*260*dt; }
+    if(d<14){ xp+=q.v; gems.splice(i,1); tone(700,1000,.06,"triangle",.05); } }
+  for(let i=hearts.length-1;i>=0;i--){ const h=hearts[i]; if(Math.hypot(P.x-h.x,P.y-h.y)<18){ P.hp=Math.min(P.max,P.hp+P.max*.2); hearts.splice(i,1); tone(500,800,.15,"triangle",.1); pops.push({x:P.x,y:P.y-24,t:.8,s:"+HP"}); } }
+  if(win){ clearStage(); return; }
+  while(xp>=xpNeed()){ xp-=xpNeed(); lvl++; offerLevel(); break; }
+  // fx
+  for(const p of parts){ p.x+=p.vx*dt; p.y+=p.vy*dt; p.l-=dt; } parts=parts.filter(p=>p.l>0);
+  for(const p of pops){ p.y-=30*dt; p.t-=dt; } pops=pops.filter(p=>p.t>0);
+  if(P.hp<=0) die();
+  $("hTime").textContent = bossOut ? "BOSS" : fmt(STAGE_TIME - t); $("hLvl").textContent="Lv "+lvl; $("hKills").textContent=kills+" 💀";
+  $("shoutfill").style.width=shout+"%"; $("shout").classList.toggle("hide",shout<100||state!=="play");
+  $("xp").style.width=Math.min(100,xp/xpNeed()*100)+"%"; $("hp").style.width=Math.max(0,P.hp/P.max*100)+"%";
+}
+function clearStage(){
+  $("shout").classList.add("hide"); state="dead"; shake=.4; hearts=[];
+  const stars = 1 + (kills>=120+30*stage?1:0) + (P.hp>=P.max*.5?1:0);
+  const prev = S.stars[stage]||0; if(stars>prev) S.stars[stage]=stars;
+  if(stage===S.stage && S.stage<STAGES) S.stage++;
+  runCoins = 30*stage + 15*stars + Math.floor(kills/3); S.coins+=runCoins; save();
+  curStage = Math.min(STAGES, stage+1);
+  $("hud").classList.add("hide");
+  $("dTitle").textContent="STAGE "+stage+" CLEAR!";
+  $("dSum").textContent="★".repeat(stars)+"☆".repeat(3-stars)+" · "+fmt(t)+" · "+kills+" kills";
+  $("dCoins").textContent="+"+runCoins+" 🪙  (total "+S.coins+")";
+  $("revive").classList.add("hide"); $("next").classList.toggle("hide", stage>=STAGES);
+  setTimeout(()=>{ if(state==="dead") $("dead").classList.remove("hide"); },700);
+}
+function die(){
+  $("shout").classList.add("hide"); state="dead"; shake=.4; playBigOof(); $("dTitle").textContent="YOU GOT OOF'D"; $("next").classList.add("hide");
+  runCoins=Math.floor(kills/3+t/10); S.coins+=runCoins; const isBest=kills>S.best; if(isBest) S.best=kills; save();
+  $("hud").classList.add("hide");
+  $("dSum").textContent="Stage "+stage+" · lasted "+fmt(t)+" · "+kills+" kills · Lv "+lvl+(isBest?"  🏆 Most kills!":"");
+  $("dCoins").textContent="+"+runCoins+" 🪙  (total "+S.coins+")";
+  $("revive").classList.toggle("hide",!(ADS.enabled&&!revived));
+  setTimeout(()=>{ if(state==="dead") $("dead").classList.remove("hide"); },600);
+}
+
+// ---------- Draw ----------
+function draw(){
+  g.save(); const sx=shake>0?(Math.random()-.5)*10:0, sy=shake>0?(Math.random()-.5)*10:0;
+  g.fillStyle="#1a1330"; g.fillRect(0,0,W,H);
+  g.translate(W/2-cam.x+sx,H/2-cam.y+sy);
+  // grid
+  g.strokeStyle="#2a2050"; g.lineWidth=1; const gs=60, x0=Math.floor((cam.x-W/2)/gs)*gs, y0=Math.floor((cam.y-H/2)/gs)*gs;
+  g.beginPath(); for(let x=x0;x<=cam.x+W/2+gs;x+=gs){ g.moveTo(x,cam.y-H/2-gs); g.lineTo(x,cam.y+H/2+gs); } for(let y=y0;y<=cam.y+H/2+gs;y+=gs){ g.moveTo(cam.x-W/2-gs,y); g.lineTo(cam.x+W/2+gs,y); } g.stroke();
+  if(state!=="menu"&&P){
+    for(const q of gems){ const big=q.v>=15?11:q.v>=5?8:q.v>=3?7:5; g.fillStyle=q.v>=15?"#ff4f8b":q.v>=5?"#facc15":q.v>=3?"#5ec8ff":"#3ddc97"; g.beginPath(); g.moveTo(q.x,q.y-big-1); g.lineTo(q.x+big,q.y); g.lineTo(q.x,q.y+big+1); g.lineTo(q.x-big,q.y); g.fill(); }
+    g.font="16px system-ui"; g.textAlign="center"; for(const h of hearts){ g.fillStyle="#ff4f8b"; g.fillText("❤",h.x,h.y+6); }
+    for(const e of enemies){ g.fillStyle=e.flash>0?"#fff":e.c; g.beginPath(); g.arc(e.x,e.y,e.r,0,7); g.fill();
+      g.fillStyle="#0b0714"; g.fillRect(e.x-e.r*.5,e.y-e.r*.3,e.r*.35,e.r*.3); g.fillRect(e.x+e.r*.15,e.y-e.r*.3,e.r*.35,e.r*.3);
+      if(e.shield){ const a=Math.atan2(P.y-e.y,P.x-e.x); g.strokeStyle="#bfe3ff"; g.lineWidth=4; g.beginPath(); g.arc(e.x,e.y,e.r+4,a-.9,a+.9); g.stroke(); }
+      if(e.boss){ g.fillStyle="#00000088"; g.fillRect(e.x-e.r,e.y-e.r-10,e.r*2,5); g.fillStyle="#ff4f8b"; g.fillRect(e.x-e.r,e.y-e.r-10,e.r*2*Math.max(0,e.hp/(DEFS[e.type].hp*stageHp())),5); } }
+    if(shoutFx){ g.strokeStyle="rgba(168,85,247,"+(shoutFx.t*2)+")"; g.lineWidth=8; g.beginPath(); g.arc(P.x,P.y,shoutFx.r*(1-shoutFx.t*2)+20,0,7); g.stroke(); }
+    g.fillStyle="#fff"; for(const s of shots){ g.beginPath(); g.arc(s.x,s.y,4,0,7); g.fill(); }
+    for(let k=0;k<U.orbit;k++){ const a=orbA+k*Math.PI*2/U.orbit; g.fillStyle="#5ec8ff"; g.beginPath(); g.arc(P.x+Math.cos(a)*52,P.y+Math.sin(a)*52,9,0,7); g.fill(); }
+    // player blob
+    if(!(P.inv>0 && Math.floor(t*20)%2)){ g.fillStyle=P.flash>0?"#ff4f8b":"#ffd23f"; g.beginPath(); g.arc(P.x,P.y,P.r,0,7); g.fill();
+      g.fillStyle="#0b0714"; g.beginPath(); g.arc(P.x+P.face*4-5,P.y-3,2.6,0,7); g.arc(P.x+P.face*4+5,P.y-3,2.6,0,7); g.fill(); g.fillRect(P.x-4+P.face*2,P.y+4,8,3); }
+    for(const p of parts){ g.globalAlpha=Math.max(0,p.l*2.5); g.fillStyle=p.c; g.fillRect(p.x-2,p.y-2,4,4); } g.globalAlpha=1;
+    g.font="900 16px system-ui"; g.textAlign="center"; for(const p of pops){ g.globalAlpha=Math.min(1,p.t*2); g.fillStyle="#fff"; g.strokeStyle="#0b0714"; g.lineWidth=3; g.strokeText(p.s,p.x,p.y); g.fillText(p.s,p.x,p.y); } g.globalAlpha=1;
+  }
+  g.restore();
+  if(banner&&state!=="menu"){ g.save(); g.globalAlpha=Math.min(1,banner.t*2); g.fillStyle="#fff"; g.strokeStyle="#0b0714"; g.lineWidth=6; g.font="900 38px system-ui"; g.textAlign="center"; g.strokeText(banner.s,W/2,200); g.fillText(banner.s,W/2,200); g.restore(); }
+  if(stick.on&&state==="play"){ g.strokeStyle="#ffffff55"; g.lineWidth=3; g.beginPath(); g.arc(stick.ox,stick.oy,40,0,7); g.stroke(); g.fillStyle="#ffffff66"; g.beginPath(); g.arc(stick.ox+stick.x*40,stick.oy+stick.y*40,18,0,7); g.fill(); }
+}
+
+// ---------- Loop ----------
+let lastT=performance.now();
+function loop(now){ const dt=Math.min(.05,(now-lastT)/1000); lastT=now; if(state==="play") update(dt); else if(state==="dead"){ shake=Math.max(0,shake-dt); } draw(); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+window.__game = { get stage(){return stage;}, killBoss(){ for(const e of enemies) if(e.boss) e.hp=0; }, get shout(){return shout;}, setShout(v){shout=v;}, get enemies(){return enemies;}, get win(){return win;}, get state(){return state;}, get kills(){return kills;}, get t(){return t;}, get lvl(){return lvl;}, setT(v){t=v;}, cheatXP(){ xp=xpNeed(); } };
+
+// ---------- Input ----------
+function pt(e){ const r=cv.getBoundingClientRect(); return {x:(e.clientX-r.left)/r.width*W, y:(e.clientY-r.top)/r.height*H}; }
+cv.addEventListener("pointerdown",e=>{ if(state!=="play") return; ac(); const p=pt(e); stick.on=true; stick.id=e.pointerId; stick.ox=p.x; stick.oy=p.y; stick.x=0; stick.y=0; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener("pointermove",e=>{ if(!stick.on||e.pointerId!==stick.id) return; const p=pt(e); let dx=(p.x-stick.ox)/40, dy=(p.y-stick.oy)/40; const m=Math.hypot(dx,dy); if(m>1){ dx/=m; dy/=m; } stick.x=dx; stick.y=dy; });
+["pointerup","pointercancel"].forEach(ev=>cv.addEventListener(ev,e=>{ if(e.pointerId===stick.id){ stick.on=false; stick.x=stick.y=0; } }));
+addEventListener("keydown",e=>{ keys[e.key]=true; if(e.key===" "&&!e.repeat) shoutDown(); });  addEventListener("keyup",e=>{ keys[e.key]=false; if(e.key===" ") shoutUp(); });
+document.addEventListener("visibilitychange",()=>{ lastT=performance.now(); });
+
+// ---------- Menu / shop / quest / chest ----------
+function costOf(k){ return 20*(S.up[k]+1)+ (S.up[k]*S.up[k]*5); }
+function buildStages(){
+  const box=$("stages"); box.innerHTML="";
+  for(let i=1;i<=STAGES;i++){ const b=document.createElement("button"); const st=S.stars[i]||0;
+    b.innerHTML=i+"<br>"+(i<=S.stage?("★".repeat(st)+"☆".repeat(3-st)):"🔒"); b.disabled=i>S.stage&&!urlSeed; if(i===curStage) b.className="sel";
+    b.onclick=()=>{ curStage=i; buildStages(); $("play").textContent="▶ Play Stage "+i; }; box.appendChild(b); }
+  $("play").textContent="▶ Play Stage "+curStage;
+}
+function refreshMenu(){
+  buildStages(); $("mute").textContent=muted?"🔇":"🔊";
+  $("coins").textContent=S.coins; $("coins2").textContent=S.coins; $("streak").textContent=S.streak; $("best").textContent=S.best+" kills";
+  const q=S.quest, done=q.kills>=QUEST_GOAL;
+  $("quest").innerHTML="📅 <b>Daily quest</b>: kill "+QUEST_GOAL+" enemies today<br>Progress: "+Math.min(q.kills,QUEST_GOAL)+" / "+QUEST_GOAL+" · reward "+QUEST_REWARD+" 🪙"+(q.claimed?" ✅":(done?' <button id="claimQ" style="min-width:0;padding:6px 10px;font-size:14px">Claim</button>':""));
+  const cq=$("claimQ"); if(cq) cq.onclick=()=>{ S.coins+=QUEST_REWARD; S.quest.claimed=true; save(); refreshMenu(); tone(600,1200,.2,"triangle",.15); };
+  const ms=S.chestAt-Date.now(); $("chest").textContent = ms<=0 ? "🎁 Open chest!" : "🎁 "+Math.floor(ms/3600000)+"h "+Math.floor(ms%3600000/60000)+"m";
+  $("chest").disabled = ms>0;
+  const names={dmg:["Damage","+20% damage"],hp:["Max HP","+10 starting HP"],spd:["Speed","+6% move speed"]};
+  for(const k of ["dmg","hp","spd"]){ const b=$("u_"+k), c=costOf(k); b.innerHTML=names[k][0]+" Lv "+S.up[k]+" — "+names[k][1]+"<br>🪙 "+c; b.disabled=S.coins<c; }
+  $("chal").textContent = urlSeed ? "⚔ Friend challenge: same waves as theirs. Beat their time!" : "";
+}
+$("chest").onclick=()=>{ if(S.chestAt>Date.now()) return; const r=40+Math.floor(Math.random()*41)+5*S.streak; S.coins+=r; S.chestAt=Date.now()+CHEST_MS; save(); refreshMenu(); msg.textContent="Chest: +"+r+" 🪙. Come back in 4 hours!"; tone(600,1200,.2,"triangle",.15); };
+$("shopBtn").onclick=()=>{ $("menu").classList.add("hide"); $("shop").classList.remove("hide"); refreshMenu(); };
+$("shopBack").onclick=()=>{ $("shop").classList.add("hide"); $("menu").classList.remove("hide"); refreshMenu(); };
+for(const k of ["dmg","hp","spd"]) $("u_"+k).onclick=()=>{ const c=costOf(k); if(S.coins>=c){ S.coins-=c; S.up[k]++; save(); refreshMenu(); tone(500,900,.12,"triangle",.12); } };
+$("play").onclick=()=>{ ac(); newRun(curStage); };
+$("next").onclick=()=>{ ac(); newRun(curStage); };
+$("mute").onclick=e=>{ e.stopPropagation(); muted=!muted; try{ localStorage.setItem("oofsurv_mute",muted?"1":"0"); }catch(err){} $("mute").textContent=muted?"🔇":"🔊"; };
+const sb=$("shout"); sb.addEventListener("pointerdown",shoutDown); ["pointerup","pointercancel","pointerleave"].forEach(ev=>sb.addEventListener(ev,shoutUp)); sb.addEventListener("contextmenu",e=>e.preventDefault());
+$("retry").onclick=()=>{ ac(); newRun(stage); };
+$("toMenu").onclick=()=>{ $("dead").classList.add("hide"); $("menu").classList.remove("hide"); state="menu"; refreshMenu(); };
+$("revive").onclick=()=>{ if(!(ADS.enabled&&!revived)) return; ADS.showRewarded().then(ok=>{ if(!ok) return; revived=true; S.coins-=runCoins; P.hp=P.max/2; P.inv=2; enemies=enemies.filter(e=>(e.x-P.x)**2+(e.y-P.y)**2>200*200); state="play"; $("dead").classList.add("hide"); $("hud").classList.remove("hide"); lastT=performance.now(); }); };
+$("share").onclick=()=>{ const url=location.origin+location.pathname+"?seed="+runSeed+"&stage="+stage; const text="OOF Survivors: I lasted "+fmt(t)+" and OOF'd "+kills+" enemies 💀 Same waves, beat me:";
+  if(navigator.share) navigator.share({title:"OOF Survivors",text,url}).catch(()=>{}); else if(navigator.clipboard) navigator.clipboard.writeText(text+" "+url).then(()=>{ $("dCoins").textContent="Link copied! Paste it to a friend."; }).catch(()=>{}); };
+setInterval(()=>{ if(state==="menu") refreshMenu(); },30000);
+if(urlSeed&&urlStage>=1&&urlStage<=STAGES) curStage=urlStage; else curStage=Math.min(S.stage,STAGES);
+refreshMenu();
+</script>
+</body>
+</html>

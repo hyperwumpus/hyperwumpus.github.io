@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#14102a">
+<title>OOF Runner</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+  html,body{margin:0;height:100%;background:#14102a;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;touch-action:manipulation}
+  #wrap{position:relative;height:100%;max-width:520px;margin:0 auto;display:flex;align-items:center;justify-content:center}
+  canvas{display:block;width:100%;height:100%;max-height:100%;background:#241c4a}
+  .ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:rgba(20,16,42,.82)}
+  .ov.hide{display:none}
+  h1{margin:0;font-size:52px;letter-spacing:-1px;line-height:1}
+  h1 span{color:#ffd23f}
+  p{margin:0;color:#b9b0e6;line-height:1.4}
+  button{font:inherit;font-weight:800;font-size:20px;border:0;border-radius:16px;padding:16px 22px;min-height:56px;min-width:220px;background:#2f2561;color:#fff;cursor:pointer}
+  button:active{transform:scale(.97)}
+  button.main{background:#ffd23f;color:#1b1500}
+  button.rec{background:#ff4f8b;touch-action:none;-webkit-user-select:none;user-select:none}
+  button.rec.live{background:#e11d48;transform:scale(1.04)}
+  button.small{font-size:16px;min-height:44px;padding:10px 16px;background:transparent;border:2px solid #2f2561;color:#b9b0e6}
+  .big{font-size:64px;font-weight:900;line-height:1}
+  #msg{min-height:20px;font-size:14px;color:#ffd23f}
+  #more{font-size:14px;color:#b9b0e6}
+  #more a{color:#ffd23f}
+  #hud{position:absolute;top:12px;left:0;right:0;text-align:center;font-weight:900;font-size:34px;text-shadow:0 2px 0 rgba(0,0,0,.4);pointer-events:none}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="c" width="360" height="560"></canvas>
+  <div id="hud">0</div>
+
+  <div id="menu" class="ov">
+    <h1>OOF <span>Runner</span></h1>
+    <p>Tap to jump. Don't hit anything.<br>When you die, everyone hears <b>your</b> OOF.</p>
+    <button class="main" id="play">Play</button>
+    <button id="daily">📅 Daily course</button>
+    <button class="rec" id="rec">🎤 Hold to record your OOF</button>
+    <button class="small" id="reset">Use default OOF</button>
+    <div id="msg"></div>
+    <p id="bestMenu"></p>
+    <div id="more"></div>
+  </div>
+
+  <div id="dead" class="ov hide">
+    <div class="big" id="finalScore">0</div>
+    <p id="bestLine"></p>
+    <button class="main" id="retry">Retry</button>
+    <button id="revive" style="display:none">▶ Revive (watch ad)</button>
+    <button id="share">Share result</button>
+    <button class="small" id="toMenu">Menu</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+// ---------- Setup ----------
+const cv = document.getElementById("c"), g = cv.getContext("2d");
+const W = cv.width, H = cv.height, GY = 470;          // ground y
+const $ = id => document.getElementById(id);
+const hud = $("hud"), menu = $("menu"), dead = $("dead"), msg = $("msg");
+
+// ---------- Ads (OFF for the baseline test; see README notes) ----------
+// 1) Ship with enabled:false and measure replays and next-day return.
+// 2) Then set enabled:true and replace the two stubs below with AdMob / portal SDK calls.
+const ADS = {
+  enabled: false,
+  interstitialEvery: 3,                       // show after every 3rd death, never before the next tap
+  showRewarded(){ return Promise.resolve(true); },   // TODO: real rewarded video; resolve true only if watched
+  showInterstitial(){ return Promise.resolve(); }    // TODO: real interstitial
+};
+const MORE = [["OOF Survivors", "../oof-survivors/"], ["Hyper Horde", "../hyper-horde/"]];
+
+function dayKey(){ const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function xmur3(str){ let h = 1779033703 ^ str.length; for(let i=0;i<str.length;i++){ h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h<<13 | h>>>19; } return function(){ h = Math.imul(h ^ h>>>16, 2246822507); h = Math.imul(h ^ h>>>13, 3266489909); return (h ^= h>>>16) >>> 0; }; }
+function mulberry32(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a>>>15, 1 | a); t = t + Math.imul(t ^ t>>>7, 61 | t) ^ t; return ((t ^ t>>>14) >>> 0) / 4294967296; }; }
+let R = Math.random, mode = "free", dailyBest = 0, deaths = 0, revivesLeft = 1, inv = 0, lastZone = 0, bannerT = 0;
+const BG = ["#241c4a","#1c3a4a","#3a1c4a","#4a2a1c","#1c4a2a"], OB = ["#ff4f8b","#ffd23f","#3ddc97","#ff7a3d","#5ec8ff"];
+const zoneNow = () => Math.min(4, Math.floor(score/20));
+
+let best = 0, customSound = null;
+try { best = +localStorage.getItem("oof_best") || 0; customSound = localStorage.getItem("oof_sound"); dailyBest = +localStorage.getItem("oof_daily_"+dayKey()) || 0; } catch(e){}
+function saveBest(){ try{ localStorage.setItem("oof_best", String(best)); }catch(e){} }
+function showBest(){ $("bestMenu").textContent = (best ? "Best: " + best : "") + (dailyBest ? "  ·  Today: " + dailyBest : ""); }
+$("more").innerHTML = "More games: " + MORE.map(m => '<a href="'+m[1]+'">'+m[0]+'</a>').join(" · ");
+showBest();
+
+// ---------- Audio ----------
+let actx = null;
+function ac(){ try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume(); }catch(e){} return actx; }
+function tone(f1, f2, dur, type, vol){
+  const a = ac(); if(!a) return;
+  const o = a.createOscillator(), gn = a.createGain();
+  o.type = type||"sine"; o.frequency.setValueAtTime(f1, a.currentTime);
+  o.frequency.exponentialRampToValueAtTime(Math.max(30,f2), a.currentTime + dur);
+  gn.gain.setValueAtTime(vol||0.2, a.currentTime);
+  gn.gain.exponentialRampToValueAtTime(0.001, a.currentTime + dur);
+  o.connect(gn); gn.connect(a.destination); o.start(); o.stop(a.currentTime + dur);
+}
+function sfxJump(){ tone(300, 620, .12, "square", .08); }
+function sfxPoint(){ tone(880, 1180, .08, "triangle", .06); }
+function defaultOof(){ tone(420, 110, .45, "sawtooth", .22); setTimeout(()=>tone(300, 90, .3, "square", .1), 60); }
+let customBuf = null, micStream = null, micTimer = null;
+const MAX_REC = 4;   // seconds of recording allowed while holding
+function trimBuf(buf){
+  // cut leading silence so the sound hits the instant you die
+  const d = buf.getChannelData(0); let i = 0; const th = 0.02;
+  while(i < d.length && Math.abs(d[i]) < th) i++;
+  i = Math.max(0, i - Math.floor(buf.sampleRate * 0.02));
+  let j = d.length; while(j > i && Math.abs(d[j-1]) < th) j--;
+  j = Math.min(d.length, j + Math.floor(buf.sampleRate * 0.1));
+  if(j - i < buf.sampleRate * 0.1) return buf;
+  const out = ac().createBuffer(1, j - i, buf.sampleRate);
+  out.getChannelData(0).set(d.subarray(i, j));
+  return out;
+}
+async function loadCustom(dataUrl){
+  try{
+    const arr = await (await fetch(dataUrl)).arrayBuffer();
+    const buf = await new Promise((res, rej) => ac().decodeAudioData(arr, res, rej));
+    customBuf = trimBuf(buf);
+  }catch(e){ customBuf = null; }
+}
+function playOof(){
+  if(customBuf){
+    try{ const a = ac(), src = a.createBufferSource(), g = a.createGain(); g.gain.value = 1.4; src.buffer = customBuf; src.connect(g); g.connect(a.destination); src.start(); return; }catch(e){}
+  }
+  defaultOof();
+}
+if(customSound) loadCustom(customSound);
+
+// ---------- Recording: hold the button, say it, let go ----------
+let holding = false, mr = null, chunks = [], recStart = 0;
+async function getMic(){
+  if(micStream && micStream.active) return micStream;
+  micStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true}});
+  return micStream;
+}
+async function recDown(e){
+  e.preventDefault(); ac();
+  if(holding) return;
+  if(!navigator.mediaDevices || !window.MediaRecorder){ msg.textContent = "Recording isn't supported in this browser. Using the default OOF."; return; }
+  holding = true; msg.textContent = "";
+  let stream;
+  try{ stream = await getMic(); }
+  catch(err){ holding = false; msg.textContent = "Mic blocked. Allow the microphone, then hold the button again."; return; }
+  if(!holding){ return; }                       // let go while the permission prompt was open
+  chunks = [];
+  try{ mr = new MediaRecorder(stream); }catch(err){ holding = false; msg.textContent = "Couldn't start recording."; return; }
+  mr.ondataavailable = ev => { if(ev.data && ev.data.size) chunks.push(ev.data); };
+  mr.onstop = onRecStop;
+  mr.start(); recStart = performance.now();
+  $("rec").classList.add("live"); msg.textContent = "🔴 Recording… let go when done";
+  clearTimeout(micTimer); micTimer = setTimeout(recUp, MAX_REC * 1000);
+}
+function recUp(){
+  if(!holding) return; holding = false; clearTimeout(micTimer);
+  $("rec").classList.remove("live");
+  if(mr && mr.state === "recording"){
+    // keep recording a beat after release so the end of the sound isn't clipped
+    setTimeout(() => { if(mr.state !== "inactive") mr.stop(); }, 250);
+  }
+}
+function onRecStop(){
+  setTimeout(() => { if(micStream && !holding){ micStream.getTracks().forEach(t=>t.stop()); micStream = null; } }, 4000);
+  if(performance.now() - recStart < 700){ msg.textContent = "Too short. Hold the button while you say it."; return; }
+  const blob = new Blob(chunks, {type: mr.mimeType || "audio/webm"});
+  const fr = new FileReader();
+  fr.onload = async () => {
+    customSound = fr.result;
+    await loadCustom(customSound);
+    try{ localStorage.setItem("oof_sound", customSound); msg.textContent = "Saved! Here's your OOF:"; }
+    catch(err){ msg.textContent = "Saved for this session only (too big to store)."; }
+    playOof();
+  };
+  fr.readAsDataURL(blob);
+}
+function resetOof(){ customSound = null; customBuf = null; try{ localStorage.removeItem("oof_sound"); }catch(e){} msg.textContent = "Default OOF restored."; defaultOof(); }
+
+// ---------- Game ----------
+const P = {x:70, y:GY-44, w:40, h:44, vy:0, on:true};
+let obs = [], score = 0, speed = 230, t = 0, state = "menu", nextSpawn = 0, shake = 0, deadAt = 0, parts = [], held = false, scoreAcc = 0;
+const GRAV = 2100, JUMP = -760;
+
+function reset(){
+  P.y = GY - P.h; P.vy = 0; P.on = true; obs = []; score = 0; speed = 230; t = 0; nextSpawn = 220; shake = 0; parts = []; scoreAcc = 0;
+  hud.textContent = "0"; revivesLeft = 1; inv = 0; lastZone = 0; bannerT = 0;
+}
+function start(m){ ac(); if(m) mode = m; R = mode === "daily" ? mulberry32(xmur3("oof-"+dayKey())()) : Math.random; reset(); state = "play"; menu.classList.add("hide"); dead.classList.add("hide"); hud.style.display = ""; }
+function jump(){
+  if(state !== "play") return;
+  if(P.on){ P.vy = JUMP; P.on = false; sfxJump(); }
+}
+function release(){ if(P.vy < -280) P.vy = -280; }  // short tap = short hop
+
+function spawn(){
+  const z = zoneNow();
+  const tall = R() < 0.35;
+  const w = tall ? 28 : 30 + R()*26;
+  const h = tall ? 70 + R()*20 : 34 + R()*14;
+  obs.push({x: W + 10, w, h, passed:false});
+  let span = w;
+  if(z >= 1 && R() < 0.15 + 0.08*z){            // double obstacle, still jumpable in one hop
+    obs.push({x: W + 10 + w + 46, w: 26, h: 34 + R()*14, passed:true});
+    span = w + 46 + 26;
+  }
+  const air = 2 * (-JUMP) / GRAV;               // seconds in the air
+  nextSpawn = span + speed * (air + 0.25) + 60 + R()*180;   // distance in pixels to the next obstacle
+}
+function hit(a, o){
+  const m = 6;
+  return a.x + m < o.x + o.w && a.x + a.w - m > o.x && a.y + m < GY && a.y + a.h > GY - o.h + m;
+}
+function die(){
+  state = "dead"; deadAt = performance.now(); shake = 0.35; deaths++;
+  for(let i=0;i<18;i++) parts.push({x:P.x+P.w/2,y:P.y+P.h/2,vx:(Math.random()-.5)*500,vy:-Math.random()*500,l:.8});
+  playOof();
+  const daily = mode === "daily";
+  const isBest = score > (daily ? dailyBest : best);
+  if(isBest){
+    if(daily){ dailyBest = score; try{ localStorage.setItem("oof_daily_"+dayKey(), String(score)); }catch(e){} }
+    else { best = score; saveBest(); }
+  }
+  $("finalScore").textContent = score;
+  $("bestLine").textContent = isBest ? "🏆 New best!" : (daily ? "Today's best: " + dailyBest : "Best: " + best);
+  $("revive").style.display = (ADS.enabled && revivesLeft > 0) ? "" : "none";
+  const show = () => dead.classList.remove("hide");
+  const due = ADS.enabled && deaths % ADS.interstitialEvery === 0;
+  setTimeout(() => { due ? ADS.showInterstitial().then(show, show) : show(); }, 450);
+  showBest();
+}
+function revive(){
+  if(!(ADS.enabled && revivesLeft > 0)) return;
+  ADS.showRewarded().then(ok => {
+    if(!ok) return;
+    revivesLeft--; obs = obs.filter(o => o.x > W); P.y = GY - P.h; P.vy = 0; P.on = true; inv = 1.5; nextSpawn = 200;
+    state = "play"; dead.classList.add("hide");
+  });
+}
+function share(){
+  const url = location.href.split("#")[0];
+  const bars = "🟩".repeat(Math.min(10, Math.floor(score/5)));
+  const text = (mode === "daily" ? "OOF Runner Daily " + dayKey() : "OOF Runner") + "\n" + score + " " + bars + "💀\nBeat me:";
+  if(navigator.share){ navigator.share({title:"OOF Runner", text, url}).catch(()=>{}); }
+  else if(navigator.clipboard){ navigator.clipboard.writeText(text + " " + url).then(() => { $("bestLine").textContent = "Copied! Paste it anywhere."; }).catch(()=>{}); }
+}
+
+function update(dt){
+  if(state === "play"){
+    t += dt; speed = Math.min(560, 230 + score * 10);
+    inv = Math.max(0, inv - dt); const zn = zoneNow(); if(zn > lastZone){ lastZone = zn; bannerT = 1.5; } bannerT = Math.max(0, bannerT - dt);
+    P.vy += GRAV * dt * (held && P.vy < 0 ? 0.7 : 1);
+    P.y += P.vy * dt;
+    if(P.y >= GY - P.h){ P.y = GY - P.h; P.vy = 0; P.on = true; }
+    nextSpawn -= speed * dt; if(nextSpawn <= 0) spawn();
+    for(const o of obs){
+      o.x -= speed * dt;
+      if(!o.passed && o.x + o.w < P.x){ o.passed = true; score++; hud.textContent = score; sfxPoint(); }
+      if(inv <= 0 && hit(P, o)){ die(); break; }
+    }
+    obs = obs.filter(o => o.x + o.w > -10);
+  }
+  for(const p of parts){ p.x += p.vx*dt; p.y += p.vy*dt; p.vy += 1400*dt; p.l -= dt; }
+  parts = parts.filter(p => p.l > 0);
+  if(shake > 0) shake -= dt;
+}
+
+function draw(){
+  const sx = shake > 0 ? (Math.random()-.5)*10 : 0, sy = shake > 0 ? (Math.random()-.5)*10 : 0;
+  g.save(); g.translate(sx, sy);
+  g.fillStyle = BG[zoneNow()]; g.fillRect(-10,-10,W+20,H+20);
+  // moving stars
+  g.fillStyle = "rgba(255,255,255,.35)";
+  for(let i=0;i<24;i++){ const x = ((i*97 - t*speed*0.15*(0.4+(i%3)*0.3)) % W + W) % W; g.fillRect(x, 30 + (i*53)%300, 2, 2); }
+  // ground
+  g.fillStyle = "#3a2f7a"; g.fillRect(-10, GY, W+20, H-GY+10);
+  g.fillStyle = "#ffd23f"; g.fillRect(-10, GY, W+20, 4);
+  // obstacles
+  for(const o of obs){
+    g.fillStyle = OB[zoneNow()]; g.fillRect(o.x, GY - o.h, o.w, o.h);
+    g.fillStyle = "rgba(255,255,255,.25)"; g.fillRect(o.x, GY - o.h, o.w, 5);
+  }
+  // player (original blob character)
+  if(state !== "dead" && !(inv > 0 && Math.floor(t*20) % 2)){
+    const sq = P.on ? 1 + Math.sin(t*22)*0.04 : 1;
+    g.save(); g.translate(P.x + P.w/2, P.y + P.h); g.scale(1/sq, sq);
+    g.fillStyle = "#8a4fff"; g.beginPath(); g.ellipse(0, -P.h/2, P.w/2, P.h/2, 0, 0, Math.PI*2); g.fill();
+    g.fillStyle = "#fff"; g.beginPath(); g.arc(-8, -P.h/2 - 6, 7, 0, 7); g.arc(8, -P.h/2 - 6, 7, 0, 7); g.fill();
+    g.fillStyle = "#14102a"; g.beginPath(); g.arc(-6, -P.h/2 - 6, 3, 0, 7); g.arc(10, -P.h/2 - 6, 3, 0, 7); g.fill();
+    g.fillStyle = "#14102a"; g.beginPath(); g.ellipse(0, -P.h/2 + 10, 6, P.on?3:7, 0, 0, 7); g.fill();
+    g.restore();
+  }
+  for(const p of parts){ g.globalAlpha = Math.max(0,p.l); g.fillStyle = "#8a4fff"; g.fillRect(p.x, p.y, 8, 8); }
+  g.globalAlpha = 1;
+  if(bannerT > 0 && state === "play"){ g.globalAlpha = Math.min(1, bannerT); g.fillStyle = "#fff"; g.font = "900 34px system-ui"; g.textAlign = "center"; g.fillText("ZONE " + (lastZone+1), W/2, 150); g.globalAlpha = 1; }
+  if(state === "dead"){ g.fillStyle = "#fff"; g.font = "900 40px system-ui"; g.textAlign = "center"; g.fillText("OOF!", W/2, 200); }
+  g.restore();
+}
+
+let last = performance.now();
+function loop(now){
+  const dt = Math.min(0.033, (now - last) / 1000); last = now;
+  update(dt); draw(); requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+// ---------- Input ----------
+cv.addEventListener("pointerdown", e => { e.preventDefault(); held = true; jump(); });
+window.addEventListener("pointerup", () => { held = false; release(); });
+window.addEventListener("keydown", e => {
+  if(e.code === "Space" || e.code === "ArrowUp"){
+    e.preventDefault();
+    if(e.repeat) return;
+    if(state === "play"){ held = true; jump(); }
+    else if(state === "dead" && performance.now() - deadAt > 600) start(mode);
+    else if(state === "menu") start(mode);
+  }
+});
+window.addEventListener("keyup", e => { if(e.code === "Space" || e.code === "ArrowUp"){ held = false; release(); } });
+$("play").onclick = () => start("free");
+$("daily").onclick = () => start("daily");
+$("revive").onclick = revive;
+$("share").onclick = share;
+$("retry").onclick = () => { if(performance.now() - deadAt > 500) start(mode); };
+$("toMenu").onclick = () => { dead.classList.add("hide"); menu.classList.remove("hide"); state = "menu"; hud.style.display = "none"; showBest(); };
+const recBtn = $("rec");
+recBtn.addEventListener("pointerdown", recDown);
+["pointerup","pointercancel","pointerleave"].forEach(ev => recBtn.addEventListener(ev, recUp));
+recBtn.addEventListener("contextmenu", e => e.preventDefault());
+$("reset").onclick = resetOof;
+hud.style.display = "none";
+reset();
+</script>
+</body>
+</html>
