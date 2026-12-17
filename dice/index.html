@@ -34,8 +34,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 @keyframes pop{0%{transform:scale(1.12)}100%{transform:scale(1)}}
 /* dice: plain classic */
 .dice{display:flex;justify-content:center;gap:22px;margin:10px 0 14px;--s:clamp(76px,22vw,92px);min-height:var(--s)}
-.die{width:var(--s);height:var(--s);border-radius:18%;background:var(--die);box-shadow:0 6px 14px rgba(0,0,0,.45),inset 0 0 0 1px var(--dieedge);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:13%}
-.die i{display:block}.die i.p{place-self:center;width:72%;height:72%;border-radius:50%;background:var(--pip)}
+.die{width:var(--s);height:var(--s);border-radius:18%;background:var(--die);box-shadow:0 6px 14px rgba(0,0,0,.45),inset 0 0 0 1px var(--dieedge);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:calc(var(--s)*.13)}
+.die i{display:block}.die i.p{place-self:center;width:72%;height:auto;aspect-ratio:1;border-radius:50%;background:var(--pip)}
 .dice.shk .die{animation:wob .18s infinite}.dice.shk .die:nth-child(2){animation-delay:.09s}
 @keyframes wob{25%{transform:rotate(-6deg) translateY(-3px)}75%{transform:rotate(6deg) translateY(2px)}}
 .dice.land .die{animation:land .25s}@keyframes land{0%{transform:scale(1.12)}100%{transform:scale(1)}}
@@ -58,7 +58,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 #fx{position:fixed;inset:0;pointer-events:none;z-index:20}
 .winner{font-weight:800;font-size:clamp(34px,10vw,72px);text-align:center;color:var(--acc);margin:8px 0}
 .skin{display:flex;gap:8px;justify-content:center;margin-top:14px}.skin button{width:40px;height:40px;border-radius:10px;background:var(--card);border:2px solid var(--line)}.skin button.on{border-color:var(--acc)}
-.skin .die{--s:100%;padding:0;box-shadow:none;border-radius:8px;width:100%;height:100%}
+.skin .die{--s:100%;box-shadow:none;border-radius:8px;width:100%;height:100%}
 /* real dice entry */
 .entry{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin:8px 0}
 .entry .who{text-align:center;font-weight:700;margin-bottom:4px}
