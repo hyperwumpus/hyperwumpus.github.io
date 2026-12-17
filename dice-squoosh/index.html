@@ -16,15 +16,21 @@ h1{margin:6px 0 0;font-size:34px;letter-spacing:.5px}h1 span{color:var(--gold)}
 .pill.danger{border-color:var(--red);color:#ffb3bc}
 .turn{margin:16px 0 8px;font-size:18px}.turn b{color:var(--gold)}
 .dice{display:flex;gap:14px;justify-content:center;margin:10px 0}
-.die{width:92px;height:92px;border-radius:20px;background:linear-gradient(145deg,#fff,#dfe3f2);color:#141830;display:grid;place-items:center;font-size:52px;font-weight:900;box-shadow:0 10px 24px rgba(0,0,0,.4);cursor:pointer;border:3px solid transparent}
+.die{width:104px;height:104px;border-radius:22px;background:linear-gradient(145deg,#fff,#dfe3f2);box-shadow:0 10px 24px rgba(0,0,0,.4);cursor:pointer;border:4px solid transparent;padding:14px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);touch-action:manipulation;-webkit-appearance:none;appearance:none}
+.die .pip{width:18px;height:18px;border-radius:50%;background:#141830;place-self:center}
+.die .pip.off{background:transparent}
 .die.sel{border-color:var(--gold)}
 .faces{display:flex;gap:8px;justify-content:center;margin:6px 0 2px}
-.face{width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:20px;font-weight:800;cursor:pointer}
-.face.on{background:var(--gold);color:#141830}
+.face{width:52px;height:52px;border-radius:13px;border:3px solid transparent;background:linear-gradient(145deg,#fff,#dfe3f2);cursor:pointer;padding:7px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);touch-action:manipulation;-webkit-appearance:none;appearance:none}
+.face .pip{width:8px;height:8px;border-radius:50%;background:#141830;place-self:center}
+.face .pip.off{background:transparent}
+.face.on{border-color:var(--gold);box-shadow:0 0 0 2px rgba(245,197,66,.45)}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-button{font:inherit}
+button{font:inherit;touch-action:manipulation;-webkit-appearance:none;appearance:none}
 .big{border:0;border-radius:16px;padding:16px;font-size:17px;font-weight:900;cursor:pointer}
 .roll{background:var(--gold);color:#141830}.next{background:var(--grn);color:#06251a}.next:disabled{opacity:.35}
+.hint{text-align:center;color:var(--mut);margin:0;min-height:20px}
+.hint.ready{color:var(--grn);font-weight:700}
 .ghost{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:14px;padding:12px;cursor:pointer;width:100%;margin-top:10px}
 h2{font-size:15px;letter-spacing:2px;color:var(--mut);margin:24px 0 10px}
 .player{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:8px}
@@ -47,25 +53,27 @@ h2{font-size:15px;letter-spacing:2px;color:var(--mut);margin:24px 0 10px}
 <div class="meta"><span class="pill">Round <b id="round">1</b></span><span class="pill" id="rollpill">Roll <b id="rolln">1</b> · safe zone</span><span class="pill" id="leftpill"><b id="left">0</b> still in</span></div></div>
 
 <p class="turn" id="turn">Add players to start 👇</p>
-<div class="dice"><div class="die" id="d1">⚀</div><div class="die" id="d2">⚀</div></div>
-<p style="text-align:center;color:var(--mut);margin:0">Tap a die, then tap its face — or roll virtual</p>
+<div class="dice"><button type="button" class="die" id="d1" aria-label="Die 1 — tap to select"></button><button type="button" class="die" id="d2" aria-label="Die 2 — tap to select"></button></div>
+<p class="hint" id="hint">Tap <b>Roll virtual</b>, or tap a die then choose its face below</p>
 <div class="faces" id="faces"></div>
 <div class="btns">
-<button class="big roll" id="vroll">🎲 Roll virtual</button>
-<button class="big next" id="submit" disabled>✓ Lock roll → next</button>
+<button class="big roll" type="button" id="vroll">Roll virtual</button>
+<button class="big next" type="button" id="submit" disabled>✓ Lock roll → next</button>
 </div>
-<button class="ghost" id="skip">Skip turn (no roll)</button>
+<button class="ghost" type="button" id="skip">Skip turn (no roll)</button>
 
 <h2>PLAYERS · ↑↓ TO REORDER ANYTIME</h2>
 <div id="players"></div>
-<div class="addrow"><input id="name" placeholder="Add player (anytime, even mid-game)" maxlength="18"><button id="add">Add</button></div>
+<div class="addrow"><input id="name" placeholder="Add player (anytime, even mid-game)" maxlength="18"><button type="button" id="add">Add</button></div>
 
 <h2>HOW IT WORKS</h2>
 <div class="rules">First <b>3 rolls</b> add up — a 7 = <b>+70</b>. After that, a <b>7 ends the round</b> and anyone not banked loses the vault. <b>Doubles ×2</b> the vault (after roll 3). Tap <b>BANK</b> on your name anytime to lock the current vault into your score. Highest total wins.<br><br>💾 <b>Auto-saved:</b> refresh or close the page and the game resumes. Drop out with ✕ and rejoin later with the <b>exact same name</b> to pick your points back up.</div>
-<button class="ghost" id="reset">Reset game</button>
+<button class="ghost" type="button" id="reset">Reset game</button>
 </div><div id="toast"></div>
 <script>
-const PIPS=['⚀','⚁','⚂','⚃','⚄','⚅'];
+const PIPMAP={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+function pips(n){return Array.from({length:9},(_,i)=>`<span class="pip${PIPMAP[n].includes(i)?'':' off'}"></span>`).join('')}
+function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 let players=[],cur=0,bank=0,roll=0,round=1,dice=[1,1],selDie=0,rolled=false,departed={};
 const SAVE_KEY='hyperVaultSquoosh.v1';
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({players,departed,bank,roll,round,cur}))}catch(e){}}
@@ -77,40 +85,48 @@ const $=id=>document.getElementById(id);
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
 function active(){return players.filter(p=>!p.banked)}
 function render(){save();
- $('amt').textContent=bank;$('round').textContent=round;$('rolln').textContent=roll+1;$('left').textContent=active().length;
+ $('amt').textContent=bank;$('round').textContent=round;$('left').textContent=active().length;
  const rp=$('rollpill');rp.className='pill'+(roll>=3?' danger':'');
  rp.innerHTML=roll<3?`Roll <b>${roll+1}</b> · safe zone`:`Roll <b>${roll+1}</b> · ⚠️ 7 kills the round`;
- $('d1').textContent=PIPS[dice[0]-1];$('d2').textContent=PIPS[dice[1]-1];
+ $('d1').innerHTML=pips(dice[0]);$('d2').innerHTML=pips(dice[1]);
+ $('d1').setAttribute('aria-label','Die 1 showing '+dice[0]);$('d2').setAttribute('aria-label','Die 2 showing '+dice[1]);
  $('d1').classList.toggle('sel',selDie===0);$('d2').classList.toggle('sel',selDie===1);
  document.querySelectorAll('.face').forEach((f,i)=>f.classList.toggle('on',dice[selDie]===i+1));
  $('submit').disabled=!rolled||!players.length;
+ const hint=$('hint');
+ if(!players.length){hint.textContent='Add players below to start';hint.className='hint'}
+ else if(rolled){hint.textContent='Roll ready: '+dice[0]+' + '+dice[1]+' = '+(dice[0]+dice[1])+' — tap Lock roll';hint.className='hint ready'}
+ else{hint.innerHTML='Tap <b>Roll virtual</b>, or tap a die then choose its face below';hint.className='hint'}
  const cp=players[cur];
- $('turn').innerHTML=!players.length?'Add players to start 👇':cp?`🎲 <b>${cp.name}</b> is rolling`:'Round over';
+ $('turn').innerHTML=!players.length?'Add players to start 👇':cp?`<b>${esc(cp.name)}</b> is rolling`:'Round over';
  $('players').innerHTML=players.map((p,i)=>`<div class="player ${i===cur?'cur':''} ${p.banked?'banked':''}">
-  <div class="av">${p.name[0].toUpperCase()}</div><div class="pname">${p.name}${i===cur?' 🎲':''}${p.banked?' · banked ✓':''}</div>
-  <button class="icon" onclick="move(${i},-1)" aria-label="move up">↑</button>
-  <button class="icon" onclick="move(${i},1)" aria-label="move down">↓</button>
+  <div class="av">${esc(p.name[0].toUpperCase())}</div><div class="pname">${esc(p.name)}${i===cur?' · rolling':''}${p.banked?' · banked ✓':''}</div>
+  <button type="button" class="icon" data-act="up" data-i="${i}" aria-label="move up">↑</button>
+  <button type="button" class="icon" data-act="down" data-i="${i}" aria-label="move down">↓</button>
   <div class="pscore"><b>${p.score}</b><small>total</small></div>
-  <button class="bankbtn" ${p.banked||bank===0?'disabled':''} onclick="bankIt(${i})">BANK</button>
-  <button class="icon" onclick="drop(${i})" aria-label="drop out (points saved)" title="Drop out — points saved for rejoin">✕</button></div>`).join('');
+  <button type="button" class="bankbtn" ${p.banked||bank===0?'disabled':''} data-act="bank" data-i="${i}">BANK</button>
+  <button type="button" class="icon" data-act="drop" data-i="${i}" aria-label="drop out (points saved)" title="Drop out — points saved for rejoin">✕</button></div>`).join('');
 }
-window.move=(i,dir)=>{const j=i+dir;if(j<0||j>=players.length)return;[players[i],players[j]]=[players[j],players[i]];
+function move(i,dir){const j=i+dir;if(j<0||j>=players.length)return;[players[i],players[j]]=[players[j],players[i]];
  if(cur===i)cur=j;else if(cur===j)cur=i;render()};
-window.drop=i=>{const p=players[i];if(!p)return;
+function drop(i){const p=players[i];if(!p)return;
  departed[p.name.trim().toLowerCase()]={name:p.name,score:p.score};
  players.splice(i,1);
  if(cur>i)cur--; if(cur>=players.length)cur=0;
  if(players.length&&players[cur]&&players[cur].banked&&active().length)advance();
  toast(`👋 ${p.name} dropped — ${p.score} pts saved. Rejoin with the same name to resume.`);
  render()};
-window.bankIt=i=>{players[i].score+=bank;players[i].banked=true;toast(`🏦 ${players[i].name} banked ${bank}!`);
+function bankIt(i){players[i].score+=bank;players[i].banked=true;toast(`🏦 ${players[i].name} banked ${bank}!`);
  if(i===cur)advance(); if(active().length===0)endRound(false); render()};
 function advance(){if(!active().length)return;do{cur=(cur+1)%players.length}while(players[cur].banked);rolled=false}
 function endRound(killed){
  toast(killed?`💥 7! Round ${round} vault lost for anyone not banked`:`✅ Round ${round} done — everyone banked`);
  players.forEach(p=>p.banked=false);bank=0;roll=0;round++;cur=0;rolled=false;render()}
-$('faces').innerHTML=[1,2,3,4,5,6].map(n=>`<button class="face" data-n="${n}">${PIPS[n-1]}</button>`).join('');
+$('faces').innerHTML=[1,2,3,4,5,6].map(n=>`<button type="button" class="face" data-n="${n}" aria-label="Set selected die to ${n}">${pips(n)}</button>`).join('');
 document.querySelectorAll('.face').forEach(f=>f.onclick=()=>{dice[selDie]=+f.dataset.n;selDie=1-selDie;rolled=true;render()});
+$('players').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const i=+b.dataset.i;
+ if(b.dataset.act==='up')move(i,-1);else if(b.dataset.act==='down')move(i,1);
+ else if(b.dataset.act==='bank')bankIt(i);else if(b.dataset.act==='drop')drop(i)});
 $('d1').onclick=()=>{selDie=0;render()};$('d2').onclick=()=>{selDie=1;render()};
 $('vroll').onclick=()=>{if(!players.length)return toast('Add a player first');
  let n=0;const iv=setInterval(()=>{dice=[1+Math.random()*6|0,1+Math.random()*6|0];render();
@@ -131,6 +147,6 @@ $('add').onclick=()=>{const v=$('name').value.trim();if(!v)return;
  toast(saved?`🔥 Welcome back, ${v}! Restored ${saved.score} pts.`:`👋 ${v} joined${roll>0?' mid-game':''}!`);
  render()};
 $('name').addEventListener('keydown',e=>{if(e.key==='Enter')$('add').click()});
-$('reset').onclick=()=>{players.forEach(p=>{p.score=0;p.banked=false});departed={};bank=0;roll=0;round=1;cur=0;rolled=false;render();toast('Fresh game 🎲 (saved points cleared)')};
+$('reset').onclick=()=>{players.forEach(p=>{p.score=0;p.banked=false});departed={};bank=0;roll=0;round=1;cur=0;rolled=false;render();toast('Fresh game (saved points cleared)')};
 const resumed=load();render();if(resumed)setTimeout(()=>toast('💾 Game resumed where you left off'),350);
 </script></body></html>
