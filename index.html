@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="hw-rebrand.css">
 <link rel="stylesheet" href="hw-refinements.css">
 <link rel="stylesheet" href="hw-channel-banners.css">
+<link rel="stylesheet" href="hw-clean.css">
 <link rel="canonical" href="https://hyperwumpus.github.io/">
 </head>
 <body>
@@ -35,11 +36,9 @@
     </a>
     <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="main-nav">Menu +</button>
     <nav id="main-nav" class="navlinks" aria-label="Main navigation">
-      <a href="#work">Work</a>
-      <a href="#universe">The world</a>
+      <a href="#games">Games</a>
+      <a href="#tools">Tools</a>
       <a href="#about">About</a>
-      <a href="#watch">Watch</a>
-      <a href="#resumes">Resumes</a>
       <a href="#contact" class="btn btn-small">Contact</a>
     </nav>
   </div>
@@ -60,8 +59,8 @@
       <p class="tagline">Same dreams. <span>Bigger builds.</span></p>
       <p class="identity">I'm <strong>Misael Payan</strong>. I build software, make content, and turn the problems I run into into things other people can use. <strong>HyperWumpus is where all of that lives.</strong></p>
       <div class="row hero-cta">
-        <a href="#work" class="btn btn-primary">See the work</a>
-        <a href="mailto:misaelpayan2@gmail.com?subject=Let%27s%20work%20together" class="btn btn-ghost">misaelpayan2@gmail.com</a>
+        <a href="#games" class="btn btn-primary">See the work</a>
+        <a href="#contact" class="btn btn-ghost">Contact</a>
       </div>
       <p class="hero-note">Software Engineering student · Sandbox founder · Rexburg, Idaho</p>
       </div>
@@ -78,88 +77,28 @@
     </div>
   </section>
 
-  <!-- PILLARS -->
-  <div class="pillars" aria-hidden="true">
-    <div class="wrap pillars-inner">
-      <span>Gaming</span><i>/</i><span>Creating</span><i>/</i><span>Building</span><i>/</i><span>Growing</span>
-    </div>
-  </div>
 
-  <section id="universe" class="universe-section" aria-labelledby="universe-heading">
+  <section id="games" class="section">
     <div class="wrap">
-      <div class="section-head universe-head"><p class="eyebrow">Welcome to my world</p><h2 id="universe-heading">Built here. Shared everywhere.</h2>
-      <p class="section-sub">The stream, the software, the characters. Different corners of the same HyperWumpus world.</p></div>
-      <figure class="studio-scene"><img src="rebrand-assets/cyber-studio.webp" width="1672" height="941" loading="lazy" alt="The new HyperWumpus creator studio overlooking a neon city, with Nexus beside the creator"><figcaption>THE NEW DIRECTION <span>Crimson. Graphite. Neon. A world that connects the work.</span></figcaption></figure>
+      <div class="section-head"><p class="eyebrow">Play</p><h2>Games</h2></div>
+      <div class="pc-grid">
+<article class="pc"><div class="pc-ic">🎲</div><div class="pc-b"><h4>Hyper Vault <em class="new">New</em></h4><p>Party dice game. Roll, bank, don't get 7'd. Play with friends on your phones.</p><div class="pc-l"><a href="dice/">Play →</a></div></div></article>
+<article class="pc"><div class="pc-ic">🫧</div><div class="pc-b"><h4>Squish Sort <em class="new">New</em></h4><p>Sorting puzzle with grumpy little blobs and a daily challenge.</p><div class="pc-l"><a href="squish-sort/">Play →</a></div></div></article>
+<article class="pc"><div class="pc-ic">⚔️</div><div class="pc-b"><h4>Hyper Horde</h4><p>Pixel survivors with hero kits, bosses and online co-op.</p><div class="pc-l"><a href="oof-survivors/">Play →</a><a href="labs/hyper-horde-v6/">v6 beta</a></div></div></article>
+<article class="pc"><div class="pc-ic">🏃</div><div class="pc-b"><h4>OOF Runner</h4><p>One-tap runner. Record your own death sound.</p><div class="pc-l"><a href="oof-runner/">Play →</a></div></div></article>
+      </div>
     </div>
   </section>
-  <!-- WORK: updated inside Muse's existing page structure -->
-  <section id="work" class="section">
+
+  <section id="tools" class="section section-alt">
     <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">The work</p>
-        <h2>Different problems.<br>Same builder.</h2>
-        <p class="section-sub">Tools for the work I do, the people I help, and the things I wish were easier. Built under HyperWumpus, with a companion for each product family.</p>
+      <div class="section-head"><p class="eyebrow">Build</p><h2>Tools &amp; concepts</h2></div>
+      <h3 class="grp-h">Business</h3>
+      <div class="pc-grid">
+<article class="pc"><div class="pc-ic">📞</div><div class="pc-b"><h4>LeadFlow</h4><p>Lead tool for local service businesses: capture, score, reply, follow up.</p><div class="pc-l"><a href="#leadflow-demo">Try the demo ↓</a><a href="https://github.com/hyperwumpus/leadflow-ai" target="_blank" rel="noopener">Source ↗</a></div></div></article>
+<article class="pc"><div class="pc-ic">🐷</div><div class="pc-b"><h4>SCOUTER / Glitch</h4><p>Find a business's problem, pitch the fix, do the work.</p><div class="pc-l"><a href="projects/scouter/index.html">Overview ↗</a><a href="https://github.com/hyperwumpus/scouter" target="_blank" rel="noopener">Source ↗</a></div></div></article>
       </div>
-      <div class="project-filters" role="group" aria-label="Filter projects">
-        <button type="button" data-filter="all" aria-pressed="true">All work</button>
-        <button type="button" data-filter="games" aria-pressed="false">Games</button>
-        <button type="button" data-filter="business" aria-pressed="false">Business tools</button>
-        <button type="button" data-filter="organization" aria-pressed="false">Organization</button>
-        <button type="button" data-filter="creator" aria-pressed="false">Creator tools</button>
-        <button type="button" data-filter="web" aria-pressed="false">Websites</button>
-      </div>
-      <p class="sr-only" id="filter-status" role="status" aria-live="polite"></p>
-      <div class="project-list">
-      <article class="card featured oof-project" data-category="games" style="--project-accent:#ff5c8a">
-        <div class="featured-copy">
-          <p class="eyebrow">00 / New game · Puzzle</p>
-          <h3>Squish Sort</h3>
-          <p class="project-hook">Grumpy blobs. Wrong jars.<br>Make them happy again.</p>
-          <p class="lede">A sorting puzzle where every piece is a little blob with a face. Sleepy blobs, a Daily Squish with a streak, hints and an extra jar when you're stuck.</p>
-          <div class="tags"><span>HTML5</span><span>Puzzle</span></div>
-          <div class="row"><a class="btn btn-primary" href="squish-sort/">Play Squish Sort →</a></div>
-        </div>
-        <div class="featured-art game-icon-art" style="background:#2a1a6e"><img src="portfolio-assets/squish-sort-card.webp" alt="Squish Sort icon" loading="lazy"><p class="companion-caption">SQUISH SORT <span>New</span></p></div>
-      </article>
-      <article class="card featured oof-project" data-category="games" style="--project-accent:#ffd23f">
-        <div class="featured-copy">
-          <p class="eyebrow">00 / Game · Original</p>
-          <h3>OOF Survivors</h3>
-          <p class="project-hook">Simple blobs. Endless horde.<br>How long can you last?</p>
-          <p class="lede">The checkpoint build. Drag to move, shoot on your own, pick an upgrade each level. Five stages, a daily goal and chests.</p>
-          <div class="tags"><span>HTML5</span><span>Roguelite</span></div>
-          <div class="row"><a class="btn btn-primary" href="oof-survivors/">Play OOF Survivors →</a></div>
-        </div>
-        <div class="featured-art game-icon-art" style="background:#1a1038"><img src="portfolio-assets/oof-survivors-card.webp" alt="OOF Survivors icon" loading="lazy"><p class="companion-caption">OOF SURVIVORS <span>Original</span></p></div>
-      </article>
-      <article class="card featured oof-project" data-category="games" style="--project-accent:#ff4f8b">
-        <div class="featured-copy">
-          <p class="eyebrow">00 / First game · Playable now</p>
-          <h3>OOF Runner</h3>
-          <p class="project-hook">One tap. Record your own death sound.<br>Beat today's course.</p>
-          <p class="lede">A one-tap runner built in a day with Claude. Jump the blocks, die, and hear your own recorded “OOF.” A new daily course every day, and a share button for your score.</p>
-          <div class="tags"><span>HTML5 canvas</span><span>Web Audio</span><span>Daily seeded course</span></div>
-          <div class="row"><a class="btn btn-primary" href="oof-runner/">Play it now →</a><a class="project-text-link" href="https://github.com/hyperwumpus/hyperwumpus.github.io/tree/main/oof-runner" target="_blank" rel="noopener">View source ↗</a></div>
-          <details><summary>What is this?</summary><p>The first game from the HyperWumpus game studio, an early prototype. Art and sound are placeholders and will be replaced. Microphone recording works on this https page and stays on your device.</p></details>
-        </div>
-        <div class="featured-art oof-art" aria-hidden="true"><div class="oof-blob"></div><div class="oof-block"></div><div class="oof-ground"></div><p class="companion-caption">OOF RUNNER <span>Prototype</span></p></div>
-      </article>
-      <article class="card featured leadflow-project" data-category="business" style="--project-accent:#53bbff">
-        <div class="featured-copy">
-          <p class="eyebrow">01 / Lead response · Local MVP</p>
-          <h3>LeadFlow</h3>
-          <p class="project-hook">A new lead shouldn't get lost<br>between “hello” and “booked.”</p>
-          <p class="lede">A lead-management tool for local service businesses. Capture quote requests, qualify the lead, draft a reply, and keep the next follow-up in view.</p>
-          <div class="tags"><span>Python / Flask</span><span>SQLite</span><span>Local-first MVP</span></div>
-          <div class="row"><a class="btn btn-primary" href="#leadflow-demo">Try it right here ↓</a><a class="project-text-link" href="https://github.com/hyperwumpus/leadflow-ai" target="_blank" rel="noopener">View source ↗</a></div>
-          <details><summary>What works today?</summary><p>The local MVP includes a public quote-request form, rule-based scoring, response drafts, pipeline statuses, an activity log, and a follow-up queue. Automatic SMS/email sending and booking integrations are future additions, not included capabilities.</p></details>
-        </div>
-        <div class="featured-art companion-stage wolf-stage">
-          <div class="orbit-ring" aria-hidden="true"></div>
-          <img src="rebrand-assets/leadflow-wolf.webp" width="1312" height="1184" alt="LeadFlow companion concept: a charcoal cyber wolf with cobalt and cyan accents" loading="lazy">
-          <p class="companion-caption">LEADFLOW COMPANION <span>Wolf concept</span></p>
-        </div>
-        <details id="leadflow-demo" class="visual-drawer full-span">
+      <details id="leadflow-demo" class="visual-drawer">
           <summary><span>Try the LeadFlow demo</span><span class="drawer-arrow" aria-hidden="true">↗</span></summary>
           <div class="drawer-body lead-demo">
             <div class="demo-intro"><p class="eyebrow">INTERACTIVE SAMPLE</p><h4>From inquiry to next action.</h4><p>Change the request and see how the MVP scores it. Sample data only. Nothing is stored or sent.</p></div>
@@ -180,85 +119,28 @@
             </div>
           </div>
         </details>
-      </article>
-      <article class="card featured scouter-project" data-category="business" style="--project-accent:#b68cff">
-        <div class="featured-copy">
-          <p class="eyebrow">02 / Client discovery · In development</p>
-          <h3>SCOUTER / Glitch</h3>
-          <p class="project-hook">Find the problem.<br>Make the fix worth paying for.</p>
-          <p class="lede">My Sandbox venture started with a simple workflow: audit a business's online presence, pitch a specific improvement, then do the work. SCOUTER brings discovery and client work into one place.</p>
-          <div class="tags"><span>Node.js</span><span>Business discovery</span><span>Client workflow</span></div>
-          <div class="row"><a class="btn btn-ghost" href="projects/scouter/index.html">Setup + app overview ↗</a><a class="project-text-link" href="https://github.com/hyperwumpus/scouter" target="_blank" rel="noopener">Explore SCOUTER ↗</a></div>
-          <details><summary>How does it fit with LeadFlow?</summary><p>SCOUTER helps identify and document a business problem. LeadFlow is a possible solution when that problem is missed inquiries or weak follow-up. They are separate tools today; this is a shared workflow, not an automatic integration.</p></details>
-        </div>
-        <div class="featured-art companion-stage glitch-stage">
-          <div class="radar" aria-hidden="true"><span class="blip b1"></span><span class="blip b2"></span><span class="blip b3"></span></div>
-          <img src="rebrand-assets/glitch.webp" width="1503" height="1056" alt="Glitch, the purple cyber pig companion for SCOUTER" loading="lazy">
-          <p class="companion-caption">GLITCH <span>The opportunity scout</span></p>
-        </div>
-        <details class="visual-drawer full-span"><summary><span>See SCOUTER's visual direction</span><span class="drawer-arrow" aria-hidden="true">↗</span></summary><div class="drawer-body scouter-preview"><div class="scouter-preview-head"><span>SCOUTER / GLITCH</span><span>Visual direction</span></div><div class="scouter-preview-grid"><div><p class="eyebrow">AUDIT · PITCH · FIX</p><h4>Find the next<br>opportunity.</h4><p>Colorful signals, cyan light, and Glitch at the center. A visual study for the app, not a running scanner.</p></div><div class="preview-radar" aria-hidden="true"><span></span><i class="signal pink"></i><i class="signal green"></i><i class="signal gold"></i><i class="signal blue"></i><img src="rebrand-assets/glitch.webp" alt="" loading="lazy"></div></div></div></details>
-      </article>
-      <article class="card featured kura-project" data-category="organization" style="--project-accent:#ffc05a">
-        <div class="featured-copy">
-          <p class="eyebrow">03 / Organization · Product family in development</p>
-          <h3>Kura</h3>
-          <p class="project-hook">A place for the ideas.<br>And a way to follow through.</p>
-          <p class="lede">Organization tools for ideas, research, and the work that gets scattered across too many tabs. Kura is the home for that family of products, with the LM extension as one early direction.</p>
-          <div class="tags"><span>Personal organization</span><span>LM extension</span><span>Early development</span></div>
-          <div class="row"><a class="btn btn-ghost" href="projects/kura/index.html">Explore Kura concepts ↗</a></div>
-          <details><summary>Where is Kura going?</summary><p>The larger idea spans organizational software and, eventually, physical products. Those extensions are exploration, not available products. There is no public Kura download linked here yet.</p></details>
-        </div>
-        <div class="featured-art companion-stage kura-stage">
-          <div class="orbit-ring" aria-hidden="true"></div>
-          <img src="rebrand-assets/kura.webp" width="1503" height="1024" alt="Kura, a warm orange fox with glowing golden tails" loading="lazy">
-          <p class="companion-caption">KURA <span>The organizational companion</span></p>
-        </div>
-        <details class="visual-drawer full-span"><summary><span>Explore Kura's interface concepts</span><span class="drawer-arrow" aria-hidden="true">↗</span></summary><div class="drawer-body"><p class="preview-caption">Sunfire Glass: mobile capture, a desktop workspace, and the brain-map direction. Design concepts, not screenshots of a shipped app.</p><a class="zoom-art" href="rebrand-assets/kura-interface.webp" target="_blank" rel="noopener" aria-label="Open Kura interface concept at full size"><img src="rebrand-assets/kura-interface.webp" alt="Kura Sunfire Glass concept board with mobile voice capture, desktop dashboard, brain map, and Creator HQ" loading="lazy"></a></div></details>
-      </article>
-      <article id="wumpus-builder" class="card featured builder-project" data-category="creator" style="--project-accent:#9df586">
-        <div class="featured-copy"><p class="eyebrow">04 / Personal training + creator experiment</p><h3>Wumpus Builder</h3><p class="project-hook">Built for my training.<br>Free for my community.</p><p class="lede">The Builder-only tracker I made for myself while taking on Bootcamp. My idea was to share it with followers and participants, document the journey, and potentially earn approved ambassador affiliate sales.</p><div class="tags"><span>BAMF Builder only</span><span>Personal tracker</span><span>Local possibility</span></div><div class="row"><a class="btn btn-primary" href="projects/wumpus-builder/">The personal / local story ↗</a><a class="project-text-link" href="wumpus-builder/demo/">Use the original tracker ↗</a></div><details><summary>What is the local opportunity?</summary><p>A store-supported version could explore a useful free resource and a reason for customers to return. The current app is my personal project; it has not been adapted for or approved by the Rexburg shop. Affiliate income and local sales impact are unproven.</p></details></div>
-        <div class="featured-art builder-art"><img src="rebrand-assets/builder-hero.webp" alt="Wumpus Builder's original training mascot" loading="lazy"><p class="companion-caption">WUMPUS BUILDER <span>Personal origin / community-first idea</span></p></div>
-      </article>
-      <article id="bootcamp" class="card featured" data-category="business" style="--project-accent:#ff6262">
-        <div class="featured-copy"><p class="eyebrow">05 / Corporate-facing companion concept</p><h3>Bootcamp Companion</h3><p class="project-hook">Four programs.<br>One tailored experience.</p><p class="lede">A separate Bucked Up-branded prototype showing how the experience could extend across Builder, Burn, BABE, and WOKE. Built to start a conversation with the team responsible for Bootcamp.</p><div class="tags"><span>All four programs</span><span>Working demo</span><span>Proposed HQ route</span></div><div class="row"><a class="btn btn-primary" href="projects/bootcamp-companion/">Explore the companion project ↗</a><a class="project-text-link" href="wumpus-builder/partner-demo/">Try the four-program demo ↗</a></div><details><summary>Working demo, independent proposal</summary><p>Week-specific workouts, demonstrations, rep/time/class logging, rest timers and official resource links work in this preview. Sample logs clear on reload. Accounts, cloud sync, purchase measurement and partner reporting are not connected. I am an ambassador; this is not an official product or an approved corporate partnership.</p></details></div>
-        <div class="featured-art builder-art"><img src="wumpus-builder/partner-demo/assets/campaign-banner.jpeg" alt="Provided Bucked Up campaign artwork: Feel like a million bucks" loading="lazy"><p class="companion-caption">BOOTCAMP COMPANION <span>Independent branded concept / supplied campaign artwork</span></p></div>
-      </article>
-      <div class="grid two supporting-projects">
-        <article class="card" data-category="creator" style="--project-accent:#00e5ff">
-          <p class="card-num">06 / CREATOR TOOL</p><h3>YouTube Analytics Toolkit</h3>
-          <p>Bring in YouTube Studio CSV exports and compare reach, retention, engagement, and subscriber sources. A way to inspect the evidence before deciding what to make next.</p>
-          <div class="tags"><span>Single-file HTML</span><span>Streamlit version</span><span>CSV imports</span></div>
-          <div class="row"><a class="btn btn-ghost btn-small" href="projects/analytics/index.html">Open the toolkit ↗</a><a class="project-text-link" href="https://github.com/hyperwumpus/youtube-analytics-toolkit" target="_blank" rel="noopener">View source ↗</a></div>
-          <small class="demo-note">Personal toolkit. Recommendations still need channel-specific review.</small>
-        </article>
-        <article class="card" data-category="creator" style="--project-accent:#ff6b9f">
-          <p class="card-num">07 / CREATOR WORKFLOW</p><h3>Wumpus Studio</h3>
-          <p>My attempt to remove the editing bottleneck in my own content workflow. A video-editing prototype exploring captions and vertical-video production.</p>
-          <div class="tags"><span>Python</span><span>Video editing</span><span>Prototype</span></div>
-          <div class="row"><a class="btn btn-ghost btn-small" href="projects/wumpus-studio/index.html">Explore the project ↗</a></div>
-        </article>
-        <article class="card" data-category="web" style="--project-accent:#ffc44d">
-          <p class="card-num">08 / WEBSITE CONCEPT</p><h3>Yellowstone Candy</h3>
-          <p>A candy-shop website and content concept, focused on helping visitors explore the business and find their next step. Design work in progress.</p>
-          <div class="tags"><span>Web design</span><span>Content</span><span>Concept</span></div>
-          <div class="row"><a class="btn btn-ghost btn-small" href="https://hyperwumpus.github.io/yellowstone-candy-concept/" target="_blank" rel="noopener">View the concept ↗</a></div>
-          <details class="visual-drawer"><summary><span>View the design</span><span class="drawer-arrow" aria-hidden="true">↗</span></summary><div class="drawer-body"><img src="rebrand-assets/candy-preview.webp" alt="Yellowstone Candy website concept as shown in the existing portfolio" loading="lazy"><p class="preview-caption">Existing portfolio preview. The live concept may differ.</p></div></details>
-        </article>
-        <article class="card" data-category="web" style="--project-accent:#ff9767">
-          <p class="card-num">09 / RECENTLY PITCHED CONCEPT</p><h3>Kainoa's Hawaiian Grill</h3><p>A restaurant website concept I recently pitched. Menu exploration, a catering inquiry planner, and a clearer path for visitors to find the Rexburg location.</p><div class="tags"><span>Web design</span><span>Restaurant concept</span><span>Pitched, not commissioned</span></div><div class="row"><a class="btn btn-ghost btn-small" href="projects/kainoa/index.html" target="_blank" rel="noopener">View the concept ↗</a></div>
-          <details class="visual-drawer"><summary><span>View the design</span><span class="drawer-arrow" aria-hidden="true">↗</span></summary><div class="drawer-body"><img src="rebrand-assets/kainoa-preview.webp" alt="Kainoa's Hawaiian Grill concept screenshot recovered from the existing portfolio" loading="lazy"><p class="preview-caption">Existing portfolio preview. Independent concept, not the restaurant's official website.</p></div></details>
-        </article>
-        <article class="card" data-category="creator" style="--project-accent:#9c8aff">
-          <p class="card-num">10 / MUSIC & SOFTWARE</p><h3>HyperWumpus Guitar Rig</h3><p>Guitar, code, and my earlier visual style in one project. A C++/JUCE audio prototype exploring input gain, drive, bypass, and monitoring through a Scarlett interface.</p><div class="tags"><span>C++ / JUCE</span><span>Audio prototype</span><span>Hardware tests pending</span></div><div class="row"><a class="btn btn-ghost btn-small" href="https://github.com/hyperwumpus/HyperWumpusRig" target="_blank" rel="noopener">Explore Guitar Rig ↗</a></div>
-          <details class="visual-drawer"><summary><span>See the original concept art</span><span class="drawer-arrow" aria-hidden="true">↗</span></summary><div class="drawer-body"><img src="rebrand-assets/rig-preview.webp" alt="Original HyperWumpus Guitar Rig concept art from the earlier portfolio" loading="lazy"><p class="preview-caption">Concept artwork from the earlier brand direction. This is not a screenshot of compiled software.</p></div></details>
-        </article>
+
+      <h3 class="grp-h">Creator</h3>
+      <div class="pc-grid">
+<article class="pc"><div class="pc-ic">📊</div><div class="pc-b"><h4>YouTube Analytics Toolkit</h4><p>Compare reach, retention and engagement from Studio CSV exports.</p><div class="pc-l"><a href="projects/analytics/index.html">Open ↗</a><a href="https://github.com/hyperwumpus/youtube-analytics-toolkit" target="_blank" rel="noopener">Source ↗</a></div></div></article>
+<article class="pc"><div class="pc-ic">🎬</div><div class="pc-b"><h4>Wumpus Studio</h4><p>Video-editing prototype for captions and vertical video.</p><div class="pc-l"><a href="projects/wumpus-studio/index.html">Explore ↗</a></div></div></article>
       </div>
+      <h3 class="grp-h">Websites</h3>
+      <div class="pc-grid">
+<article class="pc"><div class="pc-ic">🍬</div><div class="pc-b"><h4>Yellowstone Candy</h4><p>Candy-shop website concept.</p><div class="pc-l"><a href="https://hyperwumpus.github.io/yellowstone-candy-concept/" target="_blank" rel="noopener">View ↗</a></div></div></article>
+<article class="pc"><div class="pc-ic">🌺</div><div class="pc-b"><h4>Kainoa's Hawaiian Grill</h4><p>Restaurant website concept I pitched. Not commissioned.</p><div class="pc-l"><a href="projects/kainoa/index.html" target="_blank" rel="noopener">View ↗</a></div></div></article>
       </div>
-      <p class="more-work">The experiments keep going on <a href="https://github.com/hyperwumpus" target="_blank" rel="noopener">my GitHub</a>. This page keeps the clearest projects up front.</p>
+      <details class="more"><summary>More experiments</summary>
+      <div class="pc-grid">
+<article class="pc"><div class="pc-ic">🦊</div><div class="pc-b"><h4>Kura</h4><p>Organization tools for ideas and follow-through. Early concepts only.</p><div class="pc-l"><a href="projects/kura/index.html">Concepts ↗</a></div></div></article>
+<article class="pc"><div class="pc-ic">💪</div><div class="pc-b"><h4>Wumpus Builder</h4><p>Training tracker I made for myself during Bootcamp.</p><div class="pc-l"><a href="projects/wumpus-builder/index.html">Story ↗</a></div></div></article>
+<article class="pc"><div class="pc-ic">🏋️</div><div class="pc-b"><h4>Bootcamp Companion</h4><p>Independent concept prototype for a Bucked Up program.</p><div class="pc-l"><a href="projects/bootcamp-companion/index.html">Demo ↗</a></div></div></article>
+<article class="pc"><div class="pc-ic">🎸</div><div class="pc-b"><h4>Guitar Rig</h4><p>C++/JUCE guitar audio prototype.</p><div class="pc-l"><a href="https://github.com/hyperwumpus/HyperWumpusRig" target="_blank" rel="noopener">Source ↗</a></div></div></article>
+      </div></details>
+      <p class="more-work">More on <a href="https://github.com/hyperwumpus" target="_blank" rel="noopener">my GitHub</a>.</p>
     </div>
   </section>
 
-  <!-- ABOUT -->
   <section id="about" class="section section-alt">
     <div class="wrap">
       <div class="section-head">
@@ -286,49 +168,9 @@
         <p>Games, videos, music, and probably another project. It's all part of HyperWumpus.</p>
         <p>The new stream direction brings the same characters and cyberpunk style into YouTube and Twitch. Nexus stays by my side. Glitch and Kura get their own corners of the world.</p>
         <div class="row"><a class="btn btn-primary" href="https://www.twitch.tv/hyperwumpus" target="_blank" rel="noopener">Find me on Twitch ↗</a><a class="btn btn-ghost" href="https://www.youtube.com/@HyperWumpus" target="_blank" rel="noopener">Watch on YouTube ↗</a></div>
-        <a class="project-text-link" href="#watch">Watch the work below ↓</a>
       </div>
     </div>
   </section>
-
-  <section id="watch" class="section watch-section">
-    <div class="wrap"><div class="section-head"><p class="eyebrow">The content</p><h2>See it in motion.</h2><p class="section-sub">The gameplay, the edits, and the person making them.</p></div>
-      <div class="channel-grid">
-        <article class="channel-card twitch-channel"><a class="channel-feature" href="https://www.twitch.tv/videos/2867651950" target="_blank" rel="noopener"><img src="rebrand-assets/profile-banner-1200x480.webp" width="1200" height="480" alt="HyperWumpus Twitch banner with Gaming Mode and Nexus overlooking the neon city" loading="lazy"><div class="channel-copy"><div><span>TWITCH / GAMING MODE</span><h3>Genji gameplay</h3><p>Watch the featured broadcast</p></div><b aria-hidden="true">↗</b></div></a><a class="channel-home" href="https://www.twitch.tv/hyperwumpus" target="_blank" rel="noopener">Visit my Twitch channel ↗</a></article>
-        <article class="channel-card youtube-channel"><a class="channel-feature" href="https://www.youtube.com/watch?v=SPR2g8mGl0s" target="_blank" rel="noopener"><img src="rebrand-assets/cyber-studio.webp" width="1672" height="941" alt="HyperWumpus Creator Mode banner in the neon studio with Nexus" loading="lazy"><div class="channel-copy"><div><span>YOUTUBE / CREATOR MODE</span><h3>The Halloween video</h3><p>Watch the featured video</p></div><b aria-hidden="true">↗</b></div></a><a class="channel-home" href="https://www.youtube.com/@HyperWumpus" target="_blank" rel="noopener">Visit my YouTube channel ↗</a></article>
-      </div>
-    </div>
-  </section>
-
-  <!-- SKILLS -->
-  <section id="skills" class="section">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Skills</p>
-        <h2>From an idea to something real.</h2>
-        <p class="section-sub">The creative work and the technical work feed each other.</p>
-      </div>
-      <div class="skill-groups">
-        <div class="skill-group">
-          <h4>Languages &amp; frameworks</h4>
-          <div class="tags"><span>Python</span><span>JavaScript</span><span>Node.js</span><span>Flask</span><span>HTML/CSS</span><span>PowerShell</span></div>
-        </div>
-        <div class="skill-group">
-          <h4>Data &amp; APIs</h4>
-          <div class="tags"><span>SQLite</span><span>REST APIs</span><span>Google Places API</span><span>YouTube Data API</span><span>JSON/ETL</span></div>
-        </div>
-        <div class="skill-group">
-          <h4>Systems & support</h4>
-          <div class="tags"><span>Enterprise IT support</span><span>Incident coordination</span><span>Automation</span><span>Git/GitHub</span><span>Bilingual EN/ES</span></div>
-        </div>
-        <div class="skill-group"><h4>Ideas & direction</h4><div class="tags"><span>Idea generation</span><span>Creative concepts</span><span>Brand identity</span><span>Visual direction</span><span>Storytelling</span></div></div>
-        <div class="skill-group"><h4>Content production</h4><div class="tags"><span>Filming</span><span>Video editing</span><span>Short-form content</span><span>Livestreaming / OBS</span><span>On-camera content</span><span>Stream design</span></div></div>
-        <div class="skill-group"><h4>Marketing & insight</h4><div class="tags"><span>Audience analytics</span><span>Content strategy</span><span>Titles & packaging</span><span>Marketing concepts</span><span>Business audits</span><span>Client pitches</span></div></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="resumes" class="section resume-section"><div class="wrap"><div class="section-head"><p class="eyebrow">Take a copy</p><h2>Two ways to work with me.</h2><p class="section-sub">Same person. A focused resume for the work you have in mind.</p></div><div class="resume-grid"><a class="resume-download" href="rebrand-assets/Misael_Payan_Software_Resume.pdf" download="Misael_Payan_Software_Resume.pdf"><span>SOFTWARE & IT</span><h3>Professional resume</h3><p>Engineering projects, enterprise support, and technical experience.</p><b>Download PDF ↓</b></a><a class="resume-download creator-resume" href="rebrand-assets/Misael_Payan_Creator_Resume.pdf" download="Misael_Payan_Creator_Resume.pdf"><span>CONTENT & CREATIVE</span><h3>Creator resume</h3><p>Content production, branding, strategy, and analytics.</p><b>Download PDF ↓</b></a></div></div></section>
 
   <!-- CONTACT -->
   <section id="contact" class="section section-alt">
@@ -339,6 +181,7 @@
       <div class="row">
         <a class="btn btn-primary" href="mailto:misaelpayan2@gmail.com?subject=Let%27s%20work%20together">misaelpayan2@gmail.com</a>
       </div>
+      <p class="resume-links"><a href="rebrand-assets/Misael_Payan_Software_Resume.pdf" download>Software resume ↓</a> · <a href="rebrand-assets/Misael_Payan_Creator_Resume.pdf" download>Creator resume ↓</a></p>
       <div class="socials">
         <a href="https://github.com/hyperwumpus" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.75 2.69 1.25 3.35.95.1-.74.4-1.25.72-1.53-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.35.77 1.05.77 2.12v3.14c0 .3.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>

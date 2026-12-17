@@ -1,0 +1,12 @@
+/* simplified portfolio layout */
+.pc-grid{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:720px){.pc-grid{grid-template-columns:1fr 1fr}}
+.pc{display:flex;gap:14px;align-items:flex-start;padding:16px;border:1px solid rgba(160,140,255,.22);border-radius:18px;background:rgba(20,14,40,.7)}
+.pc-ic{font-size:32px;line-height:1;width:54px;height:54px;flex:none;display:grid;place-items:center;border-radius:14px;background:rgba(255,255,255,.06)}
+.pc-b{min-width:0}.pc h4{margin:0 0 4px;font-size:1.15rem}.pc p{margin:0 0 8px;opacity:.78;font-size:.95rem;line-height:1.45}
+.pc-l{display:flex;flex-wrap:wrap;gap:6px 16px}.pc-l a{color:#6af0d0;font-weight:700;text-decoration:none}.pc-l a:first-child{color:#ff6fa0}
+.new{font-style:normal;font-size:.65rem;padding:2px 8px;border-radius:99px;background:#ff4f8b;color:#fff;margin-left:6px;vertical-align:middle}
+.grp-h{margin:26px 0 10px;font-size:.85rem;letter-spacing:.18em;text-transform:uppercase;opacity:.6}
+.more{margin-top:22px}.more summary{cursor:pointer;font-weight:700;margin-bottom:12px}
+.resume-links{margin:14px 0}.resume-links a{color:#6af0d0}
+#leadflow-demo{margin:12px 0}
