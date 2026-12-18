@@ -181,7 +181,7 @@ const MEDAL=["🥇","🥈","🥉"];
 function canBank(g,p){return g.phase==="play"&&!g.roundOver&&!p.banked&&!p.sit&&g.rollCount>=1;}
 function scoreList(g,meId,hostView){
   let h="";
-  ranked(g).forEach((p,i)=>{const isR=g.phase==="play"&&g.roller===p.id&&!g.roundOver;
+  ranked(g).forEach((p,i)=>{const isR=g.phase==="play"&&g.roller===p.id&&!g.roundOver&&!p.banked&&!p.sit;
    h+=`<li class="${p.on?"":"off "}${isR?"roller":""}"><span class="rk">${p.score>0&&i<3?MEDAL[i]:i+1}</span><span class="nm">${esc(p.name)}${p.host?" 👑":""}</span>`
    +(g.phase==="play"?(p.sit?'<span class="badge">next round</span>':p.banked?'<span class="badge ok">BANKED</span>':isR?'<span class="badge">rolling</span>':""):"")
    +`<span class="sc">${p.score}</span>`
@@ -204,7 +204,7 @@ let R=null,G=null,ROLE=null,roundTimer=null,override=false,lastRoller=null,pickA
 const newState=code=>({code,rev:0,phase:"lobby",mode:"real",rounds:10,round:1,rollCount:0,bank:0,dice:[1,1],rollId:0,rolling:false,roller:null,roundOver:false,endKind:null,msg:"",lastRoll:null,bankEvt:null,players:[]});
 const findP=id=>G.players.find(p=>p.id===id), act=()=>G.players.filter(p=>p.on);
 function newPlayer(p,g){p.score=0;const mid=g.phase==="play"&&g.rollCount>0&&!g.roundOver;p.banked=mid;p.sit=mid;if(!g.roller)g.roller=p.id;}
-function nextRoller(){const n=G.players.length;if(!n)return null;const cur=G.players.findIndex(p=>p.id===G.roller);for(let k=1;k<=n;k++){const p=G.players[(cur+k+n)%n];if(p.on)return p.id;}return null;}
+function nextRoller(){const n=G.players.length;if(!n)return null;const cur=G.players.findIndex(p=>p.id===G.roller);for(let k=1;k<=n;k++){const p=G.players[(cur+k+n)%n];if(p.on&&!p.banked&&!p.sit)return p.id;}return null;}
 function checkAll(){if(G.phase!=="play"||G.roundOver||G.rollCount<1)return;const a=act().filter(p=>!p.sit);if(a.length&&a.every(p=>p.banked))endRound("all");}
 function resetRound(){G.rollCount=0;G.bank=0;G.roundOver=false;G.endKind=null;G.lastRoll=null;G.rolling=false;G.players.forEach(p=>{p.banked=false;p.sit=false;});G.msg="Round "+G.round+": roll!";}
 function startGame(){G.players.forEach(p=>p.score=0);G.phase="play";G.round=1;resetRound();const r=findP(G.roller);if(!r||!r.on)G.roller=nextRoller();R.update();}
@@ -216,15 +216,15 @@ function resolveRoll(a,b){if(!G||G.phase!=="play")return;G.rolling=false;G.dice=
   if(G.rollCount<=3){if(s===7){G.bank+=70;txt="LUCKY 7! +70";}else{G.bank+=s;txt="+"+s;}}
   else if(s===7){bust=true;txt="SEVEN!";}else if(a===b){G.bank*=2;txt="DOUBLES! Bank ×2";}else{G.bank+=s;txt="+"+s;}
   G.lastRoll={a,b,s,txt};G.msg=txt;if(bust){endRound("bust");return;}G.roller=nextRoller();checkAll();if(!G.roundOver)R.update();}
-function bankPlayer(id){const p=findP(id);if(!p||!canBank(G,p))return;p.banked=true;p.score+=G.bank;G.msg=p.name+" banked "+G.bank;G.bankEvt={n:(G.bankEvt?G.bankEvt.n:0)+1,id,amt:G.bank};checkAll();if(!G.roundOver)R.update();}
+function bankPlayer(id){const p=findP(id);if(!p||!canBank(G,p))return;p.banked=true;p.score+=G.bank;G.msg=p.name+" banked "+G.bank;G.bankEvt={n:(G.bankEvt?G.bankEvt.n:0)+1,id,amt:G.bank};if(G.roller===id)G.roller=nextRoller();checkAll();if(!G.roundOver)R.update();}
 const face=n=>Number.isInteger(n)&&n>=1&&n<=6;
 function onAct(id,a,d){
   if(!G)return;
   if(a==="bank")bankPlayer(id);
-  else if(a==="roll"){if(G.roller!==id||G.phase!=="play"||G.roundOver||G.rolling)return;
+  else if(a==="roll"){const rp=findP(id);if(G.roller!==id||!rp||rp.banked||rp.sit||G.phase!=="play"||G.roundOver||G.rolling)return;
     if(G.mode==="real"){const x=+(d&&d.a),y=+(d&&d.b);if(!face(x)||!face(y))return;G.rollId++;resolveRoll(x,y);}else doRoll();}
 }
-function onPresence(){const r=findP(G.roller);if(!r||!r.on)G.roller=nextRoller();checkAll();}
+function onPresence(){const r=findP(G.roller);if(!r||!r.on||r.banked||r.sit)G.roller=nextRoller();checkAll();}
 function onRemove(p){if(G.roller===p.id)G.roller=nextRoller();checkAll();}
 
 /* ---- start / join ---- */
@@ -261,15 +261,15 @@ function renderGame(){
     $("pRound").textContent="ROUND "+g.round+" / "+g.rounds;$("pPips").innerHTML=roundPips(g);setBank($("pBank"),g);setDice($("pDice"),g);
     const m=$("pMsg");m.textContent=g.msg;m.className="msg"+(g.roundOver&&g.endKind==="bust"?" bad":(g.lastRoll&&/DOUBLES|LUCKY/.test(g.lastRoll.txt))||g.roundOver?" good":"");
     const mine=rp&&(rp.id===me.id||(host&&(rp.local||override)));
-    const myTurn=!!mine&&!g.roundOver&&!g.rolling;
+    const myTurn=!!mine&&!rp.banked&&!rp.sit&&!g.roundOver&&!g.rolling;
     $("pRoll").classList.toggle("hide",!(myTurn&&!real));$("pRoll").textContent=rp&&rp.id!==me.id?"ROLL for "+rp.name:"ROLL";
     $("pEntry").classList.toggle("hide",!(myTurn&&real));
     $("eWho").textContent=rp&&rp.id!==me.id?rp.name+" rolled…":"Tap the face of each die you rolled";paintPicks();
     // BANK button: my own bank, unless the one phone is passed around (then BANK sits next to each name)
-    const bb=$("pBankBtn");bb.classList.toggle("hide",off);const can=canBank(g,me);bb.disabled=!can;
+    const bb=$("pBankBtn");bb.classList.toggle("hide",off||me.banked||me.sit);const can=canBank(g,me);bb.disabled=!can;
     bb.textContent=me.sit?"JOINS NEXT ROUND":me.banked?"BANKED ✓":g.roundOver?"ROUND OVER":g.rollCount<1?"WAIT FOR 1ST ROLL":"BANK "+g.bank;
-    $("pWait").textContent=!myTurn&&rp&&!g.roundOver&&!g.rolling?(real?"Waiting for "+rp.name+" to roll their dice":"Waiting for "+rp.name+" to roll"):"";
-    $("hRoll").classList.toggle("hide",!(host&&rp&&rp.id!==me.id&&!rp.local&&!override&&!g.roundOver));$("hRoll").textContent="Enter roll for "+(rp?rp.name:"them");}
+    $("pWait").textContent=!myTurn&&rp&&!rp.banked&&!rp.sit&&!g.roundOver&&!g.rolling?(real?"Waiting for "+rp.name+" to roll their dice":"Waiting for "+rp.name+" to roll"):"";
+    $("hRoll").classList.toggle("hide",!(host&&rp&&!rp.banked&&!rp.sit&&rp.id!==me.id&&!rp.local&&!override&&!g.roundOver));$("hRoll").textContent="Enter roll for "+(rp?rp.name:"them");}
   if(ov){const rk=ranked(g),top=rk[0]?rk[0].score:0;$("oWin").textContent=rk.filter(p=>p.score===top).map(p=>p.name).join(" & ")+" · "+top;$("oAgain").classList.toggle("hide",!host);}
   $("gScores").innerHTML=scoreList(g,me.id,host);
   $("hostTools").classList.toggle("hide",!(host&&pl));
