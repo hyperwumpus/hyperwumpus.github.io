@@ -55,7 +55,7 @@ function host(o){
     R.G.players.push(mk({id:id,name:o.name,seen:Date.now(),on:true,host:true}));
   }
   ls.set(key+"me",R.me);
-  R.update=function(){R.G.rev++;ls.set(key+"host",{t:Date.now(),id:R.me.id,G:R.G});R.T.send({t:"st",G:R.G});o.onChange&&o.onChange(R.G);};
+  R.update=function(){R.G.rev++;if(o.persistState!==false)ls.set(key+"host",{t:Date.now(),id:R.me.id,G:R.G});R.T.send({t:"st",G:R.G});o.onChange&&o.onChange(R.G);};
   R.addLocal=function(name){
     name=String(name||"").trim().slice(0,12);if(!name||R.G.players.length>=MAX)return null;
     var p=mk({id:rid(),name:name,seen:Date.now(),on:true,local:true});R.G.players.push(p);R.update();return p;};
