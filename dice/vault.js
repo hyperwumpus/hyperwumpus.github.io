@@ -1,0 +1,273 @@
+"use strict";
+const $=id=>document.getElementById(id), qs=new URLSearchParams(location.search), ls=Room.ls;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const show=id=>document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("hide",s.id!==id));
+let tT;const toast=m=>{const t=$("toast");t.textContent=m;t.classList.remove("hide");clearTimeout(tT);tT=setTimeout(()=>t.classList.add("hide"),2600);};
+
+/* ---- dice faces (plain, classic) ---- */
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const dieHTML=n=>'<div class="die" role="img" aria-label="Die shows '+n+'">'+Array.from({length:9},(_,i)=>PIPS[n].includes(i)?'<i class="p"></i>':'<i></i>').join("")+"</div>";
+const SK=[["",1],["gold",2],["ink",3],["red",4]];
+function setSkin(k){if(!SK.some(([c])=>c===k))k="";$("heroDice").innerHTML=dieHTML(5)+dieHTML(3);document.body.className=k;ls.set("vd_skin",k);$("skins").innerHTML=SK.map(([c,n])=>`<button aria-label="${c||"Classic"} dice" aria-pressed="${c===k}" style="${c==="gold"?"--die:#f2d98c;--pip:#4a3500":c==="ink"?"--die:#23262f;--pip:#f3f3f3":c==="red"?"--die:#d63a45;--pip:#fff":""}" data-k="${c}" class="${c===k?"on":""}">${dieHTML(5)}</button>`).join("");}
+$("skins").onclick=e=>{const b=e.target.closest("button");if(b)setSkin(b.dataset.k);};
+setSkin(ls.get("vd_skin")||"");
+
+/* ---- sound + confetti (win only) ---- */
+let aud=null,soundOn=ls.get("vd_sound")!==false;
+function soundLabel(){$("soundToggle").textContent=soundOn?"♫":"♩";$("soundToggle").setAttribute("aria-label",soundOn?"Mute sounds":"Enable sounds");}
+soundLabel();$("soundToggle").onclick=()=>{soundOn=!soundOn;ls.set("vd_sound",soundOn);soundLabel()};
+function snd(kind){if(!soundOn)return;try{aud=aud||new(window.AudioContext||window.webkitAudioContext)();const o=aud.createOscillator(),g=aud.createGain();o.connect(g);g.connect(aud.destination);const t=aud.currentTime,
+ seq={roll:[[300,.05],[420,.05],[360,.05]],bank:[[660,.07],[990,.12]],bust:[[220,.18],[110,.3]],win:[[523,.1],[659,.1],[784,.1],[1046,.25]],good:[[600,.07],[800,.1]]}[kind]||[];
+ o.type="triangle";let tt=t;seq.forEach(([f,d])=>{o.frequency.setValueAtTime(f,tt);tt+=d;});g.gain.setValueAtTime(.045,t);g.gain.exponentialRampToValueAtTime(.001,tt+.05);o.start(t);o.stop(tt+.06);}catch(e){}}
+const cv=$("fx"),cx=cv.getContext("2d");let parts=[],raf=0;
+function fit(){cv.width=innerWidth;cv.height=innerHeight;}addEventListener("resize",fit);fit();
+function burst(n){for(let i=0;i<n;i++){const a=Math.random()*6.28,v=3+Math.random()*8;parts.push({x:innerWidth/2,y:innerHeight/3,vx:Math.cos(a)*v,vy:Math.sin(a)*v-4,l:60+Math.random()*40,c:["#ffbf3c","#f6f5f1","#8b92a8"][i%3],s:4+Math.random()*5});}if(!raf)raf=requestAnimationFrame(tick);}
+function tick(){cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(p=>p.l>0);for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.35;p.l--;cx.globalAlpha=Math.min(1,p.l/30);cx.fillStyle=p.c;cx.fillRect(p.x,p.y,p.s,p.s*1.4);}raf=parts.length?requestAnimationFrame(tick):0;if(!raf)cx.clearRect(0,0,cv.width,cv.height);}
+
+/* ---- shared render ---- */
+function setDice(el,g){
+  if(g.rolling){el.classList.add("shk");if(!el._iv){const f=()=>{el.innerHTML=dieHTML(1+Math.random()*6|0)+dieHTML(1+Math.random()*6|0);};f();el._iv=setInterval(f,90);}return;}
+  if(el._iv){clearInterval(el._iv);el._iv=null;}el.classList.remove("shk");
+  el.innerHTML=dieHTML(g.dice[0])+dieHTML(g.dice[1]);
+  if(el._rid!==g.rollId){el._rid=g.rollId;if(g.rollId>0){el.classList.remove("land");void el.offsetWidth;el.classList.add("land");}}
+}
+function setBank(el,g){const dead=g.roundOver&&g.endKind==="bust",v=dead?"0":String(g.bank);if(el.textContent!==v){el.textContent=v;el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");}el.classList.toggle("dead",dead);}
+const ranked=g=>[...g.players].sort((a,b)=>b.score-a.score);
+const invite=code=>(/^https?:$/.test(location.protocol)&&location.hostname!=="localhost"?location.origin+location.pathname:"https://hyperwumpus.github.io/dice/")+"?room="+code+(qs.get("net")==="local"?"&net=local":"");
+const MEDAL=["🥇","🥈","🥉"];
+function canBank(g,p){return g.phase==="play"&&!g.roundOver&&!g.rolling&&!g.paused&&!p.banked&&!p.sit&&!p.sittingOut&&p.on&&g.rollCount>=1;}
+function scoreList(g,meId,hostView){
+  let h="";
+  ranked(g).forEach((p,i)=>{const isR=g.phase==="play"&&g.roller===p.id&&!g.roundOver&&!p.banked&&!p.sit;
+   h+=`<li class="${p.on?"":"off "}${isR?"roller":""}"><span class="rk">${p.score>0&&i<3?MEDAL[i]:i+1}</span><span class="nm">${esc(p.name)}${p.host?" 👑":""}</span>`
+   +(g.phase==="play"?(p.sittingOut?'<span class="badge">sitting out</span>':!p.on?'<span class="badge">away</span>':p.sit?'<span class="badge">next round</span>':p.banked?'<span class="badge ok">BANKED</span>':isR?'<span class="badge">rolling</span>':""):"")
+   +`<span class="sc">${p.score}</span>`
+   +(hostView&&(p.local||g.offline)&&canBank(g,p)?`<button class="x bk" aria-label="Bank for ${esc(p.name)}" data-b="${p.id}">BANK</button>`:"")
+   +(hostView&&p.id!==meId?`<button class="x" aria-label="Manage ${esc(p.name)}" data-k="${p.id}">•••</button>`:"")+`</li>`;});
+  return h;
+}
+function roundPips(g){let h="";for(let i=1;i<=g.rounds;i++)h+=`<i class="${i<g.round?"d":i===g.round&&g.phase==="play"?"c":""}"></i>`;return h;}
+let prev=null;
+function fxFromState(g,meId){
+  const p=prev;prev=JSON.parse(JSON.stringify(g));if(!p)return;
+  if(g.rolling&&!p.rolling)snd("roll");
+  if(!g.rolling&&p.rolling&&g.lastRoll){const t=g.lastRoll.txt;if(/SEVEN!/.test(t))snd("bust");else if(/DOUBLES|LUCKY/.test(t))snd("good");}
+  if(g.bankEvt&&(!p.bankEvt||g.bankEvt.n!==p.bankEvt.n))snd("bank");
+  if(g.phase==="over"&&p.phase!=="over"){snd("win");burst(110);}
+}
+
+/* ---- game rules (host only) ---- */
+let R=null,G=null,ROLE=null,roundTimer=null,rollTimer=null,rollVersion=0,override=false,lastRoller=null,pickA=0,pickB=0;
+const newState=code=>({code,rev:0,phase:"lobby",mode:"real",rounds:10,round:1,rollCount:0,bank:0,dice:[1,1],rollId:0,rolling:false,roller:null,roundOver:false,endKind:null,msg:"",lastRoll:null,bankEvt:null,players:[]});
+const findP=id=>G.players.find(p=>p.id===id), act=()=>G.players.filter(p=>p.on&&!p.sittingOut);
+function newPlayer(p,g){p.score=0;const mid=g.phase==="play"&&g.rollCount>0&&!g.roundOver;p.banked=mid;p.sit=mid;if(!g.roller)g.roller=p.id;}
+function nextRoller(){const n=G.players.length;if(!n)return null;const cur=G.players.findIndex(p=>p.id===G.roller);for(let k=1;k<=n;k++){const p=G.players[(cur+k+n)%n];if(p.on&&!p.banked&&!p.sit&&!p.sittingOut)return p.id;}return null;}
+function checkAll(){if(G.phase!=="play"||G.roundOver||G.rollCount<1)return;const a=act().filter(p=>!p.sit);if(a.every(p=>p.banked))endRound("all");}
+function resetRound(){G.history=[];G.paused=false;G.rollCount=0;G.bank=0;G.roundOver=false;G.endKind=null;G.lastRoll=null;G.rolling=false;G.players.forEach(p=>{p.banked=false;p.sit=!!(p.sittingOut||!p.on);});if(!G.players.some(p=>p.id===G.roller&&p.on&&!p.sit))G.roller=nextRoller();G.msg="Round "+G.round+": roll!";}
+function startGame(){if(ROLE!=="host"||act().length<2){toast("Add at least two players to start.");return}clearTimeout(roundTimer);rollVersion++;G.history=[];G.players.forEach(p=>p.score=0);G.phase="play";G.round=1;resetRound();const r=findP(G.roller);if(!r||!r.on)G.roller=nextRoller();R.update();}
+function endRound(kind){if(!G||G.roundOver)return;G.roundOver=true;G.endKind=kind;G.msg=kind==="bust"?"SEVEN! Unbanked players lose the round":"Everyone banked!";clearTimeout(roundTimer);roundTimer=setTimeout(nextRound,6500);R.update();}
+function nextRound(){clearTimeout(roundTimer);if(!G||G.phase!=="play"||!G.roundOver||G.paused)return;G.round++;if(G.round>G.rounds){G.phase="over";G.msg="Game over";R.update();return;}resetRound();R.update();}
+function rememberRoll(){const copy=JSON.parse(JSON.stringify(G));delete copy.history;G.history=G.history||[];G.history.push(copy);if(G.history.length>12)G.history.shift();}
+function doRoll(){if(G.phase!=="play"||G.roundOver||G.rolling||G.paused)return;const f=window.__force&&window.__force.length?window.__force.shift():null;
+  const a=f?f[0]:1+(Math.random()*6|0),b=f?f[1]:1+(Math.random()*6|0);rememberRoll();const version=++rollVersion,code=G.code;G.rollId++;G.rolling=true;G.msg="Rolling…";R.update();clearTimeout(rollTimer);rollTimer=setTimeout(()=>{if(G&&G.code===code&&version===rollVersion)resolveRoll(a,b)},window.__fast?10:700);}
+function resolveRoll(a,b){if(!G||G.phase!=="play"||G.roundOver)return;G.rolling=false;G.dice=[a,b];const s=a+b;G.rollCount++;let txt,bust=false;
+  if(G.rollCount<=3){if(s===7){G.bank+=70;txt="LUCKY 7! +70";}else{G.bank+=s;txt="+"+s;}}
+  else if(s===7){bust=true;txt="SEVEN!";}else if(a===b){G.bank*=2;txt="DOUBLES! Bank ×2";}else{G.bank+=s;txt="+"+s;}
+  G.lastRoll={a,b,s,txt};G.msg=txt;if(bust){endRound("bust");return;}G.roller=nextRoller();checkAll();if(!G.roundOver)R.update();}
+function bankPlayer(id){const p=findP(id);if(!p||!canBank(G,p))return;p.banked=true;p.score+=G.bank;G.msg=p.name+" banked "+G.bank;G.bankEvt={n:(G.bankEvt?G.bankEvt.n:0)+1,id,amt:G.bank};if(G.roller===id)G.roller=nextRoller();checkAll();if(!G.roundOver)R.update();}
+const face=n=>Number.isInteger(n)&&n>=1&&n<=6;
+function onAct(id,a,d){
+  if(!G||G.paused)return;
+  if(d&&(d.round!==undefined&&d.round!==G.round||d.rollId!==undefined&&d.rollId!==G.rollId))return;
+  if(a==="bank")bankPlayer(id);
+  else if(a==="roll"){if(d&&(d.round!==undefined&&d.round!==G.round||d.rollId!==undefined&&d.rollId!==G.rollId))return;const rp=findP(id);if(G.roller!==id||!rp||!rp.on||rp.sittingOut||rp.banked||rp.sit||G.phase!=="play"||G.roundOver||G.rolling||G.paused)return;
+    if(G.mode==="real"){const x=+(d&&d.a),y=+(d&&d.b);if(!face(x)||!face(y))return;rememberRoll();G.rollId++;resolveRoll(x,y);}else doRoll();}
+}
+function onPresence(){if(!G)return;if(G.phase==="play")G.players.forEach(p=>{if(!p.on&&!p.banked)p.sit=true});const r=findP(G.roller);if(!r||!r.on||r.banked||r.sit||r.sittingOut)G.roller=nextRoller();checkAll();}
+function onRemove(p){if(G.roller===p.id)G.roller=nextRoller();checkAll();}
+
+/* ---- start / join ---- */
+function hostStart(name,o){o=o||{};clearTimeout(roundTimer);clearTimeout(rollTimer);rollVersion++;ROLE="host";prev=null;
+  R=Room.host({game:"vd",name,offline:o.offline,saved:o.saved,newState,newPlayer,onAct,onPresence,onRemove,
+    onChange:g=>{G=g;renderAll();},onResume:g=>{g.history=g.history||[];g.rolling=false;g.paused=false;g.players.forEach(p=>p.sittingOut=!!p.sittingOut);},onFail:toast});
+  G=R.G;if(o.offline&&!o.saved)G.mode="virtual";$("lQrBox").replaceChildren();$("lQrBox").classList.add("hide");lastRoller=null;override=false;pickA=pickB=0;renderTV.q=0;if(o.saved){onPresence();if(G.roundOver)roundTimer=setTimeout(nextRound,6500);R.update();}show("game");}
+function playerStart(code,name){ROLE="player";prev=null;G=null;$("jMsg").textContent="Connecting…";
+  R=Room.join({game:"vd",code,name,onState:g=>{G=g;if($("game").classList.contains("hide"))show("game");renderAll();},
+    onFail:m=>$("jMsg").textContent=m,onKick:()=>leaveLocal("You were removed."),onClosed:()=>leaveLocal("The host closed the room.")});}
+function tvStart(code){ROLE="tv";prev=null;G=null;$("jMsg").textContent="Connecting…";
+  R=Room.tv({game:"vd",code,onState:g=>{G=g;if($("tv").classList.contains("hide"))show("tv");renderAll();},onFail:m=>$("jMsg").textContent=m,onClosed:()=>leaveLocal("Room closed.")});}
+function leaveLocal(msg){document.querySelectorAll(".dice").forEach(el=>{clearInterval(el._iv);el._iv=null});clearTimeout(roundTimer);clearTimeout(rollTimer);rollVersion++;if(R)R.close&&R.close();R=null;G=null;ROLE=null;prev=null;$("options").close();show("home");refreshResume();if(msg)toast(msg);}
+
+function drawQr(element,url){
+ try{const qr=qrcode(0,"M");qr.addData(url);qr.make();element.innerHTML=qr.createSvgTag(5);element.setAttribute("aria-label","Scan to join this table");}
+ catch{element.textContent="Use the room code above to join."}
+}
+/* ---- render ---- */
+function renderAll(){if(!G)return;fxFromState(G,R&&R.me.id);if(ROLE==="tv")renderTV();else renderGame();}
+function buildPicks(){const f=(w)=>[1,2,3,4,5,6].map(n=>`<button aria-label="Die ${w==="a"?1:2}, ${n}" class="pk" data-w="${w}" data-n="${n}">${dieHTML(n)}</button>`).join("");$("eA").innerHTML=f("a");$("eB").innerHTML=f("b");}
+buildPicks();
+function paintPicks(){document.querySelectorAll(".pk").forEach(b=>b.classList.toggle("sel",+b.dataset.n===(b.dataset.w==="a"?pickA:pickB)));$("eOk").disabled=!(pickA&&pickB);}
+function renderGame(){
+  const g=G,me=g.players.find(p=>p.id===R.me.id);if(!me)return;const host=ROLE==="host",off=!!g.offline;
+  $("gName").textContent=off?"Shared table":me.name;$("gScore").textContent=off?"":me.score+" pts";$("gScore").classList.toggle("hide",off);
+  const lob=g.phase==="lobby",pl=g.phase==="play",ov=g.phase==="over";
+  $("lobby").classList.toggle("hide",!lob);$("play").classList.toggle("hide",!pl);$("over").classList.toggle("hide",!ov);
+  if(lob){$("lNet").classList.toggle("hide",off);$("lCode").textContent=g.code;$("lHost").classList.toggle("hide",!host);$("lWait").classList.toggle("hide",host);
+    $("lTv").replaceChildren(document.createTextNode("Optional large screen · "));const display=document.createElement("a");display.href="https://hyperwumpus.github.io/dice/?tv="+g.code+(qs.get("net")==="local"?"&net=local":"");display.target="_blank";display.rel="noopener";display.textContent="Open scoreboard";$("lTv").append(display);
+    document.querySelectorAll("#lRounds button").forEach(b=>b.classList.toggle("on",+b.dataset.r===g.rounds));
+    document.querySelectorAll("#lMode button").forEach(b=>b.classList.toggle("on",b.dataset.m===g.mode));
+    $("lModeNote").textContent=g.mode==="real"?"Use two physical dice. The current roller enters both faces here.":"Tap Roll on your turn. This screen supplies both dice.";
+    $("lStart").disabled=g.players.filter(p=>p.on&&!p.sittingOut).length<2;}
+  if(pl){
+    if(g.roller!==lastRoller){lastRoller=g.roller;override=false;pickA=pickB=0;}
+    const rp=g.players.find(p=>p.id===g.roller),real=g.mode==="real";
+    $("pRound").textContent="ROUND "+g.round+" / "+g.rounds;$("pPips").innerHTML=roundPips(g);setBank($("pBank"),g);setDice($("pDice"),g);
+    const m=$("pMsg");m.textContent=g.paused?"Table paused by host":g.msg;m.className="msg"+(g.roundOver&&g.endKind==="bust"?" bad":(g.lastRoll&&/DOUBLES|LUCKY/.test(g.lastRoll.txt))||g.roundOver?" good":"");
+    const mine=rp&&(rp.id===me.id||(host&&(rp.local||override)));
+    const myTurn=!!mine&&!rp.banked&&!rp.sit&&!g.roundOver&&!g.rolling&&!g.paused;
+    $("pRoll").classList.toggle("hide",!(myTurn&&!real));$("pRoll").textContent=rp&&rp.id!==me.id?"ROLL for "+rp.name:"ROLL";
+    $("pEntry").classList.toggle("hide",!(myTurn&&real));
+    $("eWho").textContent=(rp?rp.name:"Player")+" · enter both dice";
+    $("nextRoundBtn").classList.toggle("hide",!(host&&g.roundOver));
+    $("rollHint").textContent=g.paused?"The host can resume from Game options.":g.roundOver?"The next round begins shortly.":g.rolling?"Dice are rolling. Banking opens after they land.":g.rollCount<3?(3-g.rollCount)+" safe "+(g.rollCount===2?"roll remains":"rolls remain")+". A seven adds 70.":"Risk is live. A seven ends the round. Doubles double the pot.";
+paintPicks();
+    // BANK button: my own bank, unless the one phone is passed around (then BANK sits next to each name)
+    const bb=$("pBankBtn");bb.classList.toggle("hide",off||me.banked||me.sit);const can=canBank(g,me);bb.disabled=!can;
+    bb.textContent=me.sit?"JOINS NEXT ROUND":me.banked?"BANKED ✓":g.roundOver?"ROUND OVER":g.rollCount<1?"WAIT FOR 1ST ROLL":"BANK "+g.bank;
+    $("pWait").textContent=!myTurn&&rp&&!rp.banked&&!rp.sit&&!g.roundOver&&!g.rolling?(real?"Waiting for "+rp.name+" to roll their dice":"Waiting for "+rp.name+" to roll"):"";
+    $("hRoll").classList.toggle("hide",!(host&&rp&&!rp.banked&&!rp.sit&&rp.id!==me.id&&!rp.local&&!override&&!g.roundOver));$("hRoll").textContent="Enter roll for "+(rp?rp.name:"them");}
+  if(ov){const rk=ranked(g),top=rk[0]?rk[0].score:0;$("oWin").textContent=rk.filter(p=>p.score===top).map(p=>p.name).join(" & ")+" · "+top;$("oAgain").classList.toggle("hide",!host);}
+  $("scoreHint").textContent=off&&pl?"Tap Bank beside your name":"Saved points";$("gScores").innerHTML=scoreList(g,me.id,host);
+  $("hostTools").classList.toggle("hide",!(host&&pl));
+}
+function renderTV(){const g=G;$("tRound").textContent=g.phase==="lobby"?"Lobby":g.phase==="over"?"Final":"Round "+g.round+" / "+g.rounds;
+  $("tLobby").classList.toggle("hide",g.phase!=="lobby");$("tPlay").classList.toggle("hide",g.phase!=="play");$("tOver").classList.toggle("hide",g.phase!=="over");
+  if(g.phase==="lobby"){$("tCode").textContent=g.code;$("tUrl").textContent=location.host+location.pathname;if(!renderTV.q){renderTV.q=1;drawQr($("tQr"),invite(g.code));}}
+  if(g.phase==="play"){setBank($("tBank"),g);setDice($("tDice"),g);const m=$("tMsg");m.textContent=g.paused?"Table paused by host":g.msg;m.className="msg"+(g.roundOver&&g.endKind==="bust"?" bad":"");}
+  if(g.phase==="over"){const rk=ranked(g),top=rk[0]?rk[0].score:0;$("tWin").textContent=rk.filter(p=>p.score===top).map(p=>p.name).join(" & ")+" · "+top;}
+  $("tScores").innerHTML=scoreList(g,null,false);}
+
+/* Host controls keep scores while people step away. */
+function sheet(title){
+  $("sheetTitle").textContent=title;
+  const body=$("optionsBody");body.replaceChildren();
+  if(!$("options").open)$("options").showModal();
+  return body;
+}
+function actionButton(body,label,fn,disabled=false,danger=false){
+ const button=document.createElement("button");button.className="btn"+(danger?" danger":"");button.textContent=label;button.disabled=disabled;button.onclick=fn;body.append(button);return button;
+}
+function help(body,text){const p=document.createElement("p");p.textContent=text;body.append(p);}
+function undoRoll(){
+ if(!G.history?.length||G.rolling)return;
+ clearTimeout(roundTimer);clearTimeout(rollTimer);rollVersion++;
+ const history=G.history,snapshot=history.pop(),current=G.players;
+ snapshot.players=current.map(player=>{
+   const before=snapshot.players.find(p=>p.id===player.id);
+   return before?{...before,name:player.name,on:player.on,seen:player.seen,sittingOut:player.sittingOut,sit:!player.on||player.sittingOut||before.sit}:{...player,sit:true};
+ });
+ Object.assign(G,snapshot,{history,rolling:false,paused:false});
+ onPresence();lastRoller=null;override=false;pickA=pickB=0;R.update();$("options").close();toast("Last roll undone, including banking since that roll.");
+}
+function openOptions(){
+ const body=sheet("Your table");
+ actionButton(body,soundOn?"Sounds · On":"Sounds · Off",()=>{soundOn=!soundOn;ls.set("vd_sound",soundOn);soundLabel();openOptions()});
+ if(ROLE==="host"){
+   if(G.phase==="play"){
+    actionButton(body,G.paused?"Resume table":"Pause table",()=>{
+      if(G.paused){G.paused=false;if(G.roundOver)roundTimer=setTimeout(nextRound,6500);}
+      else{G.paused=true;clearTimeout(roundTimer);}
+      R.update();$("options").close();
+    },G.rolling);
+    actionButton(body,"Undo last roll",undoRoll,!G.history?.length||G.rolling);
+    help(body,"Undo also reverses points banked after that roll.");
+    actionButton(body,"Start this game over",()=>{
+      const confirmBody=sheet("Start over?");
+      help(confirmBody,"Everyone stays at the table. Saved scores return to zero.");
+      actionButton(confirmBody,"Start over",()=>{startGame();$("options").close()},act().length<2,true);
+    });
+   }
+   help(body,"Use the ••• beside a player to sit them out, bring them back or remove them.");
+   actionButton(body,"Save & return home",()=>{
+     clearTimeout(roundTimer);clearTimeout(rollTimer);rollVersion++;
+     G.rolling=false;G.paused=false;R.update();
+     if(ROLE==="host"){R.T.send({t:"closed"});R.T.close();}
+     const saved={t:Date.now(),id:R.me.id,G:JSON.parse(JSON.stringify(G))};
+     R.close();ls.set("vd_host",saved);R=null;G=null;ROLE=null;prev=null;$("options").close();show("home");refreshResume();
+   },G.rolling);
+   actionButton(body,"End game & close room",()=>{
+     const confirmBody=sheet("Close this table?");
+     help(confirmBody,"This closes the room for everyone and clears its saved game.");
+     actionButton(confirmBody,"Close table",()=>leaveLocal(),false,true);
+   },false,true);
+ }else actionButton(body,"Leave table",()=>{R.leave();leaveLocal()});
+}
+function openPlayer(id){
+ const person=findP(id);if(!person)return;
+ const body=sheet(person.name);
+ help(body,person.on?"Connected to the table.":"Away. Their score is kept and their turn is skipped.");
+ actionButton(body,person.sittingOut?"Bring back next round":"Sit out & keep score",()=>{
+    person.sittingOut=!person.sittingOut;
+    person.sit=G.phase==="play";
+    if(G.roller===id&&(person.sit||person.sittingOut))G.roller=nextRoller();
+    checkAll();R.update();$("options").close();
+ });
+ if(!person.on)actionButton(body,"Use this screen for "+person.name,()=>{
+   person.local=true;person.on=true;person.sittingOut=false;person.sit=G.phase==="play"&&G.rollCount>0;onPresence();R.update();$("options").close();
+ });
+ const rename=document.createElement("input");rename.className="inp";rename.value=person.name;rename.maxLength=12;rename.setAttribute("aria-label","Player name");body.append(rename);
+ actionButton(body,"Save name",()=>{const name=rename.value.trim();if(!name)return;person.name=name;R.update();$("options").close()});
+ actionButton(body,"Remove player",()=>{
+    const confirmBody=sheet("Remove "+person.name+"?");
+    help(confirmBody,"This removes their score from the current table. Sit out keeps it.");
+    actionButton(confirmBody,"Remove player",()=>{R.kick(id);$("options").close()},false,true);
+ },false,true);
+}
+$("closeOptions").onclick=()=>$("options").close();
+$("tLeave").onclick=()=>leaveLocal();
+
+/* ---- buttons ---- */
+const send=(a,d,as)=>{if(a==="roll"||a==="bank")d={...d,round:G.round,rollId:G.rollId};return ROLE==="host"?R.act(a,d,as):R.act(a,d)};
+$("pRoll").onclick=()=>{send("roll",{},G.roller);$("pRoll").classList.add("hide");};
+$("eA").onclick=e=>{const b=e.target.closest(".pk");if(b){pickA=+b.dataset.n;paintPicks();}};
+$("eB").onclick=e=>{const b=e.target.closest(".pk");if(b){pickB=+b.dataset.n;paintPicks();}};
+$("eOk").onclick=()=>{if(!(pickA&&pickB))return;const a=pickA,b=pickB;pickA=pickB=0;send("roll",{a,b},G.roller);};
+$("pBankBtn").onclick=()=>{if(!$("pBankBtn").disabled){send("bank",null,R.me.id);if(ROLE!=="host"){const me=G.players.find(p=>p.id===R.me.id);if(me){toast("Bank request sent.");}}}};
+$("hRoll").onclick=()=>{override=true;renderGame();};
+$("hAdd").onclick=()=>{const n=prompt("Name of the new player?");if(n&&n.trim())R.addLocal(n);};
+$("gMenu").onclick=openOptions;
+$("nextRoundBtn").onclick=nextRound;
+$("lStart").onclick=startGame;
+$("oAgain").onclick=()=>{G.players.forEach(p=>{p.score=0;p.banked=false;p.sit=false;});G.phase="lobby";G.round=1;G.paused=false;G.rollCount=0;G.bank=0;G.roundOver=false;R.update();};
+$("lRounds").onclick=e=>{const b=e.target.closest("button");if(b){G.rounds=+b.dataset.r;R.update();}};
+$("lMode").onclick=e=>{const b=e.target.closest("button");if(b){G.mode=b.dataset.m;R.update();}};
+$("lAddBtn").onclick=()=>{const i=$("lAdd");if(R.addLocal(i.value))i.value="";i.focus();};
+$("lAdd").onkeydown=e=>{if(e.key==="Enter")$("lAddBtn").onclick();};
+$("gScores").onclick=e=>{const k=e.target.closest("[data-k]"),b=e.target.closest("[data-b]");if(ROLE!=="host")return;if(b)R.act("bank",null,b.dataset.b);else if(k)openPlayer(k.dataset.k);};
+$("lShare").onclick=async()=>{const u=invite(G.code),t="Join my Hyper Vault dice game! Code "+G.code;try{if(navigator.share){await navigator.share({title:"Hyper Vault",text:t,url:u});return;}}catch(e){return;}try{await navigator.clipboard.writeText(t+" "+u);toast("Invite copied!");}catch(e){toast(u);}};
+$("lQr").onclick=()=>{const b=$("lQrBox");b.classList.toggle("hide");if(!b.innerHTML)drawQr(b,invite(G.code));};
+document.addEventListener("pointerdown",()=>{try{aud=aud||new(window.AudioContext||window.webkitAudioContext)();aud.resume&&aud.resume();}catch(e){}},{once:true});
+
+/* ---- home / join ---- */
+let jMode="join";
+function openJoin(mode){jMode=mode;$("codeLabel").classList.toggle("hide",mode==="host"||mode==="solo");$("nameLabel").classList.toggle("hide",mode==="tv");show("join");$("jCode").classList.toggle("hide",mode==="host"||mode==="solo");
+  $("jSub").textContent=mode==="host"?"Host on this phone. Friends join with a code or an invite.":mode==="solo"?"Keep the screen in the middle. Add everyone’s name next.":mode==="tv"?"Enter the room code to show scores on this screen.":"Type the 4-letter code from your friend.";
+  $("jName").classList.toggle("hide",mode==="tv");$("jGo").textContent=mode==="host"||mode==="solo"?"Create game":mode==="tv"?"Show scoreboard":"Join game";$("jName").value=ls.get("vd_name")||"";$("jMsg").textContent="";(mode==="host"||mode==="solo"?$("jName"):$("jCode")).focus();}
+$("goHost").onclick=()=>openJoin("host");$("goJoin").onclick=()=>openJoin("join");$("goSolo").onclick=()=>openJoin("solo");$("goTv").onclick=()=>openJoin("tv");$("jBack").onclick=()=>show("home");
+$("jCode").oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,"");};
+$("jGo").onclick=()=>{const c=$("jCode").value.trim().toUpperCase(),n=$("jName").value.trim();
+  if(jMode==="host"||jMode==="solo"){if(!n){$("jMsg").textContent="Type a name.";return;}ls.set("vd_name",n);ls.del("vd_host");hostStart(n,{offline:jMode==="solo"});return;}
+  if(c.length!==4){$("jMsg").textContent="Code is 4 letters.";return;}
+  if(jMode==="tv"){tvStart(c);return;}if(!n){$("jMsg").textContent="Type your name.";return;}ls.set("vd_name",n);playerStart(c,n);};
+function refreshResume(){
+ const saved=ls.get("vd_host"),b=$("goResume"),valid=saved&&Date.now()-saved.t<12*3600e3&&saved.G&&saved.G.phase!=="over";
+ b.classList.toggle("hide",!valid);
+ if(valid){b.textContent="Continue your table"+(saved.G.offline?"":" · "+saved.G.code);b.onclick=()=>hostStart(ls.get("vd_name")||"Host",{saved,offline:saved.G.offline});}
+}
+(function init(){
+ refreshResume();
+  const room=(qs.get("room")||"").toUpperCase().slice(0,4),tv=(qs.get("tv")||"").toUpperCase().slice(0,4);
+  if(tv.length===4)tvStart(tv);
+  else if(room){openJoin("join");$("jCode").value=room;const me=ls.get("vd_me");if(me&&me.code===room&&me.name&&!me.host)$("jName").value=me.name;$("jName").focus();}
+  window.__vd={get G(){return G},get R(){return R}};
+})();

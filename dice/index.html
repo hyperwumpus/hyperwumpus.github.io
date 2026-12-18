@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#0f1117"><title>Hyper Vault</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,minimum-scale=1">
+<meta name="theme-color" content="#102e2c"><meta name="description" content="A dice night in your pocket. Share one screen or connect phones. Roll, bank your points, and see who holds their nerve."><title>Hyper Vault</title>
 <style>
 :root{--bg:#0f1117;--card:#181b25;--card2:#20242f;--line:#2b3040;--txt:#eef0f6;--dim:#8b92a8;--acc:#ffbf3c;--accfg:#241800;--bad:#ff6b78;
  --die:#f6f5f1;--pip:#1b1d26;--dieedge:rgba(0,0,0,.1)}
@@ -67,31 +67,33 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 .pk .die{width:100%;height:auto;aspect-ratio:1;border-radius:16%;box-shadow:none}
 .pk.sel{border-color:var(--acc);background:rgba(255,191,60,.15)}
 .tvgrid{display:grid;gap:16px;grid-template-columns:1fr}@media(min-width:820px){.tvgrid{grid-template-columns:1.4fr 1fr}#tv .dice{--s:140px}#tv .sb li{font-size:26px}#tv .bank{font-size:170px}}
-</style></head><body>
+</style><link rel="stylesheet" href="vault.css"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"></head><body>
 <canvas id="fx"></canvas>
 
 <div id="home" class="screen">
-  <div class="logo">HYPER<i> VAULT</i></div><div class="sub">Roll. Bank. Don't get 7'd.</div>
-  <button class="btn main" id="goHost">Start a game</button>
-  <button class="btn" id="goJoin">Join with code</button>
-  <button class="btn" id="goSolo">One phone, pass it around</button>
-  <button class="btn" id="goTv">TV scoreboard (optional)</button>
+  <div class="home-top"><a href="https://hyperwumpus.github.io/" class="studio">HYPERWUMPUS GAMES</a><button id="soundToggle" class="iconbtn" aria-label="Mute sounds">♫</button></div>
+  <div class="vault-brand"><div class="brand-seal" aria-hidden="true">✦</div><div class="eyebrow">GOOD COMPANY. ONE MORE ROLL.</div><h1>HYPER<br><i>VAULT</i></h1><p>A little luck. A lot of nerve.</p></div>
+  <div class="table-preview" aria-hidden="true"><span class="felt-mark">THE NIGHT IS YOURS</span><div class="dice" id="heroDice"></div><div class="table-coins"><i></i><i></i><i></i></div></div>
+  <div class="play-options"><button class="btn main mode-card" id="goSolo"><span class="mode-symbol">◉</span><span>Share one screen<small>One phone in the middle. Everyone can bank.</small></span><b>→</b></button>
+  <button class="btn mode-card" id="goHost"><span class="mode-symbol">⌘</span><span>Connect your phones<small>Host a room and invite your friends.</small></span><b>→</b></button></div>
+  <div class="home-links"><button id="goJoin">Join a room</button><button id="goTv">Display scores</button></div>
   <button class="btn hide" id="goResume"></button>
-  <div class="card small"><b style="color:var(--txt)">How it works</b><br>The first 3 rolls add up (a <b>7</b> = +70). After that, a <b>7 ends the round</b> and anyone not banked loses it. <b>Doubles ×2</b> the bank. Tap <b>BANK</b> to lock it in. Use real dice or virtual ones. No app, no ads.</div>
-  <div class="lbl">DICE STYLE</div><div class="skin" id="skins"></div>
+  <details class="rules card"><summary>How to play</summary><p>Roll two dice to grow the round’s pot. Anyone can bank after a roll to save that pot as points, then watch the rest of the round.</p><ol><li>The first three rolls are safe. A seven adds 70. Other rolls add their total.</li><li>From roll four, doubles double the pot. A seven ends the round and unbanked players lose the pot.</li><li>Everyone banks or a seven hits? A new round begins. Highest saved score wins.</li></ol><p>With one screen, keep the phone where everyone can reach it. Each player has their own Bank button.</p></details>
+  <div class="style-row"><div class="lbl">YOUR DICE</div><div class="skin" id="skins"></div></div>
+  <footer><a href="privacy.html">Privacy</a> · <a href="https://hyperwumpus.github.io/feedback/?game=hyper-vault">Help & feedback</a></footer>
 </div>
 
 <div id="join" class="screen hide">
-  <div class="logo" style="font-size:34px">HYPER<i> VAULT</i></div>
+  <div class="setup-brand">HYPER <i>VAULT</i></div>
   <div class="sub" id="jSub"></div>
-  <input id="jCode" class="inp code" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters">
-  <input id="jName" class="inp" maxlength="12" placeholder="Your name" autocomplete="off">
+  <label for="jCode" id="codeLabel" class="lbl">ROOM CODE</label><input id="jCode" class="inp code" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters">
+  <label for="jName" id="nameLabel" class="lbl">YOUR NAME</label><input id="jName" class="inp" maxlength="12" placeholder="Your name" autocomplete="off">
   <button class="btn main" id="jGo">Go</button><button class="btn" id="jBack">Back</button>
   <div id="jMsg" class="small" style="text-align:center"></div>
 </div>
 
 <div id="game" class="screen hide">
-  <div class="top"><span class="chip" id="gName"></span><span class="chip" id="gScore"></span><button class="chip" id="gMenu">⋯</button></div>
+  <div class="top"><span class="chip" id="gName"></span><span class="chip" id="gScore"></span><button class="chip" id="gMenu" aria-label="Game options">•••</button></div>
   <div id="lobby" class="hide">
     <div id="lNet">
       <div class="lbl">FRIENDS JOIN WITH CODE</div>
@@ -102,11 +104,11 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
     </div>
     <div id="lHost">
       <div class="lbl">DICE</div>
-      <div class="seg" id="lMode"><button data-m="real">Real dice</button><button data-m="virtual">Virtual dice</button></div>
+      <div class="seg" id="lMode"><button data-m="real">Our own dice</button><button data-m="virtual">Roll on screen</button></div>
       <div class="small" id="lModeNote" style="text-align:center"></div>
       <div class="lbl">ROUNDS</div>
       <div class="seg" id="lRounds"><button data-r="5">5</button><button data-r="10">10</button><button data-r="15">15</button></div>
-      <div class="lbl">ADD SOMEONE WITHOUT A PHONE</div>
+      <div class="lbl">PLAYERS AT THIS SCREEN</div>
       <div class="row"><input id="lAdd" class="inp" maxlength="12" placeholder="Name" autocomplete="off" style="margin:0;font-size:17px;padding:11px"><button class="btn sm" id="lAddBtn" style="flex:none">Add</button></div>
       <button class="btn main" id="lStart">Start game</button>
     </div>
@@ -114,9 +116,9 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
   </div>
   <div id="play" class="hide">
     <div class="lbl" id="pRound" style="margin-top:10px"></div><div class="pips" id="pPips"></div>
-    <div class="bank" id="pBank">0</div>
+    <div class="pot-heading">POINTS IN THE POT</div><div class="bank" id="pBank">0</div>
     <div class="dice" id="pDice"></div>
-    <div class="msg" id="pMsg"></div>
+    <div class="msg" id="pMsg"></div><div id="rollHint" class="rule-hint"></div><button id="nextRoundBtn" class="btn main hide">Next round →</button>
     <button class="btn main act hide" id="pRoll">ROLL</button>
     <div class="entry hide" id="pEntry">
       <div class="who" id="eWho"></div>
@@ -128,196 +130,21 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
     <div class="small" id="pWait" style="text-align:center"></div>
   </div>
   <div id="over" class="hide"><div class="lbl">GAME OVER</div><div class="winner" id="oWin"></div><button class="btn main hide" id="oAgain">Play again</button></div>
-  <div class="card"><ul class="sb" id="gScores"></ul></div>
+  <div class="score-heading"><span>THE TABLE</span><small id="scoreHint"></small></div><div class="card scores-card"><ul class="sb" id="gScores"></ul></div>
   <div class="row hide" id="hostTools"><button class="btn sm" id="hAdd">+ Player</button><button class="btn sm hide" id="hRoll">Roll for them</button></div>
 </div>
 
 <div id="tv" class="screen hide">
-  <div class="top"><div class="logo" style="font-size:34px;margin:0">HYPER<i> VAULT</i></div><div class="chip" id="tRound"></div></div>
+  <div class="top"><div class="logo" style="font-size:34px;margin:0">HYPER<i> VAULT</i></div><div class="chip" id="tRound"></div><button id="tLeave" class="chip">Exit display</button></div>
   <div class="tvgrid"><div>
     <div id="tLobby" class="card"><div class="lbl">JOIN ON YOUR PHONE</div><div class="small" id="tUrl" style="text-align:center;font-size:20px"></div><div class="lbl">ROOM CODE</div><div class="bigcode" id="tCode"></div><div class="qr" id="tQr"></div></div>
     <div id="tPlay" class="card hide"><div class="lbl">THE BANK</div><div class="bank" id="tBank">0</div><div class="dice" id="tDice"></div><div class="msg" id="tMsg"></div></div>
     <div id="tOver" class="card hide"><div class="lbl">WINNER</div><div class="winner" id="tWin"></div></div>
   </div><div class="card"><div class="lbl" style="margin-top:0">SCOREBOARD</div><ul class="sb" id="tScores"></ul></div></div>
 </div>
+<dialog id="options"><div class="sheet"><div class="top"><h2 id="sheetTitle">Your table</h2><button class="iconbtn" id="closeOptions" aria-label="Close options">×</button></div><div id="optionsBody"></div></div></dialog>
 <div id="toast" class="toast hide"></div>
 
+<script src="vendor/qrcode.js"></script>
 <script src="../shared/room.js"></script>
-<script>
-"use strict";
-const $=id=>document.getElementById(id), qs=new URLSearchParams(location.search), ls=Room.ls;
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const show=id=>document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("hide",s.id!==id));
-let tT;const toast=m=>{const t=$("toast");t.textContent=m;t.classList.remove("hide");clearTimeout(tT);tT=setTimeout(()=>t.classList.add("hide"),2600);};
-
-/* ---- dice faces (plain, classic) ---- */
-const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
-const dieHTML=n=>'<div class="die">'+Array.from({length:9},(_,i)=>PIPS[n].includes(i)?'<i class="p"></i>':'<i></i>').join("")+"</div>";
-const SK=[["",1],["gold",2],["ink",3],["red",4]];
-function setSkin(k){document.body.className=k;ls.set("vd_skin",k);$("skins").innerHTML=SK.map(([c,n])=>`<button data-k="${c}" class="${c===k?"on":""}">${dieHTML(5)}</button>`).join("");}
-$("skins").onclick=e=>{const b=e.target.closest("button");if(b)setSkin(b.dataset.k);};
-setSkin(ls.get("vd_skin")||"");
-
-/* ---- sound + confetti (win only) ---- */
-let aud=null;
-function snd(kind){try{aud=aud||new(window.AudioContext||window.webkitAudioContext)();const o=aud.createOscillator(),g=aud.createGain();o.connect(g);g.connect(aud.destination);const t=aud.currentTime,
- seq={roll:[[300,.05],[420,.05],[360,.05]],bank:[[660,.07],[990,.12]],bust:[[220,.18],[110,.3]],win:[[523,.1],[659,.1],[784,.1],[1046,.25]],good:[[600,.07],[800,.1]]}[kind]||[];
- o.type=kind==="bust"?"sawtooth":"triangle";let tt=t;seq.forEach(([f,d])=>{o.frequency.setValueAtTime(f,tt);tt+=d;});g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,tt+.05);o.start(t);o.stop(tt+.06);}catch(e){}}
-const cv=$("fx"),cx=cv.getContext("2d");let parts=[],raf=0;
-function fit(){cv.width=innerWidth;cv.height=innerHeight;}addEventListener("resize",fit);fit();
-function burst(n){for(let i=0;i<n;i++){const a=Math.random()*6.28,v=3+Math.random()*8;parts.push({x:innerWidth/2,y:innerHeight/3,vx:Math.cos(a)*v,vy:Math.sin(a)*v-4,l:60+Math.random()*40,c:["#ffbf3c","#f6f5f1","#8b92a8"][i%3],s:4+Math.random()*5});}if(!raf)raf=requestAnimationFrame(tick);}
-function tick(){cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(p=>p.l>0);for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.35;p.l--;cx.globalAlpha=Math.min(1,p.l/30);cx.fillStyle=p.c;cx.fillRect(p.x,p.y,p.s,p.s*1.4);}raf=parts.length?requestAnimationFrame(tick):0;if(!raf)cx.clearRect(0,0,cv.width,cv.height);}
-
-/* ---- shared render ---- */
-function setDice(el,g){
-  if(g.rolling){el.classList.add("shk");if(!el._iv){const f=()=>{el.innerHTML=dieHTML(1+Math.random()*6|0)+dieHTML(1+Math.random()*6|0);};f();el._iv=setInterval(f,90);}return;}
-  if(el._iv){clearInterval(el._iv);el._iv=null;}el.classList.remove("shk");
-  el.innerHTML=dieHTML(g.dice[0])+dieHTML(g.dice[1]);
-  if(el._rid!==g.rollId){el._rid=g.rollId;if(g.rollId>0){el.classList.remove("land");void el.offsetWidth;el.classList.add("land");}}
-}
-function setBank(el,g){const dead=g.roundOver&&g.endKind==="bust",v=dead?"0":String(g.bank);if(el.textContent!==v){el.textContent=v;el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");}el.classList.toggle("dead",dead);}
-const ranked=g=>[...g.players].sort((a,b)=>b.score-a.score);
-const MEDAL=["🥇","🥈","🥉"];
-function canBank(g,p){return g.phase==="play"&&!g.roundOver&&!p.banked&&!p.sit&&g.rollCount>=1;}
-function scoreList(g,meId,hostView){
-  let h="";
-  ranked(g).forEach((p,i)=>{const isR=g.phase==="play"&&g.roller===p.id&&!g.roundOver&&!p.banked&&!p.sit;
-   h+=`<li class="${p.on?"":"off "}${isR?"roller":""}"><span class="rk">${p.score>0&&i<3?MEDAL[i]:i+1}</span><span class="nm">${esc(p.name)}${p.host?" 👑":""}</span>`
-   +(g.phase==="play"?(p.sit?'<span class="badge">next round</span>':p.banked?'<span class="badge ok">BANKED</span>':isR?'<span class="badge">rolling</span>':""):"")
-   +`<span class="sc">${p.score}</span>`
-   +(hostView&&(p.local||g.offline)&&canBank(g,p)?`<button class="x bk" data-b="${p.id}">BANK</button>`:"")
-   +(hostView&&p.id!==meId?`<button class="x" data-k="${p.id}">✕</button>`:"")+`</li>`;});
-  return h;
-}
-function roundPips(g){let h="";for(let i=1;i<=g.rounds;i++)h+=`<i class="${i<g.round?"d":i===g.round&&g.phase==="play"?"c":""}"></i>`;return h;}
-let prev=null;
-function fxFromState(g,meId){
-  const p=prev;prev=JSON.parse(JSON.stringify(g));if(!p)return;
-  if(g.rolling&&!p.rolling)snd("roll");
-  if(!g.rolling&&p.rolling&&g.lastRoll){const t=g.lastRoll.txt;if(/SEVEN!/.test(t))snd("bust");else if(/DOUBLES|LUCKY/.test(t))snd("good");}
-  if(g.bankEvt&&(!p.bankEvt||g.bankEvt.n!==p.bankEvt.n))snd("bank");
-  if(g.phase==="over"&&p.phase!=="over"){snd("win");burst(110);}
-}
-
-/* ---- game rules (host only) ---- */
-let R=null,G=null,ROLE=null,roundTimer=null,override=false,lastRoller=null,pickA=0,pickB=0;
-const newState=code=>({code,rev:0,phase:"lobby",mode:"real",rounds:10,round:1,rollCount:0,bank:0,dice:[1,1],rollId:0,rolling:false,roller:null,roundOver:false,endKind:null,msg:"",lastRoll:null,bankEvt:null,players:[]});
-const findP=id=>G.players.find(p=>p.id===id), act=()=>G.players.filter(p=>p.on);
-function newPlayer(p,g){p.score=0;const mid=g.phase==="play"&&g.rollCount>0&&!g.roundOver;p.banked=mid;p.sit=mid;if(!g.roller)g.roller=p.id;}
-function nextRoller(){const n=G.players.length;if(!n)return null;const cur=G.players.findIndex(p=>p.id===G.roller);for(let k=1;k<=n;k++){const p=G.players[(cur+k+n)%n];if(p.on&&!p.banked&&!p.sit)return p.id;}return null;}
-function checkAll(){if(G.phase!=="play"||G.roundOver||G.rollCount<1)return;const a=act().filter(p=>!p.sit);if(a.length&&a.every(p=>p.banked))endRound("all");}
-function resetRound(){G.rollCount=0;G.bank=0;G.roundOver=false;G.endKind=null;G.lastRoll=null;G.rolling=false;G.players.forEach(p=>{p.banked=false;p.sit=false;});G.msg="Round "+G.round+": roll!";}
-function startGame(){G.players.forEach(p=>p.score=0);G.phase="play";G.round=1;resetRound();const r=findP(G.roller);if(!r||!r.on)G.roller=nextRoller();R.update();}
-function endRound(kind){G.roundOver=true;G.endKind=kind;G.msg=kind==="bust"?"SEVEN! Unbanked players lose the round":"Everyone banked!";clearTimeout(roundTimer);roundTimer=setTimeout(nextRound,4200);R.update();}
-function nextRound(){if(!G||G.phase!=="play")return;G.round++;if(G.round>G.rounds){G.phase="over";G.msg="Game over";R.update();return;}resetRound();R.update();}
-function doRoll(){if(G.phase!=="play"||G.roundOver||G.rolling)return;const f=window.__force&&window.__force.length?window.__force.shift():null;
-  const a=f?f[0]:1+(Math.random()*6|0),b=f?f[1]:1+(Math.random()*6|0);G.rollId++;G.rolling=true;G.msg="Rolling…";R.update();setTimeout(()=>resolveRoll(a,b),window.__fast?10:1000);}
-function resolveRoll(a,b){if(!G||G.phase!=="play")return;G.rolling=false;G.dice=[a,b];const s=a+b;G.rollCount++;let txt,bust=false;
-  if(G.rollCount<=3){if(s===7){G.bank+=70;txt="LUCKY 7! +70";}else{G.bank+=s;txt="+"+s;}}
-  else if(s===7){bust=true;txt="SEVEN!";}else if(a===b){G.bank*=2;txt="DOUBLES! Bank ×2";}else{G.bank+=s;txt="+"+s;}
-  G.lastRoll={a,b,s,txt};G.msg=txt;if(bust){endRound("bust");return;}G.roller=nextRoller();checkAll();if(!G.roundOver)R.update();}
-function bankPlayer(id){const p=findP(id);if(!p||!canBank(G,p))return;p.banked=true;p.score+=G.bank;G.msg=p.name+" banked "+G.bank;G.bankEvt={n:(G.bankEvt?G.bankEvt.n:0)+1,id,amt:G.bank};if(G.roller===id)G.roller=nextRoller();checkAll();if(!G.roundOver)R.update();}
-const face=n=>Number.isInteger(n)&&n>=1&&n<=6;
-function onAct(id,a,d){
-  if(!G)return;
-  if(a==="bank")bankPlayer(id);
-  else if(a==="roll"){const rp=findP(id);if(G.roller!==id||!rp||rp.banked||rp.sit||G.phase!=="play"||G.roundOver||G.rolling)return;
-    if(G.mode==="real"){const x=+(d&&d.a),y=+(d&&d.b);if(!face(x)||!face(y))return;G.rollId++;resolveRoll(x,y);}else doRoll();}
-}
-function onPresence(){const r=findP(G.roller);if(!r||!r.on||r.banked||r.sit)G.roller=nextRoller();checkAll();}
-function onRemove(p){if(G.roller===p.id)G.roller=nextRoller();checkAll();}
-
-/* ---- start / join ---- */
-function hostStart(name,o){o=o||{};ROLE="host";prev=null;
-  R=Room.host({game:"vd",name,offline:o.offline,saved:o.saved,newState,newPlayer,onAct,onPresence,onRemove,
-    onChange:g=>{G=g;renderAll();},onFail:toast});
-  G=R.G;show("game");}
-function playerStart(code,name){ROLE="player";prev=null;G=null;$("jMsg").textContent="Connecting…";
-  R=Room.join({game:"vd",code,name,onState:g=>{G=g;if($("game").classList.contains("hide"))show("game");renderAll();},
-    onFail:m=>$("jMsg").textContent=m,onKick:()=>leaveLocal("You were removed."),onClosed:()=>leaveLocal("The host closed the room.")});}
-function tvStart(code){ROLE="tv";prev=null;G=null;$("jMsg").textContent="Connecting…";
-  R=Room.tv({game:"vd",code,onState:g=>{G=g;if($("tv").classList.contains("hide"))show("tv");renderAll();},onFail:m=>$("jMsg").textContent=m,onClosed:()=>leaveLocal("Room closed.")});}
-function leaveLocal(msg){clearTimeout(roundTimer);if(R)R.close&&R.close();R=null;G=null;ROLE=null;prev=null;show("home");if(msg)toast(msg);}
-
-/* ---- render ---- */
-function renderAll(){if(!G)return;fxFromState(G,R&&R.me.id);if(ROLE==="tv")renderTV();else renderGame();}
-function buildPicks(){const f=(w)=>[1,2,3,4,5,6].map(n=>`<button class="pk" data-w="${w}" data-n="${n}">${dieHTML(n)}</button>`).join("");$("eA").innerHTML=f("a");$("eB").innerHTML=f("b");}
-buildPicks();
-function paintPicks(){document.querySelectorAll(".pk").forEach(b=>b.classList.toggle("sel",+b.dataset.n===(b.dataset.w==="a"?pickA:pickB)));$("eOk").disabled=!(pickA&&pickB);}
-function renderGame(){
-  const g=G,me=g.players.find(p=>p.id===R.me.id);if(!me)return;const host=ROLE==="host",off=!!g.offline;
-  $("gName").textContent=off?"One phone":me.name;$("gScore").textContent=off?"":me.score+" pts";$("gScore").classList.toggle("hide",off);
-  const lob=g.phase==="lobby",pl=g.phase==="play",ov=g.phase==="over";
-  $("lobby").classList.toggle("hide",!lob);$("play").classList.toggle("hide",!pl);$("over").classList.toggle("hide",!ov);
-  if(lob){$("lNet").classList.toggle("hide",off);$("lCode").textContent=g.code;$("lHost").classList.toggle("hide",!host);$("lWait").classList.toggle("hide",host);
-    $("lTv").textContent="Got a TV? Open hyperwumpus.github.io/dice, tap TV scoreboard, enter "+g.code;
-    document.querySelectorAll("#lRounds button").forEach(b=>b.classList.toggle("on",+b.dataset.r===g.rounds));
-    document.querySelectorAll("#lMode button").forEach(b=>b.classList.toggle("on",b.dataset.m===g.mode));
-    $("lModeNote").textContent=g.mode==="real"?"Roll your own dice, then tap the faces you rolled.":"The app rolls the dice for you.";
-    $("lStart").disabled=g.players.length<(off?2:1);}
-  if(pl){
-    if(g.roller!==lastRoller){lastRoller=g.roller;override=false;pickA=pickB=0;}
-    const rp=g.players.find(p=>p.id===g.roller),real=g.mode==="real";
-    $("pRound").textContent="ROUND "+g.round+" / "+g.rounds;$("pPips").innerHTML=roundPips(g);setBank($("pBank"),g);setDice($("pDice"),g);
-    const m=$("pMsg");m.textContent=g.msg;m.className="msg"+(g.roundOver&&g.endKind==="bust"?" bad":(g.lastRoll&&/DOUBLES|LUCKY/.test(g.lastRoll.txt))||g.roundOver?" good":"");
-    const mine=rp&&(rp.id===me.id||(host&&(rp.local||override)));
-    const myTurn=!!mine&&!rp.banked&&!rp.sit&&!g.roundOver&&!g.rolling;
-    $("pRoll").classList.toggle("hide",!(myTurn&&!real));$("pRoll").textContent=rp&&rp.id!==me.id?"ROLL for "+rp.name:"ROLL";
-    $("pEntry").classList.toggle("hide",!(myTurn&&real));
-    $("eWho").textContent=rp&&rp.id!==me.id?rp.name+" rolled…":"Tap the face of each die you rolled";paintPicks();
-    // BANK button: my own bank, unless the one phone is passed around (then BANK sits next to each name)
-    const bb=$("pBankBtn");bb.classList.toggle("hide",off||me.banked||me.sit);const can=canBank(g,me);bb.disabled=!can;
-    bb.textContent=me.sit?"JOINS NEXT ROUND":me.banked?"BANKED ✓":g.roundOver?"ROUND OVER":g.rollCount<1?"WAIT FOR 1ST ROLL":"BANK "+g.bank;
-    $("pWait").textContent=!myTurn&&rp&&!rp.banked&&!rp.sit&&!g.roundOver&&!g.rolling?(real?"Waiting for "+rp.name+" to roll their dice":"Waiting for "+rp.name+" to roll"):"";
-    $("hRoll").classList.toggle("hide",!(host&&rp&&!rp.banked&&!rp.sit&&rp.id!==me.id&&!rp.local&&!override&&!g.roundOver));$("hRoll").textContent="Enter roll for "+(rp?rp.name:"them");}
-  if(ov){const rk=ranked(g),top=rk[0]?rk[0].score:0;$("oWin").textContent=rk.filter(p=>p.score===top).map(p=>p.name).join(" & ")+" · "+top;$("oAgain").classList.toggle("hide",!host);}
-  $("gScores").innerHTML=scoreList(g,me.id,host);
-  $("hostTools").classList.toggle("hide",!(host&&pl));
-}
-function renderTV(){const g=G;$("tRound").textContent=g.phase==="lobby"?"Lobby":g.phase==="over"?"Final":"Round "+g.round+" / "+g.rounds;
-  $("tLobby").classList.toggle("hide",g.phase!=="lobby");$("tPlay").classList.toggle("hide",g.phase!=="play");$("tOver").classList.toggle("hide",g.phase!=="over");
-  if(g.phase==="lobby"){$("tCode").textContent=g.code;$("tUrl").textContent=location.host+location.pathname;if(!renderTV.q){renderTV.q=1;Room.qr($("tQr"),Room.inviteUrl(g.code));}}
-  if(g.phase==="play"){setBank($("tBank"),g);setDice($("tDice"),g);const m=$("tMsg");m.textContent=g.msg;m.className="msg"+(g.roundOver&&g.endKind==="bust"?" bad":"");}
-  if(g.phase==="over"){const rk=ranked(g),top=rk[0]?rk[0].score:0;$("tWin").textContent=rk.filter(p=>p.score===top).map(p=>p.name).join(" & ")+" · "+top;}
-  $("tScores").innerHTML=scoreList(g,null,false);}
-
-/* ---- buttons ---- */
-const send=(a,d,as)=>ROLE==="host"?R.act(a,d,as):R.act(a,d);
-$("pRoll").onclick=()=>{send("roll",{},G.roller);$("pRoll").classList.add("hide");};
-$("eA").onclick=e=>{const b=e.target.closest(".pk");if(b){pickA=+b.dataset.n;paintPicks();}};
-$("eB").onclick=e=>{const b=e.target.closest(".pk");if(b){pickB=+b.dataset.n;paintPicks();}};
-$("eOk").onclick=()=>{if(!(pickA&&pickB))return;const a=pickA,b=pickB;pickA=pickB=0;send("roll",{a,b},G.roller);$("pEntry").classList.add("hide");};
-$("pBankBtn").onclick=()=>{if(!$("pBankBtn").disabled){send("bank",null,R.me.id);if(ROLE!=="host"){const me=G.players.find(p=>p.id===R.me.id);if(me){me.banked=true;renderGame();}}try{navigator.vibrate&&navigator.vibrate(40);}catch(e){}}};
-$("hRoll").onclick=()=>{override=true;renderGame();};
-$("hAdd").onclick=()=>{const n=prompt("Name of the new player?");if(n&&n.trim())R.addLocal(n);};
-$("gMenu").onclick=()=>{if(ROLE==="host"){if(confirm("End this game and close the room?"))leaveLocal();}else if(confirm("Leave this game?")){R.leave();leaveLocal();}};
-$("lStart").onclick=startGame;
-$("oAgain").onclick=()=>{G.players.forEach(p=>{p.score=0;p.banked=false;p.sit=false;});G.phase="lobby";G.round=1;G.rollCount=0;G.bank=0;G.roundOver=false;R.update();};
-$("lRounds").onclick=e=>{const b=e.target.closest("button");if(b){G.rounds=+b.dataset.r;R.update();}};
-$("lMode").onclick=e=>{const b=e.target.closest("button");if(b){G.mode=b.dataset.m;R.update();}};
-$("lAddBtn").onclick=()=>{const i=$("lAdd");if(R.addLocal(i.value))i.value="";i.focus();};
-$("lAdd").onkeydown=e=>{if(e.key==="Enter")$("lAddBtn").onclick();};
-$("gScores").onclick=e=>{const k=e.target.closest("[data-k]"),b=e.target.closest("[data-b]");if(ROLE!=="host")return;if(b)R.act("bank",null,b.dataset.b);else if(k)R.kick(k.dataset.k);};
-$("lShare").onclick=async()=>{const u=Room.inviteUrl(G.code),t="Join my Hyper Vault dice game! Code "+G.code;try{if(navigator.share){await navigator.share({title:"Hyper Vault",text:t,url:u});return;}}catch(e){return;}try{await navigator.clipboard.writeText(t+" "+u);toast("Invite copied!");}catch(e){toast(u);}};
-$("lQr").onclick=()=>{const b=$("lQrBox");b.classList.toggle("hide");if(!b.innerHTML)Room.qr(b,Room.inviteUrl(G.code));};
-document.addEventListener("pointerdown",()=>{try{aud=aud||new(window.AudioContext||window.webkitAudioContext)();aud.resume&&aud.resume();}catch(e){}},{once:true});
-
-/* ---- home / join ---- */
-let jMode="join";
-function openJoin(mode){jMode=mode;show("join");$("jCode").classList.toggle("hide",mode==="host"||mode==="solo");
-  $("jSub").textContent=mode==="host"?"Pick your name. You'll get a code to share.":mode==="solo"?"Who's player 1? You can add the others next.":mode==="tv"?"Enter the room code to show scores on this screen.":"Type the 4-letter code from your friend.";
-  $("jName").classList.toggle("hide",mode==="tv");$("jGo").textContent=mode==="host"||mode==="solo"?"Create game":mode==="tv"?"Show scoreboard":"Join game";$("jName").value=ls.get("vd_name")||"";$("jMsg").textContent="";(mode==="host"||mode==="solo"?$("jName"):$("jCode")).focus();}
-$("goHost").onclick=()=>openJoin("host");$("goJoin").onclick=()=>openJoin("join");$("goSolo").onclick=()=>openJoin("solo");$("goTv").onclick=()=>openJoin("tv");$("jBack").onclick=()=>show("home");
-$("jCode").oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,"");};
-$("jGo").onclick=()=>{const c=$("jCode").value.trim().toUpperCase(),n=$("jName").value.trim();
-  if(jMode==="host"||jMode==="solo"){if(!n){$("jMsg").textContent="Type a name.";return;}ls.set("vd_name",n);ls.del("vd_host");hostStart(n,{offline:jMode==="solo"});return;}
-  if(c.length!==4){$("jMsg").textContent="Code is 4 letters.";return;}
-  if(jMode==="tv"){tvStart(c);return;}if(!n){$("jMsg").textContent="Type your name.";return;}ls.set("vd_name",n);playerStart(c,n);};
-(function init(){
-  const s=ls.get("vd_host");if(s&&Date.now()-s.t<12*3600e3&&s.G&&s.G.phase!=="over"){const b=$("goResume");b.classList.remove("hide");b.textContent="Resume your game"+(s.G.offline?"":" "+s.G.code);b.onclick=()=>hostStart(ls.get("vd_name")||"Host",{saved:s,offline:s.G.offline});}
-  const room=(qs.get("room")||"").toUpperCase().slice(0,4),tv=(qs.get("tv")||"").toUpperCase().slice(0,4);
-  if(tv.length===4)tvStart(tv);
-  else if(room){openJoin("join");$("jCode").value=room;const me=ls.get("vd_me");if(me&&me.code===room&&me.name&&!me.host)playerStart(room,me.name);else $("jName").focus();}
-  window.__vd={get G(){return G},get R(){return R}};
-})();
-</script></body></html>
+<script src="vault.js"></script></body></html>
