@@ -1,0 +1,47 @@
+.fieldGuide {
+  width: min(600px, calc(100% - 24px));
+  max-height: calc(100svh - 32px);
+  box-sizing: border-box;
+  overscroll-behavior: contain;
+  margin: auto;
+  padding: clamp(14px, 3vw, 26px);
+  border: 1px solid #b3c3ae;
+  border-radius: 24px;
+  color: #243f3b;
+  background: #fffcf0;
+  box-shadow: 0 20px 70px #172e3640;
+}
+.fieldGuide::backdrop { background: #213d3bb5; backdrop-filter: blur(4px); }
+.fieldGuide header { display: flex; align-items: center; justify-content: space-between; }
+.fieldGuide h2 { margin: 0; font-size: 30px; letter-spacing: -.05em; }
+.fieldGuide header button {
+  position: sticky;
+  top: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  background: #e9eddf;
+  font-size: 25px;
+}
+.guideInstruction { margin: 2px 0 14px; color: #52665b; font-size: 14px; }
+.guideGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.guideCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 5px 4px 8px;
+  background: #f0f1e4;
+  border: 1px solid #c9d0bc;
+  border-radius: 14px;
+  text-align: center;
+}
+.guideCard canvas { display: block; width: min(100%, 96px); height: auto; }
+.guideCard strong { font-size: 14px; letter-spacing: -.02em; }
+.guideCard span { font-size: 11px; font-weight: 500; line-height: 1.25; color: #506258; }
+.guideCard:enabled:active { background: #dce9d6; }
+.guideCard:disabled { opacity: 1; }
+@media (max-width: 520px) {
+  .guideGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+}
+@media (max-width: 335px) { .guideGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
