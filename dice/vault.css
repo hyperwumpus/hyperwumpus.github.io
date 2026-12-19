@@ -61,3 +61,10 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #f7
 .toast{bottom:calc(24px + env(safe-area-inset-bottom))}
 .table-preview .die.hero-die{touch-action:none}
 #game .top{padding-right:54px}
+
+/* Make host / player sheet clarity */
+.crown{width:17px;height:17px;color:#e6c37d;vertical-align:-3px;display:inline-block}
+.sheet .btn.make-host{display:flex;align-items:center;gap:10px;border:1.5px solid #e6c37d;background:#2b3d2a;color:#f3d694;font-weight:800;box-shadow:0 0 0 1px #e6c37d33,0 2px 10px #00000033}
+.sheet .btn.make-host .crown{width:21px;height:21px}
+.sheet .btn.sit-out{background:#3d3627;border:1px solid #8a7a52;color:#d8c9a3}
+.sheet .btn.save-name{background:#24513a;border:1px solid #4f9a6d;color:#d9f2e2}

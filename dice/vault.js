@@ -244,6 +244,7 @@ function setBank(el,g){const dead=g.roundOver&&g.endKind==="bust",v=dead?"0":Str
 const ranked=g=>[...g.players].sort((a,b)=>b.score-a.score);
 const invite=code=>(/^https?:$/.test(location.protocol)&&location.hostname!=="localhost"?location.origin+location.pathname:"https://hyperwumpus.github.io/dice/")+"?room="+code+(qs.get("net")==="local"?"&net=local":"");
 const MEDAL=["🥇","🥈","🥉"];
+const SVG_CROWN='<svg class="crown" viewBox="0 0 24 24" aria-label="Host" role="img"><path d="M3 18h18M4 17l-1.2-8.2L8 12l4-6.5L16 12l5.2-3.2L20 17z" fill="currentColor"/></svg>';
 function canBank(g,p){return g.phase==="play"&&!g.roundOver&&!g.rolling&&!g.paused&&!p.banked&&!p.sit&&!p.sittingOut&&p.on&&g.rollCount>=1;}
 function scoreList(g,meId,hostView){
   let h="";const rk=ranked(g);
@@ -251,11 +252,11 @@ function scoreList(g,meId,hostView){
   (hostView?g.players:rk).forEach(p=>{const i=rk.indexOf(p),isR=g.phase==="play"&&g.roller===p.id&&!g.roundOver&&!p.banked&&!p.sit;
    h+=`<li data-pid="${p.id}" class="${p.on?"":"off "}${isR?"roller":""}">`
    +(hostView?`<button class="grip" aria-label="Drag to reorder ${esc(p.name)}">☰</button>`:"")
-   +`<span class="rk">${p.score>0&&i<3?MEDAL[i]:i+1}</span><span class="nm">${esc(p.name)}${p.host?" 👑":""}</span>`
+   +`<span class="rk">${p.score>0&&i<3?MEDAL[i]:i+1}</span><span class="nm">${esc(p.name)}${(g.offline?(g.tableHostId||g.hostId)===p.id:p.host)?" "+SVG_CROWN:""}</span>`
    +(g.phase==="play"?(p.sittingOut?'<span class="badge">sitting out</span>':!p.on?'<span class="badge">away</span>':p.sit?'<span class="badge">next round</span>':p.banked?'<span class="badge ok">BANKED</span>':isR?'<span class="badge">rolling</span>':""):"")
    +`<span class="sc">${p.score}</span>`
    +(hostView&&(p.local||g.offline)&&canBank(g,p)?`<button class="x bk" aria-label="Bank for ${esc(p.name)}" data-b="${p.id}">BANK</button>`:"")
-   +(hostView&&p.id!==meId?`<button class="x" aria-label="Manage ${esc(p.name)}" data-k="${p.id}">•••</button>`:"")+`</li>`;});
+   +(hostView&&(p.id!==meId||g.offline)?`<button class="x" aria-label="Manage ${esc(p.name)}" data-k="${p.id}">•••</button>`:"")+`</li>`;});
   return h;
 }
 function roundPips(g){let h="";for(let i=1;i<=g.rounds;i++)h+=`<i class="${i<g.round?"d":i===g.round&&g.phase==="play"?"c":""}"></i>`;return h;}
@@ -270,7 +271,7 @@ function fxFromState(g,meId){
 
 /* ---- game rules (host only) ---- */
 let R=null,G=null,ROLE=null,roundTimer=null,rollTimer=null,rollVersion=0,override=false,lastRoller=null,pickA=0,pickB=0,dragLi=null;
-const newState=code=>({code,rev:0,phase:"lobby",mode:"real",rounds:10,round:1,rollCount:0,bank:0,dice:[1,1],rollId:0,rolling:false,roller:null,roundOver:false,endKind:null,msg:"",lastRoll:null,bankEvt:null,players:[],dropped:{}});
+const newState=code=>({code,hostId:null,rev:0,phase:"lobby",mode:"real",rounds:10,round:1,rollCount:0,bank:0,dice:[1,1],rollId:0,rolling:false,roller:null,roundOver:false,endKind:null,msg:"",lastRoll:null,bankEvt:null,players:[],dropped:{}});
 const findP=id=>G.players.find(p=>p.id===id), act=()=>G.players.filter(p=>p.on&&!p.sittingOut);
 /* Drop-out/rejoin: points are saved under the player's name in G.dropped
    (persisted with the host game in localStorage) and restored on rejoin. */
@@ -307,11 +308,24 @@ function onRemove(p){if(p.score>0){G.dropped=G.dropped||{};G.dropped[nameKey(p.n
 
 /* ---- start / join ---- */
 function hostStart(name,o){o=o||{};clearTimeout(roundTimer);clearTimeout(rollTimer);rollVersion++;ROLE="host";prev=null;
-  R=Room.host({game:"vd",name,offline:o.offline,saved:o.saved,newState,newPlayer,onAct,onPresence,onRemove,
-    onChange:g=>{G=g;renderAll();},onResume:g=>{g.history=g.history||[];g.rolling=false;g.paused=false;g.players.forEach(p=>p.sittingOut=!!p.sittingOut);},onFail:toast});
-  G=R.G;if(o.offline&&!o.saved)G.mode="virtual";$("lQrBox").replaceChildren();$("lQrBox").classList.add("hide");lastRoller=null;override=false;pickA=pickB=0;renderTV.q=0;if(o.saved){onPresence();if(G.roundOver)roundTimer=setTimeout(nextRound,6500);R.update();}show("game");}
-function playerStart(code,name){ROLE="player";prev=null;G=null;$("jMsg").textContent="Connecting…";
-  R=Room.join({game:"vd",code,name,onState:g=>{G=g;if($("game").classList.contains("hide"))show("game");renderAll();},
+  R=Room.host({game:"vd",name,offline:o.offline,saved:o.saved,keepPresence:o.keepPresence,newState,newPlayer,onAct,onPresence,onRemove,
+    onChange:g=>{G=g;renderAll();},onResume:g=>{g.history=g.history||[];g.rolling=false;g.paused=false;g.players.forEach(p=>p.sittingOut=!!p.sittingOut);},onFail:toast,
+    onDemote:newId=>{const code=G.code,meName=(findP(R.me.id)||{}).name||name,myId=R.me.id,newName=(findP(newId)||{}).name||"They";
+      clearTimeout(roundTimer);clearTimeout(rollTimer);rollVersion++;
+      R.demote();toast(newName+" is host now — you're a regular player.");
+      playerStart(code,meName,{id:myId});},
+    onTransferFail:()=>toast("Transfer didn't go through — you're still host. Make sure their phone has the game open.")});
+  G=R.G;if(o.offline&&!o.saved)G.mode="virtual";$("lQrBox").replaceChildren();$("lQrBox").classList.add("hide");lastRoller=null;override=false;pickA=pickB=0;renderTV.q=0;
+  if(o.saved){onPresence();if(G.roundOver)roundTimer=setTimeout(nextRound,6500);R.update();
+    if(o.keepPresence){R.T.send({t:"hostack",id:R.me.id});
+      setTimeout(()=>{if(ROLE==="host"&&R){R.T.send({t:"hostack",id:R.me.id});R.update();}},1500);}}
+  show("game");}
+function playerStart(code,name,o){o=o||{};ROLE="player";prev=null;if(!o.id)G=null;$("jMsg").textContent="Connecting…";
+  R=Room.join({game:"vd",code,name,id:o.id,onState:g=>{G=g;if($("game").classList.contains("hide"))show("game");renderAll();},
+    onHandoff:g=>{const myId=R.me.id,myName=(g.players.find(p=>p.id===myId)||{}).name||name;
+      R.close();ls.set("vd_name",myName);
+      hostStart(myName,{saved:{id:myId,G:g},keepPresence:true});
+      toast("You're the host now");},
     onFail:m=>$("jMsg").textContent=m,onKick:()=>leaveLocal("You were removed."),onClosed:()=>leaveLocal("The host closed the room.")});}
 function tvStart(code){ROLE="tv";prev=null;G=null;$("jMsg").textContent="Connecting…";
   R=Room.tv({game:"vd",code,onState:g=>{G=g;if($("tv").classList.contains("hide"))show("tv");renderAll();},onFail:m=>$("jMsg").textContent=m,onClosed:()=>leaveLocal("Room closed.")});}
@@ -379,8 +393,10 @@ function sheet(title){
   if(!$("options").open)$("options").showModal();
   return body;
 }
-function actionButton(body,label,fn,disabled=false,danger=false){
- const button=document.createElement("button");button.className="btn"+(danger?" danger":"");button.textContent=label;button.disabled=disabled;button.onclick=fn;body.append(button);return button;
+function actionButton(body,label,fn,disabled=false,danger=false,cls=""){
+ const button=document.createElement("button");button.className="btn"+(danger?" danger":"")+(cls?" "+cls:"");
+ if(cls==="make-host")button.innerHTML=SVG_CROWN+"<span>"+esc(label)+"</span>";else button.textContent=label;
+ button.disabled=disabled;button.onclick=fn;body.append(button);return button;
 }
 function help(body,text){const p=document.createElement("p");p.textContent=text;body.append(p);}
 function undoRoll(){
@@ -431,7 +447,7 @@ function openOptions(){
       actionButton(confirmBody,"Start over",()=>{startGame();$("options").close()},act().length<2,true);
     });
    }
-   help(body,"Use the ••• beside a player to sit them out, bring them back or remove them.");
+   help(body,"Use the ••• beside a player to make them host, sit them out, bring them back or remove them.");
    actionButton(body,"Save & return home",()=>{
      clearTimeout(roundTimer);clearTimeout(rollTimer);rollVersion++;
      G.rolling=false;G.paused=false;R.update();
@@ -450,18 +466,31 @@ function openPlayer(id){
  const person=findP(id);if(!person)return;
  const body=sheet(person.name);
  help(body,person.on?"Connected to the table.":"Away. Their score is kept and their turn is skipped.");
- actionButton(body,person.sittingOut?"Bring back next round":"Sit out & keep score",()=>{
+ const isHost=G.offline?(G.tableHostId||G.hostId)===id:person.host;
+ if(isHost)help(body,person.name+" is the host.");
+ else if(G.offline)actionButton(body,"Make host",()=>{G.tableHostId=id;R.update();$("options").close();toast(person.name+" is host now");},false,false,"make-host");
+ else if(person.local)help(body,person.name+" is playing on this screen (no phone of their own), so they can't take over as host.");
+ else if(!person.on)help(body,"They need the game open on their phone to become host.");
+ else actionButton(body,"Make host",()=>{
+   const confirmBody=sheet("Make "+person.name+" host?");
+   help(confirmBody,person.name+" gets all host controls (start, pause, reorder, remove) and this phone becomes a regular player. Scores and the current round carry over. Keep both phones on the game screen until it confirms — if it doesn't go through, you stay host.");
+   actionButton(confirmBody,"Transfer host",()=>{
+     if(R.transfer&&R.transfer(id)){$("options").close();toast("Passing host to "+person.name+"…");}
+     else toast("Can't transfer right now — you're still host.");
+   },false,false,"make-host");
+ },false,false,"make-host");
+ if(id!==R.me.id)actionButton(body,person.sittingOut?"Bring back next round":"Sit out & keep score",()=>{
     person.sittingOut=!person.sittingOut;
     person.sit=G.phase==="play";
     if(G.roller===id&&(person.sit||person.sittingOut))G.roller=nextRoller();
     checkAll();R.update();$("options").close();
- });
- if(!person.on)actionButton(body,"Use this screen for "+person.name,()=>{
+ },false,false,"sit-out");
+ if(!person.on&&id!==R.me.id)actionButton(body,"Use this screen for "+person.name,()=>{
    person.local=true;person.on=true;person.sittingOut=false;person.sit=G.phase==="play"&&G.rollCount>0;onPresence();R.update();$("options").close();
  });
  const rename=document.createElement("input");rename.className="inp";rename.value=person.name;rename.maxLength=12;rename.setAttribute("aria-label","Player name");body.append(rename);
- actionButton(body,"Save name",()=>{const name=rename.value.trim();if(!name)return;if(nameTaken(name,id)){toast(name+" is already at the table");return;}person.name=name;R.update();$("options").close()});
- actionButton(body,"Remove player",()=>{
+ actionButton(body,"Save name",()=>{const name=rename.value.trim();if(!name)return;if(nameTaken(name,id)){toast(name+" is already at the table");return;}person.name=name;R.update();$("options").close()},false,false,"save-name");
+ if(id!==R.me.id)actionButton(body,"Remove player",()=>{
     const confirmBody=sheet("Remove "+person.name+"?");
     help(confirmBody,"This removes their score from the current table. Sit out keeps it.");
     actionButton(confirmBody,"Remove player",()=>{R.kick(id);$("options").close()},false,true);
