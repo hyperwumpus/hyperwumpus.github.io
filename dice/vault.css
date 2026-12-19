@@ -61,10 +61,3 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #f7
 .toast{bottom:calc(24px + env(safe-area-inset-bottom))}
 .table-preview .die.hero-die{touch-action:none}
 #game .top{padding-right:54px}
-
-/* Dec 19: clean reorder grip — subtle gold dots, no labels */
-.grip{flex:none;width:28px;min-height:44px;border:0;border-radius:8px;background:transparent;color:#c9a85c;opacity:.75;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;display:grid;place-items:center;padding:0;margin:-6px -4px -6px -6px}
-.grip:active{cursor:grabbing;color:var(--acc);opacity:1}
-.host-tag{font:700 8px ui-monospace,monospace;letter-spacing:.14em;color:var(--acc);border:1px solid #c9a85c66;border-radius:99px;padding:2px 6px;vertical-align:2px;margin-left:2px;white-space:nowrap}
-#gMenu{display:grid;place-items:center;color:var(--acc)}
-#lobby .score-heading{margin-top:18px}
