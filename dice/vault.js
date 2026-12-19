@@ -81,25 +81,34 @@ function snd(kind){if(!soundOn)return;try{ensureAud();const t=aud.currentTime+.0
 /* Subtle lounge loop: soft bass + plucked arpeggio, Am–F–C–G. Starts only
    after a user tap; master sound toggle or music toggle stops it. */
 let musicTimer=null,nextNote=0,step=0;
-/* Intro/menu track: Velvet Dice. If the file is missing/unplayable, the
-   synthesized lounge loop below takes over so music never just dies. */
-const track=new Audio("velvet-dice.mp3?v=20261219-4");track.loop=true;track.preload="auto";track.volume=musicVol;
-let trackOk=null;
-track.addEventListener("canplaythrough",()=>{trackOk=true;updateMusic();});
-track.addEventListener("error",()=>{trackOk=false;updateMusic();},true);
+/* Tracks: menu/intro = Velvet Dice, in-game = Five Aces and a Gin (loops,
+   quieter so people can talk). If a file is missing/unplayable, the
+   synthesized lounge loop below takes over so music never just dies.
+   Slider is master volume (default 70% menu); in-game plays at 55% of it
+   (~38% at default). Music toggle stops both. */
+let musicMode="menu";
+const GAME_VOL=.55;
+function makeTrack(src){const t=new Audio(src);t.loop=true;t.preload="auto";t._ok=null;
+ t.addEventListener("canplaythrough",()=>{t._ok=true;updateMusic();});
+ t.addEventListener("error",()=>{t._ok=false;updateMusic();},true);return t;}
+const menuTrack=makeTrack("velvet-dice.mp3?v=20261219-5");
+const gameTrack=makeTrack("five-aces-and-a-gin.mp3?v=20261219-5");
+const curTrack=()=>musicMode==="game"?gameTrack:menuTrack;
+const effVol=()=>musicVol*(musicMode==="game"?GAME_VOL:1);
+function setMusicMode(m){if(musicMode!==m){musicMode=m;updateMusic();}}
 const CHORDS=[[110,220,261.6,329.6],[87.3,174.6,220,261.6],[130.8,261.6,329.6,392],[98,196,246.9,293.7]];
 function scheduleMusic(){while(nextNote<aud.currentTime+.35){const bar=(step/8|0)%4,s=step%8,ch=CHORDS[bar];
-  if(s===0)tone(ch[0],nextNote,1.5,"sine",.075*musicVol);
-  if(s%2===0)tone(ch[1+(s/2|0)%3],nextNote,.5,"triangle",.038*musicVol);
+  if(s===0)tone(ch[0],nextNote,1.5,"sine",.075*effVol());
+  if(s%2===0)tone(ch[1+(s/2|0)%3],nextNote,.5,"triangle",.038*effVol());
   nextNote+=.21;step++;}}
-function updateMusic(){const want=soundOn&&musicOn&&aud&&!document.hidden;
- track.volume=musicVol;
- if(want&&trackOk!==false){if(musicTimer){clearInterval(musicTimer);musicTimer=null;}
-   if(track.paused)track.play().then(()=>{trackOk=true;}).catch(()=>{trackOk=false;updateMusic();});return;}
+function updateMusic(){const want=soundOn&&musicOn&&aud&&!document.hidden,track=curTrack(),other=musicMode==="game"?menuTrack:gameTrack;
+ track.volume=effVol();if(!other.paused)other.pause();
+ if(want&&track._ok!==false){if(musicTimer){clearInterval(musicTimer);musicTimer=null;}
+   if(track.paused)track.play().then(()=>{track._ok=true;}).catch(()=>{track._ok=false;updateMusic();});return;}
  if(!track.paused)track.pause();
  if(want&&!musicTimer){nextNote=Math.max(aud.currentTime+.06,nextNote);musicTimer=setInterval(scheduleMusic,120);scheduleMusic();}
  else if(!want&&musicTimer){clearInterval(musicTimer);musicTimer=null;}}
-function setMusicVol(v){musicVol=Math.min(1,Math.max(0,v));ls.set("vd_music_vol",musicVol);track.volume=musicVol;}
+function setMusicVol(v){musicVol=Math.min(1,Math.max(0,v));ls.set("vd_music_vol",musicVol);curTrack().volume=effVol();}
 document.addEventListener("visibilitychange",updateMusic);
 function soundLabel(){$("soundToggle").textContent=soundOn?"♫":"🔇";$("soundToggle").classList.toggle("off",!soundOn);$("soundToggle").setAttribute("aria-label",soundOn?"Mute sounds and music":"Enable sounds and music");}
 soundLabel();$("soundToggle").onclick=()=>{soundOn=!soundOn;ls.set("vd_sound",soundOn);soundLabel();if(soundOn)ensureAud();updateMusic();};
@@ -190,14 +199,14 @@ function playerStart(code,name){ROLE="player";prev=null;G=null;$("jMsg").textCon
     onFail:m=>$("jMsg").textContent=m,onKick:()=>leaveLocal("You were removed."),onClosed:()=>leaveLocal("The host closed the room.")});}
 function tvStart(code){ROLE="tv";prev=null;G=null;$("jMsg").textContent="Connecting…";
   R=Room.tv({game:"vd",code,onState:g=>{G=g;if($("tv").classList.contains("hide"))show("tv");renderAll();},onFail:m=>$("jMsg").textContent=m,onClosed:()=>leaveLocal("Room closed.")});}
-function leaveLocal(msg){document.querySelectorAll(".dice").forEach(el=>{clearInterval(el._iv);el._iv=null});clearTimeout(roundTimer);clearTimeout(rollTimer);rollVersion++;if(R)R.close&&R.close();R=null;G=null;ROLE=null;prev=null;$("options").close();show("home");refreshResume();if(msg)toast(msg);}
+function leaveLocal(msg){document.querySelectorAll(".dice").forEach(el=>{clearInterval(el._iv);el._iv=null});clearTimeout(roundTimer);clearTimeout(rollTimer);rollVersion++;if(R)R.close&&R.close();R=null;G=null;ROLE=null;prev=null;$("options").close();setMusicMode("menu");show("home");refreshResume();if(msg)toast(msg);}
 
 function drawQr(element,url){
  try{const qr=qrcode(0,"M");qr.addData(url);qr.make();element.innerHTML=qr.createSvgTag(5);element.setAttribute("aria-label","Scan to join this table");}
  catch{element.textContent="Use the room code above to join."}
 }
 /* ---- render ---- */
-function renderAll(){if(!G)return;fxFromState(G,R&&R.me.id);if(ROLE==="tv")renderTV();else renderGame();}
+function renderAll(){setMusicMode(G&&G.phase==="play"?"game":"menu");if(!G)return;fxFromState(G,R&&R.me.id);if(ROLE==="tv")renderTV();else renderGame();}
 function buildPicks(){const f=(w)=>[1,2,3,4,5,6].map(n=>`<button aria-label="Die ${w==="a"?1:2}, ${n}" class="pk" data-w="${w}" data-n="${n}">${dieHTML(n)}</button>`).join("");$("eA").innerHTML=f("a");$("eB").innerHTML=f("b");}
 buildPicks();
 function paintPicks(){document.querySelectorAll(".pk").forEach(b=>b.classList.toggle("sel",+b.dataset.n===(b.dataset.w==="a"?pickA:pickB)));$("eOk").disabled=!(pickA&&pickB);}
@@ -289,7 +298,7 @@ function openOptions(){
   const pct=document.createElement("span");pct.className="vol-pct";pct.textContent=Math.round(musicVol*100)+"%";
   const slider=document.createElement("input");slider.type="range";slider.id="musicVol";slider.min=0;slider.max=100;slider.step=1;slider.value=Math.round(musicVol*100);slider.setAttribute("aria-label","Music volume");
   slider.oninput=()=>{setMusicVol(slider.value/100);pct.textContent=slider.value+"%";if(soundOn&&musicOn){ensureAud();updateMusic();}};
-  wrap.append(lab,slider,pct);body.append(wrap);}
+  wrap.append(lab,slider,pct);body.append(wrap);help(body,"In-game music plays quieter than the menu so you can talk over it. Music · Off stops both.");}
  if(ROLE==="host"){
    if(G.phase==="play"){
     actionButton(body,G.paused?"Resume table":"Pause table",()=>{
@@ -311,7 +320,7 @@ function openOptions(){
      G.rolling=false;G.paused=false;R.update();
      if(ROLE==="host"){R.T.send({t:"closed"});R.T.close();}
      const saved={t:Date.now(),id:R.me.id,G:JSON.parse(JSON.stringify(G))};
-     R.close();ls.set("vd_host",saved);R=null;G=null;ROLE=null;prev=null;$("options").close();show("home");refreshResume();
+     R.close();ls.set("vd_host",saved);R=null;G=null;ROLE=null;prev=null;$("options").close();setMusicMode("menu");show("home");refreshResume();
    },G.rolling);
    actionButton(body,"End game & close room",()=>{
      const confirmBody=sheet("Close this table?");
