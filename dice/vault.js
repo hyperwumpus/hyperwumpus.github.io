@@ -1,7 +1,7 @@
 "use strict";
 const $=id=>document.getElementById(id), qs=new URLSearchParams(location.search), ls=Room.ls;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const show=id=>{document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("hide",s.id!==id));const pl=document.getElementById("player");if(pl)pl.classList.toggle("hide",id==="tv");};
+const show=id=>{document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("hide",s.id!==id));const tv=id==="tv";$("soundToggle").classList.toggle("hide",tv);if(tv)$("musicPop").classList.add("hide");};
 let tT;const toast=m=>{const t=$("toast");t.textContent=m;t.classList.remove("hide");clearTimeout(tT);tT=setTimeout(()=>t.classList.add("hide"),2600);};
 
 /* ---- dice faces (plain, classic) ---- */
@@ -13,19 +13,31 @@ $("skins").onclick=e=>{const b=e.target.closest("button");if(b){setSkin(b.datase
 setSkin(ls.get("vd_skin")||"");
 
 
-/* ---- Hearthstone-style menu dice: tap to toss, drag & fling, spring back ---- */
+/* ---- Hearthstone-style menu dice: drag around the table, fling/drop
+   to roll (tumble to a random face), then spring back to the middle.
+   Tap still rolls. Face swaps edit pips in place — the element and its
+   listeners survive, so spam-tapping can't stack handlers. ---- */
 let heroDiceState=[],heroRaf=0;
+const setFace=(el,n)=>{el.innerHTML=Array.from({length:9},(_,i)=>PIPS[n].includes(i)?'<i class="p"></i>':'<i></i>').join("");el.setAttribute("aria-label","Die shows "+n);};
+function tumble(d){/* face flickers mid-roll, settles random */
+  [110,240].forEach(ms=>setTimeout(()=>setFace(d.el,1+(Math.random()*6|0)),ms));
+  setTimeout(()=>setFace(d.el,1+(Math.random()*6|0)),380);}
 function heroLoop(){
-  let active=false;
+  let active=false;const now=performance.now();
   for(const d of heroDiceState){
     if(!d.drag){
-      d.vx+=(-d.x*.045);d.vy+=(-d.y*.045);d.vx*=.86;d.vy*=.86;d.vr*=.88;d.rot+=d.vr;
-      d.x+=d.vx;d.y+=d.vy;
-      if(Math.abs(d.x)>120){d.x=Math.sign(d.x)*120;d.vx*=-.55;snd("click");}
-      if(d.y>64){d.y=64;d.vy*=-.55;snd("click");}
-      if(d.y<-44){d.y=-44;d.vy*=-.55;}
-      if(Math.abs(d.x)+Math.abs(d.y)+Math.abs(d.vx)+Math.abs(d.vy)>.4)active=true;
-      else{d.x=d.y=d.vx=d.vy=0;d.rot=d.baseRot;}
+      if(now<d.holdUntil){/* glide/tumble where it landed */
+        d.vx*=.93;d.vy*=.93;d.vr*=.9;d.x+=d.vx;d.y+=d.vy;d.rot+=d.vr;
+        if(Math.abs(d.x)>155){d.x=Math.sign(d.x)*155;d.vx*=-.5;if(Math.abs(d.vx)>2)snd("click");}
+        if(d.y>195){d.y=195;d.vy*=-.5;if(Math.abs(d.vy)>2)snd("click");}
+        if(d.y<-105){d.y=-105;d.vy*=-.5;}
+        active=true;
+      }else{/* spring home to the middle */
+        d.vx+=(-d.x*.05);d.vy+=(-d.y*.05);d.vx*=.84;d.vy*=.84;d.vr*=.86;
+        d.x+=d.vx;d.y+=d.vy;d.rot+=(d.baseRot-d.rot)*.12+d.vr;
+        if(Math.abs(d.x)+Math.abs(d.y)+Math.abs(d.vx)+Math.abs(d.vy)>.4)active=true;
+        else{d.x=d.y=d.vx=d.vy=d.vr=0;d.rot=d.baseRot;}
+      }
     }
     d.el.style.transform="translate("+d.x+"px,"+d.y+"px) rotate("+d.rot+"deg)";
   }
@@ -33,28 +45,32 @@ function heroLoop(){
 }
 function initHeroDice(){
   heroDiceState=[...$("heroDice").querySelectorAll(".die")].map((el,i)=>{
-    const d={el,x:0,y:0,vx:0,vy:0,rot:i?12:-14,baseRot:i?12:-14,vr:0,drag:false,moved:0,lx:0,ly:0,lt:0};
+    const d={el,x:0,y:0,vx:0,vy:0,rot:i?12:-14,baseRot:i?12:-14,vr:0,drag:false,moved:0,lx:0,ly:0,lt:0,holdUntil:0};
     el.classList.add("hero-die");el.setAttribute("role","button");el.setAttribute("aria-label","Play with the die — tap or drag");
     el.addEventListener("pointerdown",e=>{
       e.preventDefault();try{el.setPointerCapture(e.pointerId);}catch(err){}
-      if(soundOn){ensureAud();updateMusic();}
-      d.drag=true;d.moved=0;d.lx=e.clientX;d.ly=e.clientY;d.lt=performance.now();d.vx=d.vy=0;
+      d.drag=true;d.moved=0;d.lx=e.clientX;d.ly=e.clientY;d.lt=performance.now();d.vx=d.vy=d.vr=0;
       el.classList.add("grabbed");snd("click");if(!heroRaf)heroRaf=requestAnimationFrame(heroLoop);
     });
     el.addEventListener("pointermove",e=>{
       if(!d.drag)return;const now=performance.now(),dt=Math.max(1,now-d.lt);
       const dx=e.clientX-d.lx,dy=e.clientY-d.ly;
-      d.x=Math.max(-120,Math.min(120,d.x+dx));d.y=Math.max(-44,Math.min(64,d.y+dy));
-      d.vx=dx/dt*16;d.vy=dy/dt*16;d.vr=dx*.25;d.moved+=Math.abs(dx)+Math.abs(dy);
+      d.x=Math.max(-155,Math.min(155,d.x+dx));d.y=Math.max(-105,Math.min(195,d.y+dy));
+      d.vx=Math.max(-22,Math.min(22,dx/dt*16));d.vy=Math.max(-22,Math.min(22,dy/dt*16));
+      d.rot=d.baseRot+Math.max(-28,Math.min(28,dx*1.4));d.moved+=Math.abs(dx)+Math.abs(dy);
       d.lx=e.clientX;d.ly=e.clientY;d.lt=now;
       d.el.style.transform="translate("+d.x+"px,"+d.y+"px) rotate("+d.rot+"deg)";
     });
     const release=()=>{
       if(!d.drag)return;d.drag=false;el.classList.remove("grabbed");
-      if(d.moved<8){ /* tap = toss: new face, hop + spin */
-        const n=1+(Math.random()*6|0);el.outerHTML=dieHTML(n);initHeroDice();
-        const nd=heroDiceState[i];nd.vy=-9;nd.vx=(Math.random()-.5)*7;nd.vr=(Math.random()-.5)*22;snd("roll");
-      }else snd("click");
+      if(d.moved<8){/* tap = toss up, tumble, land, spring home */
+        d.vy=-10;d.vx=(Math.random()-.5)*8;d.vr=(Math.random()-.5)*24;
+        d.holdUntil=performance.now()+700;tumble(d);snd("roll");
+      }else{/* drop/fling = roll on the table where it lands */
+        d.vr=Math.max(-26,Math.min(26,d.vx*1.6+(Math.random()-.5)*10));
+        d.holdUntil=performance.now()+900;tumble(d);
+        snd(Math.hypot(d.vx,d.vy)>3?"roll":"click");
+      }
       if(!heroRaf)heroRaf=requestAnimationFrame(heroLoop);
     };
     el.addEventListener("pointerup",release);el.addEventListener("pointercancel",release);
@@ -67,10 +83,16 @@ initHeroDice();
 document.title="Hyper Vault — Let It Ride";
 const slogan=document.querySelector(".vault-brand .eyebrow");if(slogan)slogan.textContent="LET IT RIDE";
 let aud=null,master=null,soundOn=ls.get("vd_sound")!==false,musicOn=ls.get("vd_music")!==false,musicVol=Math.min(1,Math.max(0,ls.get("vd_music_vol")??.7));
-function ensureAud(){if(!aud){aud=new(window.AudioContext||window.webkitAudioContext)();master=aud.createGain();master.gain.value=1;master.connect(aud.destination);try{const b=aud.createBuffer(1,1,aud.sampleRate),src=aud.createBufferSource();src.buffer=b;src.connect(master);src.start(0);}catch(e){}}if(aud.state==="suspended")aud.resume();return aud;}
+function ensureAud(){if(!aud){aud=new(window.AudioContext||window.webkitAudioContext)();master=aud.createGain();master.gain.value=.9;master.connect(aud.destination);/* SFX bus only — music has its own GainNode */try{const b=aud.createBuffer(1,1,aud.sampleRate),src=aud.createBufferSource();src.buffer=b;src.connect(master);src.start(0);}catch(e){}}if(aud.state==="suspended")aud.resume();return aud;}
 function tone(f,t,d,type,g,slide){const o=aud.createOscillator(),gn=aud.createGain();o.type=type||"triangle";o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(g||.04,t+.012);gn.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gn);gn.connect(master);o.start(t);o.stop(t+d+.05);}
 function noiseHit(t,d,freq,g){const len=Math.max(1,aud.sampleRate*d|0),buf=aud.createBuffer(1,len,aud.sampleRate),ch=buf.getChannelData(0);for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*(1-i/len);const src=aud.createBufferSource();src.buffer=buf;const fl=aud.createBiquadFilter();fl.type="bandpass";fl.frequency.value=freq;fl.Q.value=.8;const gn=aud.createGain();gn.gain.setValueAtTime(g,t);gn.gain.exponentialRampToValueAtTime(.0001,t+d);src.connect(fl);fl.connect(gn);gn.connect(master);src.start(t);}
-function snd(kind){if(!soundOn)return;try{ensureAud();const t=aud.currentTime+.01;
+const sndLast={},SND_MIN={click:120,roll:520,bank:250,bust:400,good:250,win:500};
+function snd(kind){if(!soundOn)return;
+ /* Throttle: dice spam used to stack dozens of noise nodes and choke
+    the shared context, interrupting music. SFX never touches the
+    music element or its gain — worst case a click is skipped. */
+ const now=performance.now();if(now-(sndLast[kind]||0)<(SND_MIN[kind]||200))return;sndLast[kind]=now;
+ try{ensureAud();const t=aud.currentTime+.01;
  if(kind==="roll"){for(let i=0;i<7;i++)noiseHit(t+i*.075,.05,1400+Math.random()*1600,.05);noiseHit(t+.55,.09,900,.07);noiseHit(t+.63,.07,700,.05);}
  else if(kind==="bank"){tone(880,t,.14,"sine",.05);tone(1318,t+.07,.2,"sine",.05);tone(1760,t+.14,.28,"sine",.035);noiseHit(t,.05,5200,.02);}
  else if(kind==="bust"){tone(196,t,.5,"sawtooth",.045,65);noiseHit(t,.35,220,.09);tone(98,t+.08,.55,"triangle",.06,49);}
@@ -134,12 +156,19 @@ function desiredId(){if(manualId)return manualId;
  if(gamePref==="off")return null;
  return gamePref==="ace"?"ace":gamePref==="five"?"five":(gameIdx?"ace":"five");}
 function setMusicMode(m){if(musicMode!==m){musicMode=m;manualId=null;
- if(m==="game")loadGameTracks();updateMusic();}}
+ if(m==="game")loadGameTracks();updateMusic();syncPlayerUI();}}
 function wantMusic(){return soundOn&&musicOn&&!document.hidden&&!userHold&&desiredId()!==null;}
+const SVG_PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z" fill="currentColor"/></svg>';
+const SVG_PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5.5" width="3.6" height="13" rx="1.2" fill="currentColor"/><rect x="13.9" y="5.5" width="3.6" height="13" rx="1.2" fill="currentColor"/></svg>';
+const SVG_SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L13 19V5L7.5 9.5H4z" fill="currentColor"/><path d="M16 9c1.2 1.7 1.2 4.3 0 6M18.5 6.8c2.3 3.1 2.3 7.3 0 10.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+const SVG_MUTE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L13 19V5L7.5 9.5H4z" fill="currentColor"/><path d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>';
 function syncPlayerUI(){const playing=!player.paused&&!player.ended;
- const b=$("plPlay");if(b){b.textContent=playing?"❚❚":"▶";
+ const b=$("muPlay");if(b){b.innerHTML=playing?SVG_PAUSE:SVG_PLAY;
   b.setAttribute("aria-label",playing?"Pause music":"Play music");}
- const pct=Math.round(musicVol*100),sl=$("plVol"),pc=$("plPct");
+ const m=$("muMute");if(m){m.innerHTML=soundOn?SVG_SPK:SVG_MUTE;
+  m.setAttribute("aria-label",soundOn?"Mute music":"Unmute music");}
+ const gr=$("muGameRow");if(gr)gr.classList.toggle("hide",musicMode!=="game");
+ const pct=Math.round(musicVol*100),sl=$("muVol"),pc=$("muPct");
  if(sl&&document.activeElement!==sl)sl.value=pct;
  if(pc)pc.textContent=pct+"%";}
 function updateMusic(){if(musicGain&&aud&&aud.state==="suspended")aud.resume().catch(()=>{});const want=desiredId(),track=want?trackById(want):null;
@@ -170,26 +199,35 @@ updateMusic(); /* autoplay attempt on load (fires again when Velvet is ready) */
 function setMusicVol(v){musicVol=Math.min(1,Math.max(0,v));ls.set("vd_music_vol",musicVol);
  applyVol();syncPlayerUI();
  const s2=$("musicVol");if(s2&&document.activeElement!==s2)s2.value=Math.round(musicVol*100);}
-/* ---- on-screen player controls ---- */
-$("plPlay").onclick=()=>{ensureMusicGain();
+/* ---- corner music button + tucked popover controls ----
+   Menu: volume + mute only. In-game: pause + next track appear too. */
+$("muPlay").onclick=()=>{ensureMusicGain();
  if(!player.paused&&!userHold){userHold="pause";playGen++;player.pause();}
  else{userHold=null;if(!soundOn){soundOn=true;ls.set("vd_sound",true);soundLabel();}
   if(!musicOn){musicOn=true;ls.set("vd_music",true);}
   if(musicMode==="game"&&gamePref==="off"&&!manualId)manualId="five";}
  updateMusic();};
-$("plStop").onclick=()=>{userHold="stop";playGen++;player.pause();
- try{player.currentTime=0;}catch(e){}syncPlayerUI();};
-$("plNext").onclick=()=>{ensureMusicGain();userHold=null;
+$("muNext").onclick=()=>{ensureMusicGain();userHold=null;
  if(!soundOn){soundOn=true;ls.set("vd_sound",true);soundLabel();}
  if(!musicOn){musicOn=true;ls.set("vd_music",true);}
- const base=curId||desiredId()||"velvet";
- manualId=TRACKS[(TRACKS.findIndex(t=>t.id===base)+1)%TRACKS.length].id;
+ /* in-game next swaps Five Aces <-> Ace of the Floor */
+ const base=(curId==="five"||curId==="ace")?curId:(desiredId()==="ace"?"ace":"five");
+ manualId=base==="five"?"ace":"five";
  loadGameTracks();updateMusic();};
-$("plVol").addEventListener("input",e=>{ensureMusicGain();setMusicVol(e.target.value/100);});
+$("muVol").addEventListener("input",e=>{ensureMusicGain();setMusicVol(e.target.value/100);});
+$("muMute").onclick=()=>{soundOn=!soundOn;ls.set("vd_sound",soundOn);soundLabel();
+ if(soundOn)ensureMusicGain();updateMusic();};
 syncPlayerUI();
 document.addEventListener("visibilitychange",updateMusic);
-function soundLabel(){$("soundToggle").textContent=soundOn?"♫":"🔇";$("soundToggle").classList.toggle("off",!soundOn);$("soundToggle").setAttribute("aria-label",soundOn?"Mute sounds and music":"Enable sounds and music");}
-soundLabel();$("soundToggle").onclick=()=>{soundOn=!soundOn;ls.set("vd_sound",soundOn);soundLabel();if(soundOn)ensureAud();updateMusic();};
+function soundLabel(){$("soundToggle").classList.toggle("off",!soundOn);syncPlayerUI();}
+soundLabel();
+$("soundToggle").onclick=e=>{e.stopPropagation();const pop=$("musicPop"),open=pop.classList.toggle("hide")===false;
+ $("soundToggle").setAttribute("aria-expanded",open);syncPlayerUI();};
+document.addEventListener("pointerdown",e=>{const pop=$("musicPop");
+ if(!pop.classList.contains("hide")&&!pop.contains(e.target)&&e.target.closest("#soundToggle")===null){
+  pop.classList.add("hide");$("soundToggle").setAttribute("aria-expanded","false");}},{passive:true});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("musicPop").classList.add("hide");
+ $("soundToggle").setAttribute("aria-expanded","false");}});
 const cv=$("fx"),cx=cv.getContext("2d");let parts=[],raf=0;
 function fit(){cv.width=innerWidth;cv.height=innerHeight;}addEventListener("resize",fit);fit();
 function burst(n){for(let i=0;i<n;i++){const a=Math.random()*6.28,v=3+Math.random()*8;parts.push({x:innerWidth/2,y:innerHeight/3,vx:Math.cos(a)*v,vy:Math.sin(a)*v-4,l:60+Math.random()*40,c:["#ffbf3c","#f6f5f1","#8b92a8"][i%3],s:4+Math.random()*5});}if(!raf)raf=requestAnimationFrame(tick);}
@@ -484,7 +522,7 @@ $("gScores").addEventListener("pointerup",endDrag);
 $("gScores").addEventListener("pointercancel",endDrag);
 $("lShare").onclick=async()=>{const u=invite(G.code),t="Join my Hyper Vault dice game! Code "+G.code;try{if(navigator.share){await navigator.share({title:"Hyper Vault",text:t,url:u});return;}}catch(e){return;}try{await navigator.clipboard.writeText(t+" "+u);toast("Invite copied!");}catch(e){toast(u);}};
 $("lQr").onclick=()=>{const b=$("lQrBox");b.classList.toggle("hide");if(!b.innerHTML)drawQr(b,invite(G.code));};
-["pointerdown","touchend","click","keydown"].forEach(ev=>document.addEventListener(ev,()=>{try{if(soundOn)ensureMusicGain();updateMusic();}catch(e){}},{passive:true}));
+["pointerdown","touchend","click","keydown"].forEach(ev=>document.addEventListener(ev,()=>{try{if(soundOn&&player.paused&&!userHold){ensureMusicGain();updateMusic();}}catch(e){}},{passive:true}));
 
 /* ---- home / join ---- */
 let jMode="join";

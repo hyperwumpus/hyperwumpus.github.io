@@ -67,11 +67,18 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 .pk .die{width:100%;height:auto;aspect-ratio:1;border-radius:16%;box-shadow:none}
 .pk.sel{border-color:var(--acc);background:rgba(255,191,60,.15)}
 .tvgrid{display:grid;gap:16px;grid-template-columns:1fr}@media(min-width:820px){.tvgrid{grid-template-columns:1.4fr 1fr}#tv .dice{--s:140px}#tv .sb li{font-size:26px}#tv .bank{font-size:170px}}
-</style><link rel="stylesheet" href="vault.css?v=20261219-9"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"></head><body>
+</style><link rel="stylesheet" href="vault.css?v=20261219-10"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"></head><body>
 <canvas id="fx"></canvas>
+<button id="soundToggle" class="iconbtn music-corner" aria-label="Music controls" aria-expanded="false" aria-haspopup="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18.5V6l10-2v11.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="6.5" cy="18.5" r="2.7" fill="currentColor"/><circle cx="16.5" cy="15.5" r="2.7" fill="currentColor"/></svg></button>
+<div id="musicPop" class="music-pop hide" role="dialog" aria-label="Music controls">
+  <div class="mu-row"><button id="muMute" class="mu-btn" aria-label="Mute music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L13 19V5L7.5 9.5H4z" fill="currentColor"/><path d="M16 9c1.2 1.7 1.2 4.3 0 6M18.5 6.8c2.3 3.1 2.3 7.3 0 10.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <input id="muVol" type="range" min="0" max="100" step="1" value="70" aria-label="Music volume"><span id="muPct">70%</span></div>
+  <div class="mu-row hide" id="muGameRow"><button id="muPlay" class="mu-btn wide" aria-label="Pause music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z" fill="currentColor"/></svg></button>
+  <button id="muNext" class="mu-btn wide" aria-label="Next track"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5.5v13l8-6.5z" fill="currentColor"/><rect x="15.5" y="5.5" width="2.6" height="13" rx="1" fill="currentColor"/></svg></button></div>
+</div>
 
 <div id="home" class="screen">
-  <div class="home-top"><a href="https://hyperwumpus.github.io/" class="studio">HYPERWUMPUS GAMES</a><button id="soundToggle" class="iconbtn" aria-label="Mute sounds">♫</button></div>
+  <div class="home-top"><a href="https://hyperwumpus.github.io/" class="studio">HYPERWUMPUS GAMES</a></div>
   <div class="vault-brand"><div class="brand-seal" aria-hidden="true">✦</div><div class="eyebrow">LET IT RIDE</div><h1>HYPER<br><i>VAULT</i></h1><p>Bank safe. Or don’t.</p></div>
   <div class="table-preview" id="heroTable"><span class="felt-mark">TAP OR DRAG THE DICE</span><div class="dice" id="heroDice"></div><div class="table-coins"><i></i><i></i><i></i></div></div>
   <div class="play-options"><button class="btn main mode-card" id="goSolo"><span class="mode-symbol">◉</span><span>Share one screen<small>One phone in the middle. Everyone can bank.</small></span><b>→</b></button>
@@ -143,16 +150,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
   </div><div class="card"><div class="lbl" style="margin-top:0">SCOREBOARD</div><ul class="sb" id="tScores"></ul></div></div>
 </div>
 <dialog id="options"><div class="sheet"><div class="top"><h2 id="sheetTitle">Your table</h2><button class="iconbtn" id="closeOptions" aria-label="Close options">×</button></div><div id="optionsBody"></div></div></dialog>
-<div id="player" role="region" aria-label="Music player">
-  <button id="plPlay" aria-label="Play music">▶</button>
-  <button id="plStop" aria-label="Stop music">■</button>
-  <button id="plNext" aria-label="Next track">⏭</button>
-  <span class="pl-vol-ic" aria-hidden="true">♪</span>
-  <input id="plVol" type="range" min="0" max="100" step="1" value="70" aria-label="Music volume">
-  <span id="plPct">70%</span>
-</div>
 <div id="toast" class="toast hide"></div>
 
-<script src="vendor/qrcode.js?v=20261219-9"></script>
-<script src="../shared/room.js?v=20261219-9"></script>
-<script src="vault.js?v=20261219-9"></script></body></html>
+<script src="vendor/qrcode.js?v=20261219-10"></script>
+<script src="../shared/room.js?v=20261219-10"></script>
+<script src="vault.js?v=20261219-10"></script></body></html>
