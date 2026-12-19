@@ -249,19 +249,18 @@ function setDice(el,g){
 function setBank(el,g){const dead=g.roundOver&&g.endKind==="bust",v=dead?"0":String(g.bank);if(el.textContent!==v){el.textContent=v;el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");}el.classList.toggle("dead",dead);}
 const ranked=g=>[...g.players].sort((a,b)=>b.score-a.score);
 const invite=code=>(/^https?:$/.test(location.protocol)&&location.hostname!=="localhost"?location.origin+location.pathname:"https://hyperwumpus.github.io/dice/")+"?room="+code+(qs.get("net")==="local"?"&net=local":"");
-const MEDAL=["🥇","🥈","🥉"];
 function canBank(g,p){return g.phase==="play"&&!g.roundOver&&!g.rolling&&!g.paused&&!p.banked&&!p.sit&&!p.sittingOut&&p.on&&g.rollCount>=1;}
 function scoreList(g,meId,hostView){
   let h="";const rk=ranked(g);
-  // Host sees roll order (drag ☰ to rearrange); everyone else sees ranked scores.
+  // Host sees roll order (drag grip to rearrange); everyone else sees ranked scores.
   (hostView?g.players:rk).forEach(p=>{const i=rk.indexOf(p),isR=g.phase==="play"&&g.roller===p.id&&!g.roundOver&&!p.banked&&!p.sit;
    h+=`<li data-pid="${p.id}" class="${p.on?"":"off "}${isR?"roller":""}">`
-   +(hostView?`<button class="grip" aria-label="Drag to reorder ${esc(p.name)}" title="Drag to reorder"><span aria-hidden="true">↕</span><small aria-hidden="true">DRAG</small></button>`:"")
-   +`<span class="rk">${p.score>0&&i<3?MEDAL[i]:i+1}</span><span class="nm">${esc(p.name)}${p.host?" 👑":""}</span>`
+   +(hostView?`<button class="grip" aria-label="Drag to reorder ${esc(p.name)}" title="Drag to reorder"><svg aria-hidden="true" width="10" height="18" viewBox="0 0 10 18" fill="currentColor"><circle cx="2.5" cy="3" r="1.4"/><circle cx="7.5" cy="3" r="1.4"/><circle cx="2.5" cy="9" r="1.4"/><circle cx="7.5" cy="9" r="1.4"/><circle cx="2.5" cy="15" r="1.4"/><circle cx="7.5" cy="15" r="1.4"/></svg></button>`:"")
+   +`<span class="rk">${i+1}</span><span class="nm">${esc(p.name)}${(g.offline?(g.tableHostId||g.hostId)===p.id:p.host)?' <span class="host-tag">HOST</span>':""}</span>`
    +(g.phase==="play"?(p.sittingOut?'<span class="badge">sitting out</span>':!p.on?'<span class="badge">away</span>':p.sit?'<span class="badge">next round</span>':p.banked?'<span class="badge ok">BANKED</span>':isR?'<span class="badge">rolling</span>':""):"")
    +`<span class="sc">${p.score}</span>`
    +(hostView&&(p.local||g.offline)&&canBank(g,p)?`<button class="x bk" aria-label="Bank for ${esc(p.name)}" data-b="${p.id}">BANK</button>`:"")
-   +(hostView&&p.id!==meId?`<button class="x" aria-label="Manage ${esc(p.name)}" data-k="${p.id}">•••</button>`:"")+`</li>`;});
+   +(hostView&&(p.id!==meId||g.offline)?`<button class="x" aria-label="Manage ${esc(p.name)}" data-k="${p.id}">•••</button>`:"")+`</li>`;});
   return h;
 }
 function roundPips(g){let h="";for(let i=1;i<=g.rounds;i++)h+=`<i class="${i<g.round?"d":i===g.round&&g.phase==="play"?"c":""}"></i>`;return h;}
@@ -333,7 +332,7 @@ function playerStart(code,name,o){o=o||{};ROLE="player";prev=null;if(!o.id)G=nul
       const myId=R.me.id,myName=(g.players.find(p=>p.id===myId)||{}).name||name;
       R.close();ls.set("vd_name",myName);
       hostStart(myName,{saved:{id:myId,G:g},keepPresence:true});
-      toast("You're the host now 👑");},
+      toast("You're the host now");},
     onFail:m=>$("jMsg").textContent=m,onKick:()=>leaveLocal("You were removed."),onClosed:()=>leaveLocal("The host closed the room.")});}
 function tvStart(code){ROLE="tv";prev=null;G=null;$("jMsg").textContent="Connecting…";
   R=Room.tv({game:"vd",code,onState:g=>{G=g;if($("tv").classList.contains("hide"))show("tv");renderAll();},onFail:m=>$("jMsg").textContent=m,onClosed:()=>leaveLocal("Room closed.")});}
@@ -372,10 +371,10 @@ function renderGame(){
     $("nextRoundBtn").classList.toggle("hide",!(host&&g.roundOver));
     const hint=$("rollHint"),danger=!g.paused&&!g.roundOver&&g.rollCount>=3;
     hint.className="rule-hint"+(danger?" danger":!g.paused&&!g.roundOver&&!g.rolling?" safe":"");
-    if(g.paused)hint.textContent="The host can resume from Settings (⚙).";
+    if(g.paused)hint.textContent="The host can resume from Settings.";
     else if(g.roundOver)hint.textContent="The next round begins shortly.";
     else if(g.rollCount<3){const left=3-g.rollCount;hint.innerHTML='<span class="safe-pips" aria-hidden="true">'+[1,2,3].map(i=>'<i class="'+(i<=left?"on":"")+'"></i>').join("")+'</span><span class="hint-big">SAFE · '+left+' safe '+(left===1?"roll":"rolls")+' left</span><span class="hint-sub">A seven adds 70 — no bust yet</span>';}
-    else hint.innerHTML='<span class="hint-big">⚠ LET IT RIDE?</span><span class="hint-sub">Roll '+(g.rollCount+1)+' — a SEVEN ends the round! Doubles double the pot.</span>';
+    else hint.innerHTML='<span class="hint-big">LET IT RIDE?</span><span class="hint-sub">Roll '+(g.rollCount+1)+' — a SEVEN ends the round! Doubles double the pot.</span>';
     $("pBank").classList.toggle("danger",danger);
 paintPicks();
     // BANK button: my own bank, unless the one phone is passed around (then BANK sits next to each name)
@@ -384,7 +383,7 @@ paintPicks();
     $("pWait").textContent=!myTurn&&rp&&!rp.banked&&!rp.sit&&!g.roundOver&&!g.rolling?(real?"Waiting for "+rp.name+" to roll their dice":"Waiting for "+rp.name+" to roll"):"";
     $("hRoll").classList.toggle("hide",!(host&&rp&&!rp.banked&&!rp.sit&&rp.id!==me.id&&!rp.local&&!override&&!g.roundOver));$("hRoll").textContent="Enter roll for "+(rp?rp.name:"them");}
   if(ov){const rk=ranked(g),top=rk[0]?rk[0].score:0;$("oWin").textContent=rk.filter(p=>p.score===top).map(p=>p.name).join(" & ")+" · "+top;$("oAgain").classList.toggle("hide",!host);}
-  $("scoreHint").textContent=host?"↕ Drag gold handle = roll order":off&&pl?"Tap Bank beside your name":"Saved points";if(!dragLi)$("gScores").innerHTML=scoreList(g,me.id,host);
+  $("scoreHint").textContent=host?"":off&&pl?"Tap Bank beside your name":"Saved points";if(!dragLi)$("gScores").innerHTML=scoreList(g,me.id,host);
   const sh=$("scoreHeading"),sc=$("scoresCard");
   if(host&&lob){const st=$("lStart");st.parentNode.insertBefore(sh,st);st.parentNode.insertBefore(sc,st);}
   else{const ht=$("hostTools");ht.parentNode.insertBefore(sh,ht);ht.parentNode.insertBefore(sc,ht);}
@@ -393,7 +392,7 @@ paintPicks();
 function renderTV(){const g=G;$("tRound").textContent=g.phase==="lobby"?"Lobby":g.phase==="over"?"Final":"Round "+g.round+" / "+g.rounds;
   $("tLobby").classList.toggle("hide",g.phase!=="lobby");$("tPlay").classList.toggle("hide",g.phase!=="play");$("tOver").classList.toggle("hide",g.phase!=="over");
   if(g.phase==="lobby"){$("tCode").textContent=g.code;$("tUrl").textContent=location.host+location.pathname;if(!renderTV.q){renderTV.q=1;drawQr($("tQr"),invite(g.code));}}
-  if(g.phase==="play"){setBank($("tBank"),g);setDice($("tDice"),g);const m=$("tMsg"),danger=!g.paused&&!g.roundOver&&g.rollCount>=3;m.textContent=g.paused?"Table paused by host":danger?g.msg+" · ⚠ LET IT RIDE? A seven ends the round!":g.msg;m.className="msg"+(g.roundOver&&g.endKind==="bust"||danger?" bad":"");$("tBank").classList.toggle("danger",danger);}
+  if(g.phase==="play"){setBank($("tBank"),g);setDice($("tDice"),g);const m=$("tMsg"),danger=!g.paused&&!g.roundOver&&g.rollCount>=3;m.textContent=g.paused?"Table paused by host":danger?g.msg+" · LET IT RIDE? A seven ends the round!":g.msg;m.className="msg"+(g.roundOver&&g.endKind==="bust"||danger?" bad":"");$("tBank").classList.toggle("danger",danger);}
   if(g.phase==="over"){const rk=ranked(g),top=rk[0]?rk[0].score:0;$("tWin").textContent=rk.filter(p=>p.score===top).map(p=>p.name).join(" & ")+" · "+top;}
   $("tScores").innerHTML=scoreList(g,null,false);}
 
@@ -475,10 +474,12 @@ function openPlayer(id){
  const person=findP(id);if(!person)return;
  const body=sheet(person.name);
  help(body,person.on?"Connected to the table.":"Away. Their score is kept and their turn is skipped.");
- if(G.offline)help(body,"Shared-screen game: this phone is the table, so there's no host to transfer. Pass the phone and they just play.");
+ const isHost=G.offline?(G.tableHostId||G.hostId)===id:person.host;
+ if(isHost)help(body,person.name+" is the host.");
+ else if(G.offline)actionButton(body,"Make host",()=>{G.tableHostId=id;R.update();$("options").close();toast(person.name+" is host now");});
  else if(person.local)help(body,person.name+" is playing on this screen (no phone of their own), so they can't take over as host.");
  else if(!person.on)help(body,"They need the game open on their phone to become host.");
- else actionButton(body,"Make "+person.name+" host 👑",()=>{
+ else actionButton(body,"Make host",()=>{
    const confirmBody=sheet("Make "+person.name+" host?");
    help(confirmBody,person.name+" gets all host controls (start, pause, reorder, remove) and this phone becomes a regular player. Scores and the current round carry over. Keep both phones on the game screen until it confirms — if it doesn't go through, you stay host.");
    actionButton(confirmBody,"Transfer host",()=>{
@@ -486,7 +487,7 @@ function openPlayer(id){
      else toast("Can't transfer right now — you're still host.");
    });
  });
- actionButton(body,person.sittingOut?"Bring back next round":"Sit out & keep score",()=>{
+ if(id!==R.me.id)actionButton(body,person.sittingOut?"Bring back next round":"Sit out & keep score",()=>{
     person.sittingOut=!person.sittingOut;
     person.sit=G.phase==="play";
     if(G.roller===id&&(person.sit||person.sittingOut))G.roller=nextRoller();
@@ -497,7 +498,7 @@ function openPlayer(id){
  });
  const rename=document.createElement("input");rename.className="inp";rename.value=person.name;rename.maxLength=12;rename.setAttribute("aria-label","Player name");body.append(rename);
  actionButton(body,"Save name",()=>{const name=rename.value.trim();if(!name)return;if(nameTaken(name,id)){toast(name+" is already at the table");return;}person.name=name;R.update();$("options").close()});
- actionButton(body,"Remove player",()=>{
+ if(id!==R.me.id)actionButton(body,"Remove player",()=>{
     const confirmBody=sheet("Remove "+person.name+"?");
     help(confirmBody,"This removes their score from the current table. Sit out keeps it.");
     actionButton(confirmBody,"Remove player",()=>{R.kick(id);$("options").close()},false,true);
@@ -515,7 +516,7 @@ $("eOk").onclick=()=>{if(!(pickA&&pickB))return;const a=pickA,b=pickB;pickA=pick
 $("pBankBtn").onclick=()=>{if(!$("pBankBtn").disabled){send("bank",null,R.me.id);if(ROLE!=="host"){const me=G.players.find(p=>p.id===R.me.id);if(me){toast("Bank request sent.");}}}};
 $("hRoll").onclick=()=>{override=true;renderGame();};
 $("hAdd").onclick=()=>{const n=prompt("Name of the new player?");if(!n||!n.trim())return;if(nameTaken(n)){toast(n.trim()+" is already at the table");return;}R.addLocal(n);};
-$("gMenu").textContent="⚙";$("gMenu").setAttribute("aria-label","Settings — room code, TV scoreboard, sounds");$("gMenu").onclick=openOptions;
+$("gMenu").innerHTML='<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>';$("gMenu").setAttribute("aria-label","Settings — room code, TV scoreboard, sounds");$("gMenu").onclick=openOptions;
 $("nextRoundBtn").onclick=nextRound;
 $("lStart").onclick=startGame;
 $("oAgain").onclick=()=>{G.dropped={};G.players.forEach(p=>{p.score=0;p.banked=false;p.sit=false;});G.phase="lobby";G.round=1;G.paused=false;G.rollCount=0;G.bank=0;G.roundOver=false;R.update();};
@@ -524,7 +525,7 @@ $("lMode").onclick=e=>{const b=e.target.closest("button");if(b){G.mode=b.dataset
 $("lAddBtn").onclick=()=>{const i=$("lAdd");if(nameTaken(i.value)){toast(i.value.trim()+" is already at the table");i.select();return;}if(R.addLocal(i.value))i.value="";i.focus();};
 $("lAdd").onkeydown=e=>{if(e.key==="Enter")$("lAddBtn").onclick();};
 $("gScores").onclick=e=>{const k=e.target.closest("[data-k]"),b=e.target.closest("[data-b]");if(ROLE!=="host")return;if(b)R.act("bank",null,b.dataset.b);else if(k)openPlayer(k.dataset.k);};
-/* Drag ☰ to rearrange roll order (pointer events: touch + mouse). Current roller
+/* Drag grip to rearrange roll order (pointer events: touch + mouse). Current roller
    stays the roller; nextRoller() follows the new G.players order from there. */
 $("gScores").addEventListener("pointerdown",e=>{
   const grip=e.target.closest(".grip");if(!grip||ROLE!=="host"||!G)return;
