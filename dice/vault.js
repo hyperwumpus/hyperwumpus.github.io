@@ -81,26 +81,40 @@ function snd(kind){if(!soundOn)return;try{ensureAud();const t=aud.currentTime+.0
 /* Subtle lounge loop: soft bass + plucked arpeggio, Am–F–C–G. Starts only
    after a user tap; master sound toggle or music toggle stops it. */
 let musicTimer=null,nextNote=0,step=0;
-/* Tracks: menu/intro = Velvet Dice, in-game = Five Aces and a Gin (loops,
-   quieter so people can talk). If a file is missing/unplayable, the
-   synthesized lounge loop below takes over so music never just dies.
-   Slider is master volume (default 70% menu); in-game plays at 55% of it
-   (~38% at default). Music toggle stops both. */
+/* Tracks: menu/intro = Velvet Dice (loops). In-game = playlist of Five
+   Aces and a Gin + Ace of the Floor alternating at each track end,
+   quieter so people can talk. Settings: Playlist / Five Aces only /
+   Ace only / Off (persisted). If a file is missing/unplayable, the
+   synthesized lounge loop below takes over so music never just dies
+   (except in-game Off = silence). Slider is master volume (default 70%
+   menu); in-game plays at 55% of it (~38% at default). */
 let musicMode="menu";
 const GAME_VOL=.55;
+const GAME_PREFS=["playlist","five","ace","off"];
+const GAME_PREF_LABEL={playlist:"Playlist",five:"Five Aces only",ace:"Ace of the Floor only",off:"Off"};
+let gamePref=GAME_PREFS.includes(ls.get("vd_game_music"))?ls.get("vd_game_music"):"playlist";
+let gameIdx=0;
 function makeTrack(src){const t=new Audio(src);t.loop=true;t.preload="auto";t._ok=null;
  t.addEventListener("canplaythrough",()=>{t._ok=true;updateMusic();});
- t.addEventListener("error",()=>{t._ok=false;updateMusic();},true);return t;}
-const menuTrack=makeTrack("");
-/* Velvet Dice ships as base64 text (binary push route unavailable); decode
-   to a Blob URL. Synth loop covers until ready / if fetch fails. */
-fetch("velvet-dice.b64.txt?v=20261219-6").then(r=>{if(!r.ok)throw 0;return r.text();})
+ t.addEventListener("error",()=>{if(t.src){t._ok=false;updateMusic();}},true);return t;}
+/* Tracks ship as base64 text (binary push route unavailable); decode to a
+   Blob URL. Synth loop covers until ready / if fetch fails. */
+function loadB64(track,url){fetch(url).then(r=>{if(!r.ok)throw 0;return r.text();})
  .then(t=>{const bin=atob(t.replace(/\s/g,"")),bytes=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-  menuTrack.src=URL.createObjectURL(new Blob([bytes],{type:"audio/mpeg"}));menuTrack.load();})
- .catch(()=>{menuTrack._ok=false;updateMusic();});
-const gameTrack=makeTrack("five-aces-and-a-gin.mp3?v=20261219-6");
-const curTrack=()=>musicMode==="game"?gameTrack:menuTrack;
+  track.src=URL.createObjectURL(new Blob([bytes],{type:"audio/mpeg"}));track.load();})
+ .catch(()=>{track._ok=false;updateMusic();});}
+const menuTrack=makeTrack("");loadB64(menuTrack,"velvet-dice.b64.txt?v=20261219-7");
+const gameTracks=[makeTrack(""),makeTrack("")];
+gameTracks.forEach((t,i)=>{t.loop=false;t.addEventListener("ended",()=>{
+ if(musicMode!=="game")return;
+ if(gamePref==="playlist")gameIdx=1-gameIdx;
+ const nxt=curTrack();try{nxt.currentTime=0;}catch(e){}
+ updateMusic();});});
+loadB64(gameTracks[0],"five-aces-and-a-gin.b64.txt?v=20261219-7");
+loadB64(gameTracks[1],"ace-of-the-floor.b64.txt?v=20261219-7");
+const gameTrack=()=>gameTracks[gamePref==="ace"?1:gamePref==="five"?0:gameIdx];
+const curTrack=()=>musicMode==="game"?gameTrack():menuTrack;
 const effVol=()=>musicVol*(musicMode==="game"?GAME_VOL:1);
 function setMusicMode(m){if(musicMode!==m){musicMode=m;updateMusic();}}
 const CHORDS=[[110,220,261.6,329.6],[87.3,174.6,220,261.6],[130.8,261.6,329.6,392],[98,196,246.9,293.7]];
@@ -108,8 +122,9 @@ function scheduleMusic(){while(nextNote<aud.currentTime+.35){const bar=(step/8|0
   if(s===0)tone(ch[0],nextNote,1.5,"sine",.075*effVol());
   if(s%2===0)tone(ch[1+(s/2|0)%3],nextNote,.5,"triangle",.038*effVol());
   nextNote+=.21;step++;}}
-function updateMusic(){const want=soundOn&&musicOn&&aud&&!document.hidden,track=curTrack(),other=musicMode==="game"?menuTrack:gameTrack;
- track.volume=effVol();if(!other.paused)other.pause();
+function updateMusic(){const gameOff=musicMode==="game"&&gamePref==="off";
+ const want=soundOn&&musicOn&&aud&&!document.hidden&&!gameOff,track=curTrack();
+ track.volume=effVol();[menuTrack,...gameTracks].forEach(t=>{if(t!==track&&!t.paused)t.pause();});
  if(want&&track._ok!==false){if(musicTimer){clearInterval(musicTimer);musicTimer=null;}
    if(track.paused)track.play().then(()=>{track._ok=true;}).catch(()=>{track._ok=false;updateMusic();});return;}
  if(!track.paused)track.pause();
@@ -300,12 +315,13 @@ function openOptions(){
  }else if(G)help(body,"Shared-screen game — no room code or QR in this mode. To put the scoreboard on a TV or let friends join by phone, start a Connect-your-phones game from home; its Settings shows the code + QR mid-game.");
  actionButton(body,soundOn?"Sounds · On":"Sounds · Off",()=>{soundOn=!soundOn;ls.set("vd_sound",soundOn);soundLabel();if(soundOn)ensureAud();updateMusic();openOptions()});
  actionButton(body,musicOn?"Music · On":"Music · Off",()=>{musicOn=!musicOn;ls.set("vd_music",musicOn);if(musicOn&&soundOn)ensureAud();updateMusic();openOptions()});
+ actionButton(body,"In-game music · "+GAME_PREF_LABEL[gamePref],()=>{gamePref=GAME_PREFS[(GAME_PREFS.indexOf(gamePref)+1)%GAME_PREFS.length];ls.set("vd_game_music",gamePref);if(soundOn&&musicOn)ensureAud();updateMusic();openOptions()});
  {const wrap=document.createElement("div");wrap.className="vol-row";
   const lab=document.createElement("label");lab.className="lbl";lab.htmlFor="musicVol";lab.textContent="MUSIC VOLUME";
   const pct=document.createElement("span");pct.className="vol-pct";pct.textContent=Math.round(musicVol*100)+"%";
   const slider=document.createElement("input");slider.type="range";slider.id="musicVol";slider.min=0;slider.max=100;slider.step=1;slider.value=Math.round(musicVol*100);slider.setAttribute("aria-label","Music volume");
   slider.oninput=()=>{setMusicVol(slider.value/100);pct.textContent=slider.value+"%";if(soundOn&&musicOn){ensureAud();updateMusic();}};
-  wrap.append(lab,slider,pct);body.append(wrap);help(body,"In-game music plays quieter than the menu so you can talk over it. Music · Off stops both.");}
+  wrap.append(lab,slider,pct);body.append(wrap);help(body,"In-game playlist alternates Five Aces and a Gin with Ace of the Floor, quieter than the menu so you can talk over it.");}
  if(ROLE==="host"){
    if(G.phase==="play"){
     actionButton(body,G.paused?"Resume table":"Pause table",()=>{
