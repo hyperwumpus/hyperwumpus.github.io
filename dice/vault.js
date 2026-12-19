@@ -91,8 +91,15 @@ const GAME_VOL=.55;
 function makeTrack(src){const t=new Audio(src);t.loop=true;t.preload="auto";t._ok=null;
  t.addEventListener("canplaythrough",()=>{t._ok=true;updateMusic();});
  t.addEventListener("error",()=>{t._ok=false;updateMusic();},true);return t;}
-const menuTrack=makeTrack("velvet-dice.mp3?v=20261219-5");
-const gameTrack=makeTrack("five-aces-and-a-gin.mp3?v=20261219-5");
+const menuTrack=makeTrack("");
+/* Velvet Dice ships as base64 text (binary push route unavailable); decode
+   to a Blob URL. Synth loop covers until ready / if fetch fails. */
+fetch("velvet-dice.b64.txt?v=20261219-6").then(r=>{if(!r.ok)throw 0;return r.text();})
+ .then(t=>{const bin=atob(t.replace(/\s/g,"")),bytes=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  menuTrack.src=URL.createObjectURL(new Blob([bytes],{type:"audio/mpeg"}));menuTrack.load();})
+ .catch(()=>{menuTrack._ok=false;updateMusic();});
+const gameTrack=makeTrack("five-aces-and-a-gin.mp3?v=20261219-6");
 const curTrack=()=>musicMode==="game"?gameTrack:menuTrack;
 const effVol=()=>musicVol*(musicMode==="game"?GAME_VOL:1);
 function setMusicMode(m){if(musicMode!==m){musicMode=m;updateMusic();}}
