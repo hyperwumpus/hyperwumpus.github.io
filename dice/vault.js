@@ -256,7 +256,7 @@ function scoreList(g,meId,hostView){
   // Host sees roll order (drag ☰ to rearrange); everyone else sees ranked scores.
   (hostView?g.players:rk).forEach(p=>{const i=rk.indexOf(p),isR=g.phase==="play"&&g.roller===p.id&&!g.roundOver&&!p.banked&&!p.sit;
    h+=`<li data-pid="${p.id}" class="${p.on?"":"off "}${isR?"roller":""}">`
-   +(hostView?`<button class="grip" aria-label="Drag to reorder ${esc(p.name)}">☰</button>`:"")
+   +(hostView?`<button class="grip" aria-label="Drag to reorder ${esc(p.name)}" title="Drag to reorder"><span aria-hidden="true">↕</span><small aria-hidden="true">DRAG</small></button>`:"")
    +`<span class="rk">${p.score>0&&i<3?MEDAL[i]:i+1}</span><span class="nm">${esc(p.name)}${p.host?" 👑":""}</span>`
    +(g.phase==="play"?(p.sittingOut?'<span class="badge">sitting out</span>':!p.on?'<span class="badge">away</span>':p.sit?'<span class="badge">next round</span>':p.banked?'<span class="badge ok">BANKED</span>':isR?'<span class="badge">rolling</span>':""):"")
    +`<span class="sc">${p.score}</span>`
@@ -384,7 +384,10 @@ paintPicks();
     $("pWait").textContent=!myTurn&&rp&&!rp.banked&&!rp.sit&&!g.roundOver&&!g.rolling?(real?"Waiting for "+rp.name+" to roll their dice":"Waiting for "+rp.name+" to roll"):"";
     $("hRoll").classList.toggle("hide",!(host&&rp&&!rp.banked&&!rp.sit&&rp.id!==me.id&&!rp.local&&!override&&!g.roundOver));$("hRoll").textContent="Enter roll for "+(rp?rp.name:"them");}
   if(ov){const rk=ranked(g),top=rk[0]?rk[0].score:0;$("oWin").textContent=rk.filter(p=>p.score===top).map(p=>p.name).join(" & ")+" · "+top;$("oAgain").classList.toggle("hide",!host);}
-  $("scoreHint").textContent=host?"Roll order · drag ☰ to rearrange":off&&pl?"Tap Bank beside your name":"Saved points";if(!dragLi)$("gScores").innerHTML=scoreList(g,me.id,host);
+  $("scoreHint").textContent=host?"↕ Drag gold handle = roll order":off&&pl?"Tap Bank beside your name":"Saved points";if(!dragLi)$("gScores").innerHTML=scoreList(g,me.id,host);
+  const sh=$("scoreHeading"),sc=$("scoresCard");
+  if(host&&lob){const st=$("lStart");st.parentNode.insertBefore(sh,st);st.parentNode.insertBefore(sc,st);}
+  else{const ht=$("hostTools");ht.parentNode.insertBefore(sh,ht);ht.parentNode.insertBefore(sc,ht);}
   $("hostTools").classList.toggle("hide",!(host&&pl));
 }
 function renderTV(){const g=G;$("tRound").textContent=g.phase==="lobby"?"Lobby":g.phase==="over"?"Final":"Round "+g.round+" / "+g.rounds;
