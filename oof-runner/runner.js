@@ -87,7 +87,7 @@ function jump(){
  if(state!=="play")return;
  if(isChicken()){
    if((player.flapCooldown||0)>0||(!player.on&&player.flaps<=0))return;
-   const grounded=player.on;if(!grounded)player.flaps--;player.vy=grounded?-570:-470;player.flapCooldown=.14;
+   const grounded=player.on;if(!grounded)player.flaps--;player.vy=grounded?-570:-470;player.flapCooldown=.14;player.wing=.28;
  }else{if(!player.on)return;player.vy=-570;}
  player.on=false;effect("jump");
 }
@@ -120,7 +120,7 @@ function pause(){
 function step(dt){
  if(state==="setup"||state==="play")sampleVoice(dt);
  if(state!=="play")return;
- time+=dt;run+=185*dt;player.flapCooldown=Math.max(0,(player.flapCooldown||0)-dt);player.vy+=1800*dt*(held&&player.vy<0&&!isChicken()?.58:1);player.y+=player.vy*dt;
+ time+=dt;run+=185*dt;player.wing=Math.max(0,(player.wing||0)-dt);player.flapCooldown=Math.max(0,(player.flapCooldown||0)-dt);player.vy+=1800*dt*(held&&player.vy<0&&!isChicken()?.58:1);player.y+=player.vy*dt;
  const wx=run+65,gap=obstacles.some(o=>o.kind==="pit"&&wx+25>o.x+4&&wx<o.x+o.w-4);
  if(player.y>=FLOOR-PH&&!gap){player.y=FLOOR-PH;player.vy=0;player.on=true;player.flaps=3}
  else if(gap&&player.y>=FLOOR-PH)player.on=false;
@@ -157,7 +157,7 @@ function creature(ctx,x,y,scale,open,running,clock){
  if(open>.25){const k=open;inkLine(ctx,[[25,-45],[31+k*5,-50],[29,-40],[39+k*7,-44]],"#292722",1.6);inkLine(ctx,[[28,-32],[40+k*7,-32],[33,-28]],"#b75a3d",1.8)}
  ctx.restore();
 }
-function chicken(ctx,x,y,scale,open,running,clock){
+function chicken(ctx,x,y,scale,open,running,clock,flap=0){
  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
  const stride=running?Math.sin(clock*18)*8:0;
  inkLine(ctx,[[-5,-11],[-8+stride,-2],[-15+stride,1]],"#3a3025",2);
@@ -165,7 +165,9 @@ function chicken(ctx,x,y,scale,open,running,clock){
  ctx.lineWidth=2;ctx.strokeStyle="#302a22";ctx.fillStyle="#f5efe0";
  ctx.beginPath();ctx.ellipse(0,-26,17,17,-.2,0,7);ctx.fill();ctx.stroke();
  ctx.beginPath();ctx.ellipse(9,-44,10,13,.2,0,7);ctx.fill();ctx.stroke();
- inkLine(ctx,[[-12,-30],[-24,-42-open*11],[-21,-28],[-27,-32]],"#302a22",2);
+ ctx.save();ctx.translate(-5,-29);ctx.rotate(.35-flap*1.7);
+ ctx.fillStyle="#f5efe0";ctx.strokeStyle="#302a22";ctx.lineWidth=1.8;
+ ctx.beginPath();ctx.moveTo(4,3);ctx.quadraticCurveTo(-8,8,-22,-3);ctx.lineTo(-26,-15);ctx.quadraticCurveTo(-22,-17,-17,-7);ctx.lineTo(-20,-22);ctx.quadraticCurveTo(-15,-25,-11,-9);ctx.lineTo(-11,-20);ctx.quadraticCurveTo(-5,-20,-5,-5);ctx.quadraticCurveTo(2,-7,4,3);ctx.fill();ctx.stroke();ctx.restore();
  ctx.fillStyle="#ad4b35";ctx.beginPath();ctx.moveTo(2,-54);ctx.lineTo(0,-61);ctx.lineTo(6,-59);ctx.lineTo(7,-65);ctx.lineTo(13,-57);ctx.lineTo(16,-56);ctx.closePath();ctx.fill();ctx.stroke();
  ctx.fillStyle="#d5a957";ctx.beginPath();ctx.moveTo(18,-47);ctx.lineTo(27,-43);ctx.lineTo(18,-40-open*5);ctx.closePath();ctx.fill();ctx.stroke();
  ctx.fillStyle="#fffdf3";ctx.beginPath();ctx.arc(11,-46,4.6,0,7);ctx.fill();ctx.stroke();ctx.fillStyle="#28251e";ctx.beginPath();ctx.arc(12,-46,1.9,0,7);ctx.fill();
@@ -215,9 +217,9 @@ function draw(){
  const finish=length-run+65;inkLine(g,[[finish,FLOOR],[finish-1,FLOOR-114]],"#292722",2);g.fillStyle=accent;g.fillRect(finish,FLOOR-114,39,20);
  const target=state==="play"?(input==="voice"?Math.min(1,volume/Math.max(.01,save.threshold/100)):held?1:.08):.08;
  mouth+=(target-mouth)*.24;
- (isChicken()?chicken:creature)(g,80,player.y+PH,isChicken()?.83:1,mouth,player.on&&state==="play",time);
+ (isChicken()?chicken:creature)(g,80,player.y+PH,isChicken()?.83:1,mouth,player.on&&state==="play",time,Math.sin((player.wing||0)/.28*Math.PI));
  if(state==="play"&&run<220){g.fillStyle="#534a3b";g.font="italic 16px Georgia";g.textAlign="center";g.fillText(isChicken()?"Bock. Pause. Bock.":input==="voice"?"Go on. Make a noise.":"Hold a tap. Open wide.",180,210)}
- const portrait=$("portrait");if(portrait){const c=portrait.getContext("2d");c.setTransform(3,0,0,3,0,0);c.clearRect(0,0,150,140);(isChicken()?chicken:creature)(c,68,126,1.7,.65+Math.sin(performance.now()/700)*.2,false,0)}
+ const portrait=$("portrait");if(portrait){const c=portrait.getContext("2d");c.setTransform(3,0,0,3,0,0);c.clearRect(0,0,150,140);(isChicken()?chicken:creature)(c,68,126,1.7,.65+Math.sin(performance.now()/700)*.2,false,0,.3+.2*Math.sin(performance.now()/220))}
 }
 let previous=performance.now();function tick(now){const dt=Math.min(.033,(now-previous)/1000);previous=now;step(dt);draw();requestAnimationFrame(tick)}
 $("voice").onclick=()=>setup(false);$("touch").onclick=()=>{stopMic();input="touch";daily=false;start()};$("daily").onclick=()=>setup(true);
