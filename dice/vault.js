@@ -66,7 +66,7 @@ initHeroDice();
 /* ---- sound + music (all synthesized, no files) + confetti (win only) ---- */
 document.title="Hyper Vault — Let It Ride";
 const slogan=document.querySelector(".vault-brand .eyebrow");if(slogan)slogan.textContent="LET IT RIDE";
-let aud=null,master=null,soundOn=ls.get("vd_sound")!==false,musicOn=ls.get("vd_music")!==false;
+let aud=null,master=null,soundOn=ls.get("vd_sound")!==false,musicOn=ls.get("vd_music")!==false,musicVol=Math.min(1,Math.max(0,ls.get("vd_music_vol")??.7));
 function ensureAud(){if(!aud){aud=new(window.AudioContext||window.webkitAudioContext)();master=aud.createGain();master.gain.value=1;master.connect(aud.destination);try{const b=aud.createBuffer(1,1,aud.sampleRate),src=aud.createBufferSource();src.buffer=b;src.connect(master);src.start(0);}catch(e){}}if(aud.state==="suspended")aud.resume();return aud;}
 function tone(f,t,d,type,g,slide){const o=aud.createOscillator(),gn=aud.createGain();o.type=type||"triangle";o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(g||.04,t+.012);gn.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gn);gn.connect(master);o.start(t);o.stop(t+d+.05);}
 function noiseHit(t,d,freq,g){const len=Math.max(1,aud.sampleRate*d|0),buf=aud.createBuffer(1,len,aud.sampleRate),ch=buf.getChannelData(0);for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*(1-i/len);const src=aud.createBufferSource();src.buffer=buf;const fl=aud.createBiquadFilter();fl.type="bandpass";fl.frequency.value=freq;fl.Q.value=.8;const gn=aud.createGain();gn.gain.setValueAtTime(g,t);gn.gain.exponentialRampToValueAtTime(.0001,t+d);src.connect(fl);fl.connect(gn);gn.connect(master);src.start(t);}
@@ -81,14 +81,25 @@ function snd(kind){if(!soundOn)return;try{ensureAud();const t=aud.currentTime+.0
 /* Subtle lounge loop: soft bass + plucked arpeggio, Am–F–C–G. Starts only
    after a user tap; master sound toggle or music toggle stops it. */
 let musicTimer=null,nextNote=0,step=0;
+/* Intro/menu track: Velvet Dice. If the file is missing/unplayable, the
+   synthesized lounge loop below takes over so music never just dies. */
+const track=new Audio("velvet-dice.mp3?v=20261219-4");track.loop=true;track.preload="auto";track.volume=musicVol;
+let trackOk=null;
+track.addEventListener("canplaythrough",()=>{trackOk=true;updateMusic();});
+track.addEventListener("error",()=>{trackOk=false;updateMusic();},true);
 const CHORDS=[[110,220,261.6,329.6],[87.3,174.6,220,261.6],[130.8,261.6,329.6,392],[98,196,246.9,293.7]];
 function scheduleMusic(){while(nextNote<aud.currentTime+.35){const bar=(step/8|0)%4,s=step%8,ch=CHORDS[bar];
-  if(s===0)tone(ch[0],nextNote,1.5,"sine",.075);
-  if(s%2===0)tone(ch[1+(s/2|0)%3],nextNote,.5,"triangle",.038);
+  if(s===0)tone(ch[0],nextNote,1.5,"sine",.075*musicVol);
+  if(s%2===0)tone(ch[1+(s/2|0)%3],nextNote,.5,"triangle",.038*musicVol);
   nextNote+=.21;step++;}}
 function updateMusic(){const want=soundOn&&musicOn&&aud&&!document.hidden;
+ track.volume=musicVol;
+ if(want&&trackOk!==false){if(musicTimer){clearInterval(musicTimer);musicTimer=null;}
+   if(track.paused)track.play().then(()=>{trackOk=true;}).catch(()=>{trackOk=false;updateMusic();});return;}
+ if(!track.paused)track.pause();
  if(want&&!musicTimer){nextNote=Math.max(aud.currentTime+.06,nextNote);musicTimer=setInterval(scheduleMusic,120);scheduleMusic();}
  else if(!want&&musicTimer){clearInterval(musicTimer);musicTimer=null;}}
+function setMusicVol(v){musicVol=Math.min(1,Math.max(0,v));ls.set("vd_music_vol",musicVol);track.volume=musicVol;}
 document.addEventListener("visibilitychange",updateMusic);
 function soundLabel(){$("soundToggle").textContent=soundOn?"♫":"🔇";$("soundToggle").classList.toggle("off",!soundOn);$("soundToggle").setAttribute("aria-label",soundOn?"Mute sounds and music":"Enable sounds and music");}
 soundLabel();$("soundToggle").onclick=()=>{soundOn=!soundOn;ls.set("vd_sound",soundOn);soundLabel();if(soundOn)ensureAud();updateMusic();};
@@ -273,6 +284,12 @@ function openOptions(){
  }else if(G)help(body,"Shared-screen game — no room code or QR in this mode. To put the scoreboard on a TV or let friends join by phone, start a Connect-your-phones game from home; its Settings shows the code + QR mid-game.");
  actionButton(body,soundOn?"Sounds · On":"Sounds · Off",()=>{soundOn=!soundOn;ls.set("vd_sound",soundOn);soundLabel();if(soundOn)ensureAud();updateMusic();openOptions()});
  actionButton(body,musicOn?"Music · On":"Music · Off",()=>{musicOn=!musicOn;ls.set("vd_music",musicOn);if(musicOn&&soundOn)ensureAud();updateMusic();openOptions()});
+ {const wrap=document.createElement("div");wrap.className="vol-row";
+  const lab=document.createElement("label");lab.className="lbl";lab.htmlFor="musicVol";lab.textContent="MUSIC VOLUME";
+  const pct=document.createElement("span");pct.className="vol-pct";pct.textContent=Math.round(musicVol*100)+"%";
+  const slider=document.createElement("input");slider.type="range";slider.id="musicVol";slider.min=0;slider.max=100;slider.step=1;slider.value=Math.round(musicVol*100);slider.setAttribute("aria-label","Music volume");
+  slider.oninput=()=>{setMusicVol(slider.value/100);pct.textContent=slider.value+"%";if(soundOn&&musicOn){ensureAud();updateMusic();}};
+  wrap.append(lab,slider,pct);body.append(wrap);}
  if(ROLE==="host"){
    if(G.phase==="play"){
     actionButton(body,G.paused?"Resume table":"Pause table",()=>{
