@@ -43,3 +43,14 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #f7
 .vol-row .lbl{white-space:nowrap}
 .vol-row input[type=range]{flex:1;accent-color:#e6c37d;height:32px;cursor:pointer}
 .vol-pct{font:700 14px ui-monospace,monospace;min-width:44px;text-align:right}
+
+/* Dec 19: on-screen music player bar (single audio element) */
+.screen{padding-bottom:104px}
+#player{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:25;display:flex;align-items:center;gap:6px;width:min(94vw,460px);padding:8px 12px;border-radius:99px;background:#0d2924f2;border:1px solid #5b775e;box-shadow:0 8px 24px #0009;backdrop-filter:blur(6px)}
+#player button{flex:none;width:44px;height:44px;border-radius:50%;background:var(--card2);border:1px solid var(--line);color:var(--acc);font-size:17px;display:grid;place-items:center;padding:0}
+#player button:active{transform:scale(.94)}
+#plPlay{background:linear-gradient(#f3d694,#dfb768);color:#263a2d;border-color:#f8dfa8;font-size:16px}
+.pl-vol-ic{color:var(--dim);font-size:16px;margin-left:2px}
+#plVol{flex:1;min-width:60px;accent-color:#e6c37d;height:36px;cursor:pointer}
+#plPct{font:700 13px ui-monospace,monospace;min-width:40px;text-align:right;color:var(--txt)}
+.toast{bottom:calc(84px + env(safe-area-inset-bottom))}

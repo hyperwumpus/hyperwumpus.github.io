@@ -1,7 +1,7 @@
 "use strict";
 const $=id=>document.getElementById(id), qs=new URLSearchParams(location.search), ls=Room.ls;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const show=id=>document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("hide",s.id!==id));
+const show=id=>{document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("hide",s.id!==id));const pl=document.getElementById("player");if(pl)pl.classList.toggle("hide",id==="tv");};
 let tT;const toast=m=>{const t=$("toast");t.textContent=m;t.classList.remove("hide");clearTimeout(tT);tT=setTimeout(()=>t.classList.add("hide"),2600);};
 
 /* ---- dice faces (plain, classic) ---- */
@@ -92,46 +92,101 @@ const GAME_VOL=.55;
 const GAME_PREFS=["playlist","five","ace","off"];
 const GAME_PREF_LABEL={playlist:"Playlist",five:"Five Aces only",ace:"Ace of the Floor only",off:"Off"};
 let gamePref=GAME_PREFS.includes(ls.get("vd_game_music"))?ls.get("vd_game_music"):"playlist";
-let gameIdx=0;
-function makeTrack(src){const t=new Audio(src);t.loop=true;t.preload="auto";t._ok=null;t._trying=false;
- const ready=()=>{t._ok=true;updateMusic();};
- t.addEventListener("canplay",ready);t.addEventListener("canplaythrough",ready);
- t.addEventListener("error",()=>{if(t.src)t._ok=false;},true);return t;}
-/* Tracks ship as base64 text (binary push route unavailable); decode to a
-   Blob URL. Velvet loads first so the intro starts ASAP; the in-game
+let gameIdx=0; /* 0 = Five Aces, 1 = Ace of the Floor */
+/* SINGLE audio element for every track. Overlap is structurally
+   impossible: switching pauses + resets this one element and swaps its
+   src — there is never a second element that could keep playing.
+   (The old 3-element version could fuse tracks on iOS, where pause()
+   does not cancel a pending play().) */
+const TRACKS=[
+ {id:"velvet",url:"velvet-dice.b64.txt?v=20261219-7",blob:null,failed:false},
+ {id:"five",url:"five-aces-and-a-gin.b64.txt?v=20261219-7",blob:null,failed:false},
+ {id:"ace",url:"ace-of-the-floor.b64.txt?v=20261219-7",blob:null,failed:false}];
+const trackById=id=>TRACKS.find(t=>t.id===id);
+const player=new Audio();player.preload="auto";player.loop=true;
+let curId=null,manualId=null,userHold=null,playGen=0;
+/* Volume goes through a WebAudio GainNode: iOS Safari ignores
+   HTMLAudioElement.volume, so the slider did nothing on iPhone.
+   Routing is created on the first user gesture (context must start
+   from one); before that, element.volume covers desktop autoplay. */
+let musicGain=null,musicSrc=null;
+function applyVol(){const v=effVol();try{player.volume=v;}catch(e){}
+ if(musicGain)musicGain.gain.value=v;}
+function ensureMusicGain(){try{ensureAud();
+ if(!musicGain){musicGain=aud.createGain();musicSrc=aud.createMediaElementSource(player);
+  musicSrc.connect(musicGain);musicGain.connect(aud.destination);}
+ if(aud.state==="suspended")aud.resume();applyVol();}catch(e){}}
+/* Tracks ship as base64 text (binary push route unavailable); decode to
+   Blob URLs. Velvet loads first so the intro starts ASAP; the in-game
    tracks fetch after it settles (or immediately if a game starts). */
-function loadB64(track,url){return fetch(url).then(r=>{if(!r.ok)throw 0;return r.text();})
+function loadB64(track){return fetch(track.url).then(r=>{if(!r.ok)throw 0;return r.text();})
  .then(t=>{const bin=atob(t.replace(/\s/g,"")),bytes=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-  track.src=URL.createObjectURL(new Blob([bytes],{type:"audio/mpeg"}));track.load();updateMusic();})
- .catch(()=>{track._ok=false;});}
-const menuTrack=makeTrack("");
-const gameTracks=[makeTrack(""),makeTrack("")];
-gameTracks.forEach((t,i)=>{t.loop=false;t.addEventListener("ended",()=>{
- if(musicMode!=="game")return;
- if(gamePref==="playlist")gameIdx=1-gameIdx;
- const nxt=curTrack();try{nxt.currentTime=0;}catch(e){}
- updateMusic();});});
+  track.blob=URL.createObjectURL(new Blob([bytes],{type:"audio/mpeg"}));updateMusic();})
+ .catch(()=>{track.failed=true;updateMusic();});}
 let gameTracksLoading=false;
 function loadGameTracks(){if(gameTracksLoading)return;gameTracksLoading=true;
- loadB64(gameTracks[0],"five-aces-and-a-gin.b64.txt?v=20261219-7");
- loadB64(gameTracks[1],"ace-of-the-floor.b64.txt?v=20261219-7");}
-loadB64(menuTrack,"velvet-dice.b64.txt?v=20261219-7").then(loadGameTracks,loadGameTracks);
-const gameTrack=()=>gameTracks[gamePref==="ace"?1:gamePref==="five"?0:gameIdx];
-const curTrack=()=>musicMode==="game"?gameTrack():menuTrack;
+ loadB64(trackById("five"));loadB64(trackById("ace"));}
+loadB64(trackById("velvet")).then(loadGameTracks,loadGameTracks);
 const effVol=()=>musicVol*(musicMode==="game"?GAME_VOL:1);
-function setMusicMode(m){if(musicMode!==m){musicMode=m;if(m==="game")loadGameTracks();updateMusic();}}
-function updateMusic(){const gameOff=musicMode==="game"&&gamePref==="off";
- const want=soundOn&&musicOn&&!document.hidden&&!gameOff,track=curTrack();
- track.volume=effVol();[menuTrack,...gameTracks].forEach(t=>{if(t!==track&&!t.paused)t.pause();});
- if(!want||!track.src){if(!track.paused)track.pause();return;}
- if(track.paused&&!track._trying){track._trying=true;
-  const p=track.play();
-  if(p&&p.then)p.then(()=>{track._trying=false;track._ok=true;})
-   .catch(()=>{track._trying=false;/* autoplay blocked: stay silent, retry on first tap anywhere */});
-  else track._trying=false;}}
+function desiredId(){if(manualId)return manualId;
+ if(musicMode!=="game")return "velvet";
+ if(gamePref==="off")return null;
+ return gamePref==="ace"?"ace":gamePref==="five"?"five":(gameIdx?"ace":"five");}
+function setMusicMode(m){if(musicMode!==m){musicMode=m;manualId=null;
+ if(m==="game")loadGameTracks();updateMusic();}}
+function wantMusic(){return soundOn&&musicOn&&!document.hidden&&!userHold&&desiredId()!==null;}
+function syncPlayerUI(){const playing=!player.paused&&!player.ended;
+ const b=$("plPlay");if(b){b.textContent=playing?"❚❚":"▶";
+  b.setAttribute("aria-label",playing?"Pause music":"Play music");}
+ const pct=Math.round(musicVol*100),sl=$("plVol"),pc=$("plPct");
+ if(sl&&document.activeElement!==sl)sl.value=pct;
+ if(pc)pc.textContent=pct+"%";}
+function updateMusic(){if(musicGain&&aud&&aud.state==="suspended")aud.resume().catch(()=>{});const want=desiredId(),track=want?trackById(want):null;
+ if(track&&track.blob&&(curId!==want||!player.src)){
+  /* pause + reset BEFORE swapping src: the old track cannot bleed
+     into the new one, and any pending play() is invalidated. */
+  playGen++;player.pause();try{player.currentTime=0;}catch(e){}
+  curId=want;player.src=track.blob;
+  player.loop=want==="velvet"&&!manualId||(musicMode==="game"&&gamePref!=="playlist"&&!manualId);
+  player.load();}
+ applyVol();
+ if(!wantMusic()||!track||!track.blob){if(!player.paused)player.pause();syncPlayerUI();return;}
+ if(player.paused){const g=++playGen;
+  const pr=player.play();
+  if(pr&&pr.then)pr.then(()=>{/* a pause/stop/switch during the pending
+      play() must win (iOS may start playback anyway) */
+    if(g!==playGen||!wantMusic())player.pause();syncPlayerUI();})
+   .catch(()=>{syncPlayerUI();/* autoplay blocked: silent, retry on first tap anywhere */});}
+ syncPlayerUI();}
+player.addEventListener("playing",()=>{if(!wantMusic())player.pause();syncPlayerUI();});
+player.addEventListener("pause",syncPlayerUI);
+player.addEventListener("ended",()=>{if(player.loop)return;
+ /* clean hand-off: advance, then updateMusic pauses/resets + swaps src */
+ if(manualId)manualId=TRACKS[(TRACKS.findIndex(t=>t.id===manualId)+1)%TRACKS.length].id;
+ else if(musicMode==="game"&&gamePref==="playlist")gameIdx=1-gameIdx;
+ updateMusic();});
 updateMusic(); /* autoplay attempt on load (fires again when Velvet is ready) */
-function setMusicVol(v){musicVol=Math.min(1,Math.max(0,v));ls.set("vd_music_vol",musicVol);curTrack().volume=effVol();}
+function setMusicVol(v){musicVol=Math.min(1,Math.max(0,v));ls.set("vd_music_vol",musicVol);
+ applyVol();syncPlayerUI();
+ const s2=$("musicVol");if(s2&&document.activeElement!==s2)s2.value=Math.round(musicVol*100);}
+/* ---- on-screen player controls ---- */
+$("plPlay").onclick=()=>{ensureMusicGain();
+ if(!player.paused&&!userHold){userHold="pause";playGen++;player.pause();}
+ else{userHold=null;if(!soundOn){soundOn=true;ls.set("vd_sound",true);soundLabel();}
+  if(!musicOn){musicOn=true;ls.set("vd_music",true);}
+  if(musicMode==="game"&&gamePref==="off"&&!manualId)manualId="five";}
+ updateMusic();};
+$("plStop").onclick=()=>{userHold="stop";playGen++;player.pause();
+ try{player.currentTime=0;}catch(e){}syncPlayerUI();};
+$("plNext").onclick=()=>{ensureMusicGain();userHold=null;
+ if(!soundOn){soundOn=true;ls.set("vd_sound",true);soundLabel();}
+ if(!musicOn){musicOn=true;ls.set("vd_music",true);}
+ const base=curId||desiredId()||"velvet";
+ manualId=TRACKS[(TRACKS.findIndex(t=>t.id===base)+1)%TRACKS.length].id;
+ loadGameTracks();updateMusic();};
+$("plVol").addEventListener("input",e=>{ensureMusicGain();setMusicVol(e.target.value/100);});
+syncPlayerUI();
 document.addEventListener("visibilitychange",updateMusic);
 function soundLabel(){$("soundToggle").textContent=soundOn?"♫":"🔇";$("soundToggle").classList.toggle("off",!soundOn);$("soundToggle").setAttribute("aria-label",soundOn?"Mute sounds and music":"Enable sounds and music");}
 soundLabel();$("soundToggle").onclick=()=>{soundOn=!soundOn;ls.set("vd_sound",soundOn);soundLabel();if(soundOn)ensureAud();updateMusic();};
@@ -321,7 +376,7 @@ function openOptions(){
   const lab=document.createElement("label");lab.className="lbl";lab.htmlFor="musicVol";lab.textContent="MUSIC VOLUME";
   const pct=document.createElement("span");pct.className="vol-pct";pct.textContent=Math.round(musicVol*100)+"%";
   const slider=document.createElement("input");slider.type="range";slider.id="musicVol";slider.min=0;slider.max=100;slider.step=1;slider.value=Math.round(musicVol*100);slider.setAttribute("aria-label","Music volume");
-  slider.oninput=()=>{setMusicVol(slider.value/100);pct.textContent=slider.value+"%";if(soundOn&&musicOn){ensureAud();updateMusic();}};
+  slider.oninput=()=>{ensureMusicGain();setMusicVol(slider.value/100);pct.textContent=slider.value+"%";updateMusic();};
   wrap.append(lab,slider,pct);body.append(wrap);help(body,"In-game playlist alternates Five Aces and a Gin with Ace of the Floor, quieter than the menu so you can talk over it.");}
  if(ROLE==="host"){
    if(G.phase==="play"){
@@ -429,7 +484,7 @@ $("gScores").addEventListener("pointerup",endDrag);
 $("gScores").addEventListener("pointercancel",endDrag);
 $("lShare").onclick=async()=>{const u=invite(G.code),t="Join my Hyper Vault dice game! Code "+G.code;try{if(navigator.share){await navigator.share({title:"Hyper Vault",text:t,url:u});return;}}catch(e){return;}try{await navigator.clipboard.writeText(t+" "+u);toast("Invite copied!");}catch(e){toast(u);}};
 $("lQr").onclick=()=>{const b=$("lQrBox");b.classList.toggle("hide");if(!b.innerHTML)drawQr(b,invite(G.code));};
-["pointerdown","touchend","click","keydown"].forEach(ev=>document.addEventListener(ev,()=>{try{if(soundOn)ensureAud();updateMusic();}catch(e){}},{passive:true}));
+["pointerdown","touchend","click","keydown"].forEach(ev=>document.addEventListener(ev,()=>{try{if(soundOn)ensureMusicGain();updateMusic();}catch(e){}},{passive:true}));
 
 /* ---- home / join ---- */
 let jMode="join";
