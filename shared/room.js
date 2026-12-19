@@ -7,7 +7,9 @@
    Usage (player): const R=Room.join({game,code,name,onState(G),onFail(msg),onKick(),onClosed()})
    Usage (TV):     const R=Room.tv({game,code,onState(G),onFail(msg),onClosed()})
    Host API: R.G R.me R.update() R.act(a,d,asId) R.addLocal(name) R.remove(id) R.kick(id) R.close() R.find(id) R.active()
-   Player API: R.G R.me R.act(a,d) R.leave()  */
+             R.transfer(id) hands host to a connected player (o.onDemote(newId) fires on the old host
+             once the new host confirms; o.onTransferFail() if it doesn't within 8s, old host stays).
+   Player API: R.G R.me R.act(a,d) R.leave()  (o.onHandoff(G) fires when this player is made host) */
 (function(){
 "use strict";
 var SB_URL="https://zveibnwvhsuuaoilbtss.supabase.co",
@@ -41,17 +43,20 @@ var NOOP={send:function(){},close:function(){}};
 
 /* ---------------- HOST ---------------- */
 function host(o){
-  var key=o.game+"_",saved=o.saved||null,old=ls.get(key+"me"),R={role:"host",game:o.game,offline:!!o.offline,T:NOOP},hostIv=null;
+  var key=o.game+"_",saved=o.saved||null,old=ls.get(key+"me"),R={role:"host",game:o.game,offline:!!o.offline,T:NOOP},hostIv=null,pending=null,pendingT=null;
   R.find=function(id){return R.G.players.find(function(p){return p.id===id;});};
   R.active=function(){return R.G.players.filter(function(p){return p.on;});};
   function mk(p){p.score=p.score||0;if(o.newPlayer)o.newPlayer(p,R.G);return p;}
   if(saved){
-    R.G=saved.G;R.me={id:saved.id,name:o.name,code:R.G.code,host:true};
-    R.G.players.forEach(function(p){if(p.id!==R.me.id&&!p.local){p.seen=0;p.on=false;}});
+    R.G=saved.G;R.me={id:saved.id,name:o.name,code:R.G.code,host:true};R.G.hostId=R.me.id;
+    /* keepPresence = live host handoff: everyone stays "on", only the crown moves */
+    R.G.players.forEach(function(p){p.host=p.id===R.me.id;
+      if(p.id===R.me.id){p.on=true;p.seen=Date.now();}
+      else if(!o.keepPresence&&!p.local){p.seen=0;p.on=false;}});
     if(o.onResume)o.onResume(R.G);
   }else{
     var code=genCode(),id=old&&old.id||rid();
-    R.me={id:id,name:o.name,code:code,host:true};R.G=o.newState(code);R.G.offline=R.offline;
+    R.me={id:id,name:o.name,code:code,host:true};R.G=o.newState(code);R.G.offline=R.offline;R.G.hostId=id;
     R.G.players.push(mk({id:id,name:o.name,seen:Date.now(),on:true,host:true}));
   }
   ls.set(key+"me",R.me);
@@ -64,10 +69,36 @@ function host(o){
     var p=R.G.players.splice(i,1)[0];o.onRemove&&o.onRemove(p,R.G);R.update();};
   R.kick=function(id){R.T.send({t:"kick",id:id});R.remove(id);};
   R.act=function(a,d,as){o.onAct&&o.onAct(as||R.me.id,a,d,true);};
-  R.close=function(){R.T.send({t:"closed"});clearInterval(hostIv);R.T.close();ls.del(key+"host");ls.del(key+"me");};
+  R.close=function(){R.T.send({t:"closed"});clearInterval(hostIv);clearTimeout(pendingT);R.T.close();ls.del(key+"host");ls.del(key+"me");};
+  /* Host transfer: crown moves in state, handoff (with full state) goes to the
+     new host, and this phone STAYS host until the new host confirms (hostack,
+     or its first state broadcast carrying the new hostId). No confirm in 8s =
+     crown reverts here and nothing is lost. */
+  R.transfer=function(id){
+    var p=R.find(id);
+    if(R.offline||pending||!p||id===R.me.id||p.local||!p.on)return false;
+    pending=id;
+    R.G.players.forEach(function(x){x.host=x.id===id;});R.G.hostId=id;
+    R.update();R.T.send({t:"handoff",id:id,G:R.G});
+    clearTimeout(pendingT);pendingT=setTimeout(function(){
+      if(!pending)return;pending=null;
+      R.G.players.forEach(function(x){x.host=x.id===R.me.id;});R.G.hostId=R.me.id;
+      R.update();if(o.onTransferFail)o.onTransferFail();
+    },8000);
+    return true;};
+  /* Step down without closing the room: stop hosting, drop the saved-host
+     record (so Resume can't resurrect this phone as host), keep identity so
+     the caller can rejoin as a regular player with the same id. */
+  R.demote=function(){
+    clearInterval(hostIv);clearTimeout(pendingT);pending=null;
+    R.T.close();ls.del(key+"host");
+    ls.set(key+"me",{id:R.me.id,name:R.me.name,code:R.G.code});};
   function presence(){o.onPresence&&o.onPresence(R.G);}
   function onmsg(m){
     if(!m)return;
+    if(pending&&((m.t==="hostack"&&m.id===pending)||(m.t==="st"&&m.G&&m.G.hostId===pending))){
+      var nid=pending;pending=null;clearTimeout(pendingT);
+      if(o.onDemote)o.onDemote(nid);return;}
     if(m.t==="hello"){R.T.send({t:"st",G:R.G});return;}
     if(m.t==="join"){
       var p=R.find(m.id);
@@ -92,7 +123,7 @@ function host(o){
 
 /* ---------------- PLAYER ---------------- */
 function join(o){
-  var key=o.game+"_",old=ls.get(key+"me"),id=old&&old.code===o.code&&old.id&&!old.host?old.id:rid(),R={role:"player",game:o.game,G:null,me:{id:id,name:o.name,code:o.code}},pIv=null,helloT=null;
+  var key=o.game+"_",old=ls.get(key+"me"),id=o.id||(old&&old.code===o.code&&old.id&&!old.host?old.id:rid()),R={role:"player",game:o.game,G:null,me:{id:id,name:o.name,code:o.code}},pIv=null,helloT=null;
   ls.set(key+"me",R.me);
   function onmsg(m){
     if(!m)return;
@@ -100,6 +131,8 @@ function join(o){
       if(m.G.code!==R.me.code)return;R.G=m.G;
       if(!R.G.players.some(function(p){return p.id===id;})){R.T.send({t:"join",id:id,name:o.name});return;}
       o.onState&&o.onState(R.G);
+    }else if(m.t==="handoff"&&m.id===id&&m.G&&m.G.code===R.me.code&&m.G.hostId===id){
+      if(o.onHandoff)o.onHandoff(m.G);
     }else if(m.t==="kick"&&m.id===id){R.close();o.onKick&&o.onKick();}
     else if(m.t==="full"&&m.id===id){o.onFail&&o.onFail("Room is full (12 players).");}
     else if(m.t==="closed"){R.close();o.onClosed&&o.onClosed();}
@@ -108,7 +141,7 @@ function join(o){
     R.T.send({t:"join",id:id,name:o.name});
     clearTimeout(helloT);helloT=setTimeout(function(){if(!R.G)o.onFail&&o.onFail("Can't find room "+o.code+". Check the code.");},5000);
   },function(){o.onFail&&o.onFail("No connection. Try again.");});
-  pIv=setInterval(function(){R.T.send({t:"ping",id:id,v:R.G?R.G.rev:-1});},5000);
+  pIv=setInterval(function(){if(!R.G)R.T.send({t:"join",id:id,name:o.name});else R.T.send({t:"ping",id:id,v:R.G.rev});},5000);
   R.act=function(a,d){R.T.send({t:"act",id:id,a:a,d:d});};
   R.close=function(){clearInterval(pIv);clearTimeout(helloT);R.T.close();ls.del(key+"me");};
   R.leave=function(){R.T.send({t:"leave",id:id});R.close();};
