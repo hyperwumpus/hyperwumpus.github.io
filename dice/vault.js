@@ -224,46 +224,11 @@ $("muVol").addEventListener("input",e=>{ensureMusicGain();setMusicVol(e.target.v
 $("muMute").onclick=e=>{e.stopPropagation();soundOn=!soundOn;ls.set("vd_sound",soundOn);soundLabel();
  if(soundOn)ensureMusicGain();updateMusic();};
 syncPlayerUI();
-/* Leaving to the home screen and coming back used to leave music stuck
-   (silent, refresh-only fix): iOS parks the AudioContext in the
-   "interrupted" state — not "suspended" — and the media element can sit
-   un-paused with its clock frozen, so a plain updateMusic() saw nothing
-   to do. On return: resume the context whatever state it is in, play if
-   paused, then watchdog the clock — if it has not advanced, hard-restart
-   the current track at the same spot. A deliberate pause/mute (userHold,
-   soundOn, musicOn) is never overridden. */
-let resumeWatch=null;
-function resumeMusic(){
- if(document.hidden)return;
- if(!wantMusic()){updateMusic();return;}
- if(aud&&aud.state!=="running")aud.resume().catch(()=>{});
- const pos=player.currentTime;
- updateMusic(); /* plays if paused; resumes context if needed */
- clearTimeout(resumeWatch);
- resumeWatch=setTimeout(()=>{
-  if(document.hidden||!wantMusic())return;
-  if(aud&&aud.state!=="running")aud.resume().catch(()=>{});
-  const stuck=player.paused||player.ended||Math.abs(player.currentTime-pos)<0.05;
-  if(!stuck)return;
-  /* hard restart of the current track, same position */
-  const g=++playGen;player.pause();
-  try{player.load();}catch(e){}
-  const seek=()=>{try{if(pos>0&&isFinite(player.duration)&&pos<player.duration-1)player.currentTime=pos;}catch(e){}};
-  if(player.readyState>=1)seek();
-  else player.addEventListener("loadedmetadata",seek,{once:true});
-  applyVol();
-  const pr=player.play();
-  if(pr&&pr.then)pr.then(()=>{if(g!==playGen||!wantMusic())player.pause();syncPlayerUI();})
-   .catch(()=>syncPlayerUI());
-  syncPlayerUI();
- },700);
-}
-document.addEventListener("visibilitychange",()=>{
- if(document.hidden){clearTimeout(resumeWatch);updateMusic();/* pauses */}
- else resumeMusic();
-});
-window.addEventListener("pageshow",resumeMusic);
-window.addEventListener("focus",resumeMusic);
+/* Pre-glitch behavior (restored Dec 19): plain visibility handling only.
+   wantMusic() is false while hidden, so updateMusic() pauses on leave
+   and plays again on return if paused. No watchdog, no hard restart,
+   no pageshow/focus handlers — those caused overlapping playback. */
+document.addEventListener("visibilitychange",updateMusic);
 function soundLabel(){$("soundToggle").classList.toggle("off",!soundOn);syncPlayerUI();}
 soundLabel();
 $("soundToggle").onclick=e=>{e.stopPropagation();const pop=$("musicPop"),open=pop.classList.toggle("hide")===false;
@@ -601,7 +566,7 @@ $("lQr").onclick=()=>{const b=$("lQrBox");b.classList.toggle("hide");if(!b.inner
 ["pointerdown","touchend","click","keydown"].forEach(ev=>document.addEventListener(ev,()=>{try{
  /* one tap fires several of these; skip unless music actually needs starting
     or the gain node doesn't exist yet (first gesture creates it, ramped) */
- if(soundOn&&!userHold&&(player.paused||!musicGain||(aud&&aud.state!=="running"))){ensureMusicGain();resumeMusic();}}catch(e){}},{passive:true}));
+ if(soundOn&&!userHold&&(player.paused||!musicGain||(aud&&aud.state!=="running"))){ensureMusicGain();updateMusic();}}catch(e){}},{passive:true}));
 
 /* ---- home / join ---- */
 let jMode="join";
