@@ -9,3 +9,7 @@ dialog{background:var(--card);color:var(--txt);border:1px solid #9baf87;border-r
 button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #f7d789;outline-offset:3px}.toast{background:#fff1cc;color:#26372b;border:1px solid #e8cc8e;font-size:14px}.pips{gap:4px}.pips i{flex:1;max-width:22px}
 @media(min-width:800px){#home{padding-top:35px}#tv .bank{font-size:150px}#game{padding-top:28px}}@media(max-height:760px){.vault-brand{margin-top:6px}.brand-seal{font-size:25px;margin-bottom:6px}h1{font-size:48px;margin:12px 0 7px}.table-preview{min-height:117px;padding-top:26px;margin-top:10px}.table-preview .dice{--s:61px}.mode-card{min-height:70px}.vault-brand p{font-size:15px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+/* drag-to-reorder roll order (host) */
+.grip{flex:none;width:40px;min-height:44px;border-radius:9px;background:transparent;color:var(--dim);font-size:18px;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+.grip:active{cursor:grabbing;color:var(--acc)}
+.sb li.dragging{opacity:.85;border-color:var(--acc);box-shadow:0 8px 20px #0006;position:relative;z-index:2}
