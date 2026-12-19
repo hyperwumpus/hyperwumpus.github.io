@@ -129,6 +129,7 @@ function creature(ctx,x,y,scale,open,running,clock){
  ctx.restore();
 }
 function draw(){
+ g.setTransform(3,0,0,3,0,0);
  const accent=selected<=3?"#bd6546":selected<=6?"#536d90":"#8c7755";
  g.fillStyle="#f3eddd";g.fillRect(0,0,W,H);
  // Fixed speckles supply quiet paper grain without flickering.
@@ -162,7 +163,7 @@ function draw(){
  mouth+=(target-mouth)*.24;
  creature(g,80,player.y+PH,1,mouth,player.on&&state==="play",time);
  if(state==="play"&&run<220){g.fillStyle="#534a3b";g.font="italic 16px Georgia";g.textAlign="center";g.fillText(input==="voice"?"Go on. Make a noise.":"Hold a tap. Open wide.",180,210)}
- const portrait=$("portrait");if(portrait){const c=portrait.getContext("2d");c.clearRect(0,0,150,140);creature(c,68,126,1.7,.65+Math.sin(performance.now()/700)*.2,false,0)}
+ const portrait=$("portrait");if(portrait){const c=portrait.getContext("2d");c.setTransform(3,0,0,3,0,0);c.clearRect(0,0,150,140);creature(c,68,126,1.7,.65+Math.sin(performance.now()/700)*.2,false,0)}
 }
 let previous=performance.now();function tick(now){const dt=Math.min(.033,(now-previous)/1000);previous=now;step(dt);draw();requestAnimationFrame(tick)}
 $("voice").onclick=()=>setup(false);$("touch").onclick=()=>{stopMic();input="touch";daily=false;start()};$("daily").onclick=()=>setup(true);
