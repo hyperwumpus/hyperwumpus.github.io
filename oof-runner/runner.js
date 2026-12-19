@@ -14,15 +14,36 @@ const routes=[
 [[380,"box",35,35],[680,"pit",110],[1040,"box",40,65],[1400,"roof",180,100]],
 [[400,"pit",120],[810,"box",45,72],[1180,"roof",200,95],[1570,"pit",120],[1960,"box",45,70]]
 ];
-let save={level:1,best:{},sound:true,threshold:4};
+const chickenRoutes=[
+[[370,"box",38,40],[660,"pit",200],[1080,"box",42,65],[1400,"pit",230]],
+[[360,"pit",220],[800,"box",45,60],[1120,"pit",270],[1610,"box",45,70]],
+[[380,"box",40,65],[700,"pit",300],[1220,"roof",170,110],[1580,"pit",220]],
+[[380,"pit",260],[880,"box",45,65],[1190,"pit",320],[1730,"box",45,75]],
+[[380,"box",40,55],[690,"pit",290],[1200,"box",42,75],[1540,"pit",340]]
+];
+const chickenTitles=["First flap","Across the coop","Wing it","Feather weather","Flight school"];
+const chickenHints=["Bock, pause, bock. Each new burst adds a flap.","Flap again in mid-air to cross the long gaps.","Stay low under beams. Flaps are limited until you land.","Save a flap for the far edge of the gap.","Chain your bursts. Landing restores your wings."];
+const originalRoutes=routes.map(route=>route.map(o=>o.slice()));
+routes.forEach((route,i)=>{
+ const end=route.at(-1)[0]+route.at(-1)[2],offset=end+400;
+ const section=originalRoutes[(i+3)%originalRoutes.length].slice(0,3);
+ for(const [x,kind,w,h]of section)route.push([offset+x-350,kind,w,h]);
+});
+let save={character:"blob",chickenLevel:1,level:1,best:{},sound:true,threshold:4};
 try{save={...save,...JSON.parse(localStorage.getItem("oof_voice_v1")||"{}")}}catch{}
 save.best=save.best&&typeof save.best==="object"?save.best:{};save.threshold=Math.max(1,Math.min(20,Number(save.threshold)||4));
 save.level=Math.max(1,Math.min(11,Number(save.level)||1));
+save.chickenLevel=Math.max(1,Math.min(6,Number(save.chickenLevel)||1));save.character=save.character==="chicken"?"chicken":"blob";
+const isChicken=()=>save.character==="chicken";
+const levelTitles=()=>isChicken()?chickenTitles:titles;
+const levelHints=()=>isChicken()?chickenHints:hints;
+const levelLimit=()=>levelTitles().length;
+const unlocked=()=>isChicken()?save.chickenLevel:save.level;
 const persist=()=>{try{localStorage.setItem("oof_voice_v1",JSON.stringify(save))}catch{}};
 const day=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
 let controls=new Set(),lastWonLevel=0;
 const controlLabel=()=>controls.size>1?"Mixed":input==="voice"?"Voice":"Touch";
-let selected=Math.min(10,save.level),daily=false,input="voice",state="menu",run=0,player={y:FLOOR-PH,vy:0,on:true},held=false,obstacles=[],length=1600,deaths=0,time=0,last=0,stream=null,analyser=null,samples=null,audio=null,source=null,volume=0,armed=false,quiet=0,levelPeak=0,micRequest=0,deadAt=0,finishTime=0,pauseFrom="play";
+let selected=Math.min(levelLimit(),unlocked()),daily=false,input="voice",state="menu",run=0,player={y:FLOOR-PH,vy:0,on:true},held=false,obstacles=[],length=1600,deaths=0,time=0,last=0,stream=null,analyser=null,samples=null,audio=null,source=null,volume=0,armed=false,quiet=0,levelPeak=0,micRequest=0,deadAt=0,finishTime=0,pauseFrom="play";
 function audioContext(){audio=audio||new(window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{});return audio}
 function effect(kind){
  if(!save.sound||input==="voice"&&state==="play")return;
@@ -41,8 +62,9 @@ async function microphone(){
 function hideScreens(){for(const id of ["home","setup","game","overlay"])$(id).classList.add("hide")}
 function home(){
  stopMic();state="menu";document.body.classList.remove("play");hideScreens();$("home").classList.remove("hide");
- $("chapter").textContent="TRAIL "+String(selected).padStart(2,"0")+" / 10";$("levelName").textContent=titles[selected-1];$("levelHint").textContent=hints[selected-1];$("sound").textContent=save.sound?"♫":"♩";
- $("trail").replaceChildren(...titles.map((title,i)=>{const b=document.createElement("button");b.className="node"+(selected===i+1?" active":"");b.textContent=i+1<save.level?"✓":String(i+1);b.disabled=i+1>save.level;b.setAttribute("aria-label","Trail "+(i+1)+", "+title+(b.disabled?", locked":""));b.onclick=()=>{selected=i+1;daily=false;home()};return b}));
+ $("trail").classList.toggle("chicken-trail",isChicken());for(const [id,active]of [["blobChoice",!isChicken()],["chickenChoice",isChicken()]])$(id).setAttribute("aria-pressed",String(active));$("setupInstructions").textContent=isChicken()?"Make short sounds with quiet gaps. Each fresh burst flaps your wings. You have three extra flaps before landing.":"Make a short sound to jump. Keep it going for height. Go quiet before your next jump.";
+ $("chapter").textContent="TRAIL "+String(selected).padStart(2,"0")+" / "+levelLimit();$("levelName").textContent=levelTitles()[selected-1];$("levelHint").textContent=levelHints()[selected-1];$("sound").textContent=save.sound?"♫":"♩";
+ $("trail").replaceChildren(...levelTitles().map((title,i)=>{const b=document.createElement("button");b.className="node"+(selected===i+1?" active":"");b.textContent=i+1<unlocked()?"✓":String(i+1);b.disabled=i+1>unlocked();b.setAttribute("aria-label","Trail "+(i+1)+", "+title+(b.disabled?", locked":""));b.onclick=()=>{selected=i+1;daily=false;home()};return b}));
 }
 async function setup(isDaily=false){
  audioContext();
@@ -51,17 +73,24 @@ async function setup(isDaily=false){
  catch(error){$("micStatus").textContent=error.name==="NotAllowedError"?"Microphone access was declined. Enable it in browser settings, or use touch from the menu.":error.message}
 }
 function buildRoute(){
- let index=selected-1;
- if(daily){let hash=0;for(const c of day())hash=(hash*31+c.charCodeAt(0))>>>0;index=hash%routes.length}
- obstacles=routes[index].map(([x,kind,w,h])=>({x,kind,w,h:h||0}));length=Math.max(1600,obstacles.at(-1).x+360);
+ const book=isChicken()?chickenRoutes:routes;let index=selected-1;
+ if(daily){let hash=0;for(const c of day())hash=(hash*31+c.charCodeAt(0))>>>0;index=hash%book.length}
+ obstacles=book[index].map(([x,kind,w,h])=>({x,kind,w,h:h||0}));length=Math.max(1600,obstacles.at(-1).x+360);
 }
 function start(){
  controls=new Set([input]);
  if(input==="voice"&&!analyser){setup(daily);return}
- buildRoute();player={y:FLOOR-PH,vy:0,on:true};run=0;time=0;held=false;armed=false;quiet=0;finishTime=0;state="play";levelPeak=0;
- hideScreens();$("game").classList.remove("hide");document.body.classList.add("play");$("runName").textContent=daily?"DAILY / "+day():"TRAIL "+selected+" / "+titles[selected-1];$("modeIcon").textContent=input==="voice"?"MIC":"TAP";$("inputHint").textContent=input==="voice"?"Sound → hop · Quiet → reset":"Hold → high hop";$("attempts").textContent=deaths+" OOF";$("message").textContent="";
+ buildRoute();player={y:FLOOR-PH,vy:0,on:true,flaps:3,flapCooldown:0};run=0;time=0;held=false;armed=false;quiet=0;finishTime=0;state="play";levelPeak=0;
+ hideScreens();$("game").classList.remove("hide");document.body.classList.add("play");$("runName").textContent=daily?"DAILY / "+day():"TRAIL "+selected+" / "+levelTitles()[selected-1];$("modeIcon").textContent=input==="voice"?"MIC":"TAP";$("inputHint").textContent=input==="voice"?"Sound → hop · Quiet → reset":"Hold → high hop";$("attempts").textContent=deaths+" OOF";updateControlHints();$("message").textContent="";
 }
-function jump(){if(state!=="play"||!player.on)return;player.vy=-570;player.on=false;effect("jump")}
+function jump(){
+ if(state!=="play")return;
+ if(isChicken()){
+   if((player.flapCooldown||0)>0||(!player.on&&player.flaps<=0))return;
+   const grounded=player.on;if(!grounded)player.flaps--;player.vy=grounded?-570:-470;player.flapCooldown=.14;
+ }else{if(!player.on)return;player.vy=-570;}
+ player.on=false;effect("jump");
+}
 function sampleVoice(dt){
  if(!analyser)return;
  analyser.getFloatTimeDomainData(samples);let sum=0;for(const v of samples)sum+=v*v;volume=Math.sqrt(sum/samples.length);
@@ -74,14 +103,14 @@ function result(won){
  if(state!=="play")return;
  state=won?"won":"dead";deadAt=performance.now();finishTime=time;
  if(won){lastWonLevel=selected;
-  const key=(daily?"daily-"+day():"trail-"+selected)+"-"+controlLabel().toLowerCase();
-  save.best[key]=Math.min(save.best[key]||Infinity,time);if(!daily)save.level=Math.min(11,Math.max(save.level,selected+1));persist();
+  const key=save.character+"-v2-"+(daily?"daily-"+day():"trail-"+selected)+"-"+controlLabel().toLowerCase();
+  save.best[key]=Math.min(save.best[key]||Infinity,time);if(!daily){if(isChicken())save.chickenLevel=Math.min(6,Math.max(save.chickenLevel,selected+1));else save.level=Math.min(11,Math.max(save.level,selected+1));}persist();
  }else deaths++;
  stopMic();effect(won?"win":"dead");
  $("switchInput").classList.add("hide");$("overlay").classList.remove("hide");$("resultLabel").textContent=won?"TRAIL COMPLETE":"OOF · "+deaths+" ATTEMPTS";
  $("resultTitle").textContent=won?"Soundly done.":"One more breath.";
- $("resultText").textContent=won?time.toFixed(1)+" seconds · "+controlLabel()+" control":Math.floor(run/length*100)+"% of the trail. "+hints[selected-1];
- $("again").textContent=won&&!daily&&selected<10?"Next trail →":"Run it again";$("share").classList.remove("hide");
+ $("resultText").textContent=won?time.toFixed(1)+" seconds · "+controlLabel()+" control":Math.floor(run/length*100)+"% of the trail. "+levelHints()[selected-1];
+ $("again").textContent=won&&!daily&&selected<levelLimit()?"Next trail →":"Run it again";$("share").classList.remove("hide");
 }
 function pause(){
  if(state!=="play"&&state!=="setup")return;
@@ -91,16 +120,16 @@ function pause(){
 function step(dt){
  if(state==="setup"||state==="play")sampleVoice(dt);
  if(state!=="play")return;
- time+=dt;run+=185*dt;player.vy+=1800*dt*(held&&player.vy<0?.58:1);player.y+=player.vy*dt;
+ time+=dt;run+=185*dt;player.flapCooldown=Math.max(0,(player.flapCooldown||0)-dt);player.vy+=1800*dt*(held&&player.vy<0&&!isChicken()?.58:1);player.y+=player.vy*dt;
  const wx=run+65,gap=obstacles.some(o=>o.kind==="pit"&&wx+25>o.x+4&&wx<o.x+o.w-4);
- if(player.y>=FLOOR-PH&&!gap){player.y=FLOOR-PH;player.vy=0;player.on=true}
+ if(player.y>=FLOOR-PH&&!gap){player.y=FLOOR-PH;player.vy=0;player.on=true;player.flaps=3}
  else if(gap&&player.y>=FLOOR-PH)player.on=false;
  for(const o of obstacles){
   if(o.kind==="box"&&wx+27>o.x+4&&wx<o.x+o.w-4&&player.y+PH-4>FLOOR-o.h+3&&player.y<FLOOR){result(false);return}
   if(o.kind==="roof"&&wx+27>o.x+3&&wx<o.x+o.w-3&&player.y<FLOOR-o.h-42){result(false);return}
  }
  if(player.y>H+25){result(false);return}if(run>=length)result(true);
- $("distance").textContent=Math.min(100,Math.floor(run/length*100))+"%";$("progressFill").style.width=Math.min(100,run/length*100)+"%";
+ updateControlHints();$("distance").textContent=Math.min(100,Math.floor(run/length*100))+"%";$("progressFill").style.width=Math.min(100,run/length*100)+"%";
 }
 let mouth=0;
 function inkLine(ctx,points,color="#292722",width=2){
@@ -128,6 +157,31 @@ function creature(ctx,x,y,scale,open,running,clock){
  if(open>.25){const k=open;inkLine(ctx,[[25,-45],[31+k*5,-50],[29,-40],[39+k*7,-44]],"#292722",1.6);inkLine(ctx,[[28,-32],[40+k*7,-32],[33,-28]],"#b75a3d",1.8)}
  ctx.restore();
 }
+function chicken(ctx,x,y,scale,open,running,clock){
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+ const stride=running?Math.sin(clock*18)*8:0;
+ inkLine(ctx,[[-5,-11],[-8+stride,-2],[-15+stride,1]],"#3a3025",2);
+ inkLine(ctx,[[6,-11],[11-stride,-3],[17-stride,0]],"#3a3025",2);
+ ctx.lineWidth=2;ctx.strokeStyle="#302a22";ctx.fillStyle="#f5efe0";
+ ctx.beginPath();ctx.ellipse(0,-26,17,17,-.2,0,7);ctx.fill();ctx.stroke();
+ ctx.beginPath();ctx.ellipse(9,-44,10,13,.2,0,7);ctx.fill();ctx.stroke();
+ inkLine(ctx,[[-12,-30],[-24,-42-open*11],[-21,-28],[-27,-32]],"#302a22",2);
+ ctx.fillStyle="#ad4b35";ctx.beginPath();ctx.moveTo(2,-54);ctx.lineTo(0,-61);ctx.lineTo(6,-59);ctx.lineTo(7,-65);ctx.lineTo(13,-57);ctx.lineTo(16,-56);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle="#d5a957";ctx.beginPath();ctx.moveTo(18,-47);ctx.lineTo(27,-43);ctx.lineTo(18,-40-open*5);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle="#fffdf3";ctx.beginPath();ctx.arc(11,-46,4.6,0,7);ctx.fill();ctx.stroke();ctx.fillStyle="#28251e";ctx.beginPath();ctx.arc(12,-46,1.9,0,7);ctx.fill();
+ ctx.fillStyle="#ad4b35";ctx.beginPath();ctx.ellipse(17,-33,3,6,0,0,7);ctx.fill();
+ inkLine(ctx,[[-4,-31],[8,-26],[-4,-20]],"#99866a",1);
+ ctx.restore();
+}
+function updateControlHints(){
+ $("inputHint").textContent=isChicken()?(input==="voice"?"Short bursts → flap":"Tap repeatedly → flap"):(input==="voice"?"Sound → hop · Quiet → reset":"Hold → high hop");
+ $("attempts").textContent=isChicken()?(player.flaps??3)+" air flaps · "+deaths+" OOF":deaths+" OOF";
+}
+function characterSelect(character){
+ save.character=character;selected=Math.min(levelLimit(),unlocked());persist();home();
+}
+$("blobChoice").onclick=()=>characterSelect("blob");
+$("chickenChoice").onclick=()=>characterSelect("chicken");
 function draw(){
  g.setTransform(3,0,0,3,0,0);
  const accent=selected<=3?"#bd6546":selected<=6?"#536d90":"#8c7755";
@@ -161,16 +215,16 @@ function draw(){
  const finish=length-run+65;inkLine(g,[[finish,FLOOR],[finish-1,FLOOR-114]],"#292722",2);g.fillStyle=accent;g.fillRect(finish,FLOOR-114,39,20);
  const target=state==="play"?(input==="voice"?Math.min(1,volume/Math.max(.01,save.threshold/100)):held?1:.08):.08;
  mouth+=(target-mouth)*.24;
- creature(g,80,player.y+PH,1,mouth,player.on&&state==="play",time);
- if(state==="play"&&run<220){g.fillStyle="#534a3b";g.font="italic 16px Georgia";g.textAlign="center";g.fillText(input==="voice"?"Go on. Make a noise.":"Hold a tap. Open wide.",180,210)}
- const portrait=$("portrait");if(portrait){const c=portrait.getContext("2d");c.setTransform(3,0,0,3,0,0);c.clearRect(0,0,150,140);creature(c,68,126,1.7,.65+Math.sin(performance.now()/700)*.2,false,0)}
+ (isChicken()?chicken:creature)(g,80,player.y+PH,isChicken()?.83:1,mouth,player.on&&state==="play",time);
+ if(state==="play"&&run<220){g.fillStyle="#534a3b";g.font="italic 16px Georgia";g.textAlign="center";g.fillText(isChicken()?"Bock. Pause. Bock.":input==="voice"?"Go on. Make a noise.":"Hold a tap. Open wide.",180,210)}
+ const portrait=$("portrait");if(portrait){const c=portrait.getContext("2d");c.setTransform(3,0,0,3,0,0);c.clearRect(0,0,150,140);(isChicken()?chicken:creature)(c,68,126,1.7,.65+Math.sin(performance.now()/700)*.2,false,0)}
 }
 let previous=performance.now();function tick(now){const dt=Math.min(.033,(now-previous)/1000);previous=now;step(dt);draw();requestAnimationFrame(tick)}
 $("voice").onclick=()=>setup(false);$("touch").onclick=()=>{stopMic();input="touch";daily=false;start()};$("daily").onclick=()=>setup(true);
 $("begin").onclick=start;$("cancelSetup").onclick=home;$("pause").onclick=pause;$("modeIcon").onclick=pause;
 $("sensitivity").value=save.threshold;function thresholdUI(){save.threshold=+$("sensitivity").value;$("thresholdText").textContent=save.threshold+"%";$("thresholdMark").style.left=save.threshold*5+"%";persist()}$("sensitivity").oninput=thresholdUI;thresholdUI();
 $("again").onclick=async()=>{
- const old=state;if(old==="won"&&!daily&&selected<10&&selected===lastWonLevel)selected++;
+ const old=state;if(old==="won"&&!daily&&selected<levelLimit()&&selected===lastWonLevel)selected++;
  if(old==="paused"&&input==="touch"){if(pauseFrom==="setup"){start();return}state="play";$("overlay").classList.add("hide");held=false;return}
  if(input==="voice"){
   audioContext();$("again").disabled=true;
@@ -187,7 +241,7 @@ $("switchInput").onclick=()=>{
  $("again").click();
 };
 $("menu").onclick=home;
-$("share").onclick=async()=>{const text="OOF Runner · "+(daily?"Daily "+day():"Trail "+selected)+" · "+(state==="won"?"finished in "+finishTime.toFixed(1)+"s":Math.floor(run/length*100)+"%")+" · "+controlLabel()+" control";const url="https://hyperwumpus.github.io/oof-runner/";try{if(navigator.share)await navigator.share({title:"OOF Runner",text,url});else{await navigator.clipboard.writeText(text+" "+url);$("resultText").textContent="Result copied."}}catch{}};
+$("share").onclick=async()=>{const text="OOF Runner · "+(isChicken()?"Chicken":"Hinged head")+" · "+(daily?"Daily "+day():"Trail "+selected)+" · "+(state==="won"?"finished in "+finishTime.toFixed(1)+"s":Math.floor(run/length*100)+"%")+" · "+controlLabel()+" control";const url="https://hyperwumpus.github.io/oof-runner/";try{if(navigator.share)await navigator.share({title:"OOF Runner",text,url});else{await navigator.clipboard.writeText(text+" "+url);$("resultText").textContent="Result copied."}}catch{}};
 $("sound").onclick=()=>{save.sound=!save.sound;persist();$("sound").textContent=save.sound?"♫":"♩"};
 $("how").onclick=()=>{$("message").textContent="Make a short sound for a hop. Hold it for a higher jump, then go quiet to reset. Use a comfortable voice. Touch mode uses a held tap. Effects stay quiet during voice play."};
 cv.addEventListener("pointerdown",e=>{if(input!=="touch"||state!=="play")return;e.preventDefault();cv.setPointerCapture(e.pointerId);held=true;jump()});
