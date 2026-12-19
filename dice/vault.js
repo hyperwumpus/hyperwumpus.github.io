@@ -9,20 +9,72 @@ const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 const dieHTML=n=>'<div class="die" role="img" aria-label="Die shows '+n+'">'+Array.from({length:9},(_,i)=>PIPS[n].includes(i)?'<i class="p"></i>':'<i></i>').join("")+"</div>";
 const SK=[["",1],["gold",2],["ink",3],["red",4]];
 function setSkin(k){if(!SK.some(([c])=>c===k))k="";$("heroDice").innerHTML=dieHTML(5)+dieHTML(3);document.body.className=k;ls.set("vd_skin",k);$("skins").innerHTML=SK.map(([c,n])=>`<button aria-label="${c||"Classic"} dice" aria-pressed="${c===k}" style="${c==="gold"?"--die:#f2d98c;--pip:#4a3500":c==="ink"?"--die:#23262f;--pip:#f3f3f3":c==="red"?"--die:#d63a45;--pip:#fff":""}" data-k="${c}" class="${c===k?"on":""}">${dieHTML(5)}</button>`).join("");}
-$("skins").onclick=e=>{const b=e.target.closest("button");if(b)setSkin(b.dataset.k);};
+$("skins").onclick=e=>{const b=e.target.closest("button");if(b){setSkin(b.dataset.k);initHeroDice();}};
 setSkin(ls.get("vd_skin")||"");
 
+
+/* ---- Hearthstone-style menu dice: tap to toss, drag & fling, spring back ---- */
+let heroDiceState=[],heroRaf=0;
+function heroLoop(){
+  let active=false;
+  for(const d of heroDiceState){
+    if(!d.drag){
+      d.vx+=(-d.x*.045);d.vy+=(-d.y*.045);d.vx*=.86;d.vy*=.86;d.vr*=.88;d.rot+=d.vr;
+      d.x+=d.vx;d.y+=d.vy;
+      if(Math.abs(d.x)>120){d.x=Math.sign(d.x)*120;d.vx*=-.55;snd("click");}
+      if(d.y>64){d.y=64;d.vy*=-.55;snd("click");}
+      if(d.y<-44){d.y=-44;d.vy*=-.55;}
+      if(Math.abs(d.x)+Math.abs(d.y)+Math.abs(d.vx)+Math.abs(d.vy)>.4)active=true;
+      else{d.x=d.y=d.vx=d.vy=0;d.rot=d.baseRot;}
+    }
+    d.el.style.transform="translate("+d.x+"px,"+d.y+"px) rotate("+d.rot+"deg)";
+  }
+  heroRaf=active||heroDiceState.some(d=>d.drag)?requestAnimationFrame(heroLoop):0;
+}
+function initHeroDice(){
+  heroDiceState=[...$("heroDice").querySelectorAll(".die")].map((el,i)=>{
+    const d={el,x:0,y:0,vx:0,vy:0,rot:i?12:-14,baseRot:i?12:-14,vr:0,drag:false,moved:0,lx:0,ly:0,lt:0};
+    el.classList.add("hero-die");el.setAttribute("role","button");el.setAttribute("aria-label","Play with the die — tap or drag");
+    el.addEventListener("pointerdown",e=>{
+      e.preventDefault();try{el.setPointerCapture(e.pointerId);}catch(err){}
+      if(soundOn){ensureAud();updateMusic();}
+      d.drag=true;d.moved=0;d.lx=e.clientX;d.ly=e.clientY;d.lt=performance.now();d.vx=d.vy=0;
+      el.classList.add("grabbed");snd("click");if(!heroRaf)heroRaf=requestAnimationFrame(heroLoop);
+    });
+    el.addEventListener("pointermove",e=>{
+      if(!d.drag)return;const now=performance.now(),dt=Math.max(1,now-d.lt);
+      const dx=e.clientX-d.lx,dy=e.clientY-d.ly;
+      d.x=Math.max(-120,Math.min(120,d.x+dx));d.y=Math.max(-44,Math.min(64,d.y+dy));
+      d.vx=dx/dt*16;d.vy=dy/dt*16;d.vr=dx*.25;d.moved+=Math.abs(dx)+Math.abs(dy);
+      d.lx=e.clientX;d.ly=e.clientY;d.lt=now;
+      d.el.style.transform="translate("+d.x+"px,"+d.y+"px) rotate("+d.rot+"deg)";
+    });
+    const release=()=>{
+      if(!d.drag)return;d.drag=false;el.classList.remove("grabbed");
+      if(d.moved<8){ /* tap = toss: new face, hop + spin */
+        const n=1+(Math.random()*6|0);el.outerHTML=dieHTML(n);initHeroDice();
+        const nd=heroDiceState[i];nd.vy=-9;nd.vx=(Math.random()-.5)*7;nd.vr=(Math.random()-.5)*22;snd("roll");
+      }else snd("click");
+      if(!heroRaf)heroRaf=requestAnimationFrame(heroLoop);
+    };
+    el.addEventListener("pointerup",release);el.addEventListener("pointercancel",release);
+    return d;
+  });
+}
+
+initHeroDice();
 /* ---- sound + music (all synthesized, no files) + confetti (win only) ---- */
 document.title="Hyper Vault — Let It Ride";
-const slogan=document.querySelector(".vault-brand p");if(slogan)slogan.textContent="Let It Ride";
+const slogan=document.querySelector(".vault-brand .eyebrow");if(slogan)slogan.textContent="LET IT RIDE";
 let aud=null,master=null,soundOn=ls.get("vd_sound")!==false,musicOn=ls.get("vd_music")!==false;
-function ensureAud(){if(!aud){aud=new(window.AudioContext||window.webkitAudioContext)();master=aud.createGain();master.gain.value=.9;master.connect(aud.destination);}if(aud.state==="suspended")aud.resume();return aud;}
+function ensureAud(){if(!aud){aud=new(window.AudioContext||window.webkitAudioContext)();master=aud.createGain();master.gain.value=1;master.connect(aud.destination);try{const b=aud.createBuffer(1,1,aud.sampleRate),src=aud.createBufferSource();src.buffer=b;src.connect(master);src.start(0);}catch(e){}}if(aud.state==="suspended")aud.resume();return aud;}
 function tone(f,t,d,type,g,slide){const o=aud.createOscillator(),gn=aud.createGain();o.type=type||"triangle";o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(g||.04,t+.012);gn.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gn);gn.connect(master);o.start(t);o.stop(t+d+.05);}
 function noiseHit(t,d,freq,g){const len=Math.max(1,aud.sampleRate*d|0),buf=aud.createBuffer(1,len,aud.sampleRate),ch=buf.getChannelData(0);for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*(1-i/len);const src=aud.createBufferSource();src.buffer=buf;const fl=aud.createBiquadFilter();fl.type="bandpass";fl.frequency.value=freq;fl.Q.value=.8;const gn=aud.createGain();gn.gain.setValueAtTime(g,t);gn.gain.exponentialRampToValueAtTime(.0001,t+d);src.connect(fl);fl.connect(gn);gn.connect(master);src.start(t);}
 function snd(kind){if(!soundOn)return;try{ensureAud();const t=aud.currentTime+.01;
  if(kind==="roll"){for(let i=0;i<7;i++)noiseHit(t+i*.075,.05,1400+Math.random()*1600,.05);noiseHit(t+.55,.09,900,.07);noiseHit(t+.63,.07,700,.05);}
  else if(kind==="bank"){tone(880,t,.14,"sine",.05);tone(1318,t+.07,.2,"sine",.05);tone(1760,t+.14,.28,"sine",.035);noiseHit(t,.05,5200,.02);}
  else if(kind==="bust"){tone(196,t,.5,"sawtooth",.045,65);noiseHit(t,.35,220,.09);tone(98,t+.08,.55,"triangle",.06,49);}
+ else if(kind==="click"){noiseHit(t,.045,2400,.06);tone(520,t,.07,"triangle",.03);}
  else if(kind==="good"){tone(600,t,.1,"triangle",.04);tone(800,t+.08,.16,"triangle",.04);}
  else if(kind==="win"){[523,659,784,1046].forEach((f,i)=>tone(f,t+i*.11,.3,"triangle",.045));}
 }catch(e){}}
@@ -31,14 +83,14 @@ function snd(kind){if(!soundOn)return;try{ensureAud();const t=aud.currentTime+.0
 let musicTimer=null,nextNote=0,step=0;
 const CHORDS=[[110,220,261.6,329.6],[87.3,174.6,220,261.6],[130.8,261.6,329.6,392],[98,196,246.9,293.7]];
 function scheduleMusic(){while(nextNote<aud.currentTime+.35){const bar=(step/8|0)%4,s=step%8,ch=CHORDS[bar];
-  if(s===0)tone(ch[0],nextNote,1.5,"sine",.028);
-  if(s%2===0)tone(ch[1+(s/2|0)%3],nextNote,.5,"triangle",.014);
+  if(s===0)tone(ch[0],nextNote,1.5,"sine",.075);
+  if(s%2===0)tone(ch[1+(s/2|0)%3],nextNote,.5,"triangle",.038);
   nextNote+=.21;step++;}}
 function updateMusic(){const want=soundOn&&musicOn&&aud&&!document.hidden;
  if(want&&!musicTimer){nextNote=Math.max(aud.currentTime+.06,nextNote);musicTimer=setInterval(scheduleMusic,120);scheduleMusic();}
  else if(!want&&musicTimer){clearInterval(musicTimer);musicTimer=null;}}
 document.addEventListener("visibilitychange",updateMusic);
-function soundLabel(){$("soundToggle").textContent=soundOn?"♫":"♩";$("soundToggle").setAttribute("aria-label",soundOn?"Mute sounds and music":"Enable sounds and music");}
+function soundLabel(){$("soundToggle").textContent=soundOn?"♫":"🔇";$("soundToggle").classList.toggle("off",!soundOn);$("soundToggle").setAttribute("aria-label",soundOn?"Mute sounds and music":"Enable sounds and music");}
 soundLabel();$("soundToggle").onclick=()=>{soundOn=!soundOn;ls.set("vd_sound",soundOn);soundLabel();if(soundOn)ensureAud();updateMusic();};
 const cv=$("fx"),cx=cv.getContext("2d");let parts=[],raf=0;
 function fit(){cv.width=innerWidth;cv.height=innerHeight;}addEventListener("resize",fit);fit();
@@ -162,7 +214,10 @@ function renderGame(){
     $("nextRoundBtn").classList.toggle("hide",!(host&&g.roundOver));
     const hint=$("rollHint"),danger=!g.paused&&!g.roundOver&&g.rollCount>=3;
     hint.className="rule-hint"+(danger?" danger":!g.paused&&!g.roundOver&&!g.rolling?" safe":"");
-    hint.textContent=g.paused?"The host can resume from Settings (⚙).":g.roundOver?"The next round begins shortly.":g.rolling?"Dice are rolling. Banking opens after they land.":g.rollCount<3?"✓ SAFE — "+(3-g.rollCount)+" safe "+(g.rollCount===2?"roll":"rolls")+" left · a seven adds 70":"⚠ LET IT RIDE? Roll "+(g.rollCount+1)+" — a SEVEN ends the round! Doubles double the pot.";
+    if(g.paused)hint.textContent="The host can resume from Settings (⚙).";
+    else if(g.roundOver)hint.textContent="The next round begins shortly.";
+    else if(g.rollCount<3){const left=3-g.rollCount;hint.innerHTML='<span class="safe-pips" aria-hidden="true">'+[1,2,3].map(i=>'<i class="'+(i<=left?"on":"")+'"></i>').join("")+'</span><span class="hint-big">SAFE · '+left+' safe '+(left===1?"roll":"rolls")+' left</span><span class="hint-sub">A seven adds 70 — no bust yet</span>';}
+    else hint.innerHTML='<span class="hint-big">⚠ LET IT RIDE?</span><span class="hint-sub">Roll '+(g.rollCount+1)+' — a SEVEN ends the round! Doubles double the pot.</span>';
     $("pBank").classList.toggle("danger",danger);
 paintPicks();
     // BANK button: my own bank, unless the one phone is passed around (then BANK sits next to each name)
@@ -208,12 +263,14 @@ function openOptions(){
  if(G&&!G.offline){
    const lbl=document.createElement("div");lbl.className="lbl";lbl.textContent="ROOM CODE — TV / FRIENDS";body.append(lbl);
    const code=document.createElement("div");code.className="bigcode settings-code";code.textContent=G.code;body.append(code);
-   help(body,"On the TV, open hyperwumpus.github.io/dice, tap Display scores, and enter this code. The game keeps running — no need to pause.");
+   help(body,"Scan to join, or on the TV open hyperwumpus.github.io/dice → Display scores and enter this code. (Web pages can't AirPlay directly — the TV joins with the code/QR.) The game keeps running, no need to pause.");
+   const qrs=document.createElement("div");qrs.className="settings-qrs";body.append(qrs);
+   [["Scan to join",invite(G.code)],["TV scoreboard","https://hyperwumpus.github.io/dice/?tv="+G.code]].forEach(([label,url])=>{const w=document.createElement("div");w.className="settings-qr";const q=document.createElement("div");q.className="qr";drawQr(q,url);const c=document.createElement("div");c.className="lbl";c.textContent=label;w.append(q,c);qrs.append(w);});
    const row=document.createElement("div");row.className="row";body.append(row);
    const copyBtn=(label,text,ok)=>{const b=document.createElement("button");b.className="btn sm";b.textContent=label;b.onclick=async()=>{try{await navigator.clipboard.writeText(text);toast(ok);}catch(e){toast(text);}};row.append(b);};
    copyBtn("Copy code",G.code,"Code copied!");
    copyBtn("Copy TV link","https://hyperwumpus.github.io/dice/?tv="+G.code,"TV link copied!");
- }else if(G)help(body,"Shared-screen game — no room code. Start a Connect-your-phones game to put the scoreboard on a TV.");
+ }else if(G)help(body,"Shared-screen game — no room code or QR in this mode. To put the scoreboard on a TV or let friends join by phone, start a Connect-your-phones game from home; its Settings shows the code + QR mid-game.");
  actionButton(body,soundOn?"Sounds · On":"Sounds · Off",()=>{soundOn=!soundOn;ls.set("vd_sound",soundOn);soundLabel();if(soundOn)ensureAud();updateMusic();openOptions()});
  actionButton(body,musicOn?"Music · On":"Music · Off",()=>{musicOn=!musicOn;ls.set("vd_music",musicOn);if(musicOn&&soundOn)ensureAud();updateMusic();openOptions()});
  if(ROLE==="host"){
@@ -322,7 +379,7 @@ $("gScores").addEventListener("pointerup",endDrag);
 $("gScores").addEventListener("pointercancel",endDrag);
 $("lShare").onclick=async()=>{const u=invite(G.code),t="Join my Hyper Vault dice game! Code "+G.code;try{if(navigator.share){await navigator.share({title:"Hyper Vault",text:t,url:u});return;}}catch(e){return;}try{await navigator.clipboard.writeText(t+" "+u);toast("Invite copied!");}catch(e){toast(u);}};
 $("lQr").onclick=()=>{const b=$("lQrBox");b.classList.toggle("hide");if(!b.innerHTML)drawQr(b,invite(G.code));};
-document.addEventListener("pointerdown",()=>{try{if(soundOn){ensureAud();updateMusic();}}catch(e){}},{once:true});
+["pointerdown","touchend"].forEach(ev=>document.addEventListener(ev,()=>{try{if(soundOn){ensureAud();updateMusic();}}catch(e){}},{passive:true}));
 
 /* ---- home / join ---- */
 let jMode="join";

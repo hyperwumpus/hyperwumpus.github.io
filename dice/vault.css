@@ -21,3 +21,20 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #f7
 .bank.danger{color:#ff9e92;text-shadow:0 0 26px #ff6b7855}
 .settings-code{font-size:54px;margin:2px 0 8px}
 #gMenu{font-size:19px;line-height:1;padding:7px 13px}
+/* Dec 19: Let It Ride branding, big safe counter, settings QR, menu dice */
+.eyebrow{font-size:15px;font-weight:800;letter-spacing:.34em;color:var(--acc)}
+.vault-brand p{font-size:19px}
+.felt-mark{font-size:9px}
+#soundToggle.off{opacity:.55}
+.table-preview .die.hero-die{cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;position:relative;z-index:2;will-change:transform}
+.table-preview .die.hero-die.grabbed{cursor:grabbing;filter:brightness(1.08)}
+.rule-hint.safe,.rule-hint.danger{display:flex;flex-direction:column;align-items:center;gap:5px;padding:14px}
+.hint-big{font-size:22px;font-weight:900;letter-spacing:.02em}
+.hint-sub{font-size:14px;font-weight:700;opacity:.92}
+.safe-pips{display:flex;gap:9px}
+.safe-pips i{width:24px;height:24px;border-radius:50%;border:2.5px solid #7fc48d;background:transparent}
+.safe-pips i.on{background:#5fd97a;box-shadow:0 0 14px #5fd97a88}
+.settings-qrs{display:flex;gap:12px;justify-content:center;margin:6px 0 2px}
+.settings-qr{text-align:center;flex:1;max-width:190px}
+.settings-qr .qr{padding:0;margin:0 0 6px}
+.settings-qr .qr svg{width:100%;max-width:170px;padding:7px}

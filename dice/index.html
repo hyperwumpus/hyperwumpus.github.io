@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,minimum-scale=1">
-<meta name="theme-color" content="#102e2c"><meta name="description" content="A dice night in your pocket. Share one screen or connect phones. Roll, bank your points, and see who holds their nerve."><title>Hyper Vault</title>
+<meta name="theme-color" content="#102e2c"><meta name="description" content="A dice night in your pocket. Share one screen or connect phones. Roll, bank your points, and see who holds their nerve."><title>Hyper Vault — Let It Ride</title>
 <style>
 :root{--bg:#0f1117;--card:#181b25;--card2:#20242f;--line:#2b3040;--txt:#eef0f6;--dim:#8b92a8;--acc:#ffbf3c;--accfg:#241800;--bad:#ff6b78;
  --die:#f6f5f1;--pip:#1b1d26;--dieedge:rgba(0,0,0,.1)}
@@ -67,13 +67,13 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 .pk .die{width:100%;height:auto;aspect-ratio:1;border-radius:16%;box-shadow:none}
 .pk.sel{border-color:var(--acc);background:rgba(255,191,60,.15)}
 .tvgrid{display:grid;gap:16px;grid-template-columns:1fr}@media(min-width:820px){.tvgrid{grid-template-columns:1.4fr 1fr}#tv .dice{--s:140px}#tv .sb li{font-size:26px}#tv .bank{font-size:170px}}
-</style><link rel="stylesheet" href="vault.css"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"></head><body>
+</style><link rel="stylesheet" href="vault.css?v=20261219-3"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"></head><body>
 <canvas id="fx"></canvas>
 
 <div id="home" class="screen">
   <div class="home-top"><a href="https://hyperwumpus.github.io/" class="studio">HYPERWUMPUS GAMES</a><button id="soundToggle" class="iconbtn" aria-label="Mute sounds">♫</button></div>
-  <div class="vault-brand"><div class="brand-seal" aria-hidden="true">✦</div><div class="eyebrow">GOOD COMPANY. ONE MORE ROLL.</div><h1>HYPER<br><i>VAULT</i></h1><p>A little luck. A lot of nerve.</p></div>
-  <div class="table-preview" aria-hidden="true"><span class="felt-mark">THE NIGHT IS YOURS</span><div class="dice" id="heroDice"></div><div class="table-coins"><i></i><i></i><i></i></div></div>
+  <div class="vault-brand"><div class="brand-seal" aria-hidden="true">✦</div><div class="eyebrow">LET IT RIDE</div><h1>HYPER<br><i>VAULT</i></h1><p>Bank safe. Or don’t.</p></div>
+  <div class="table-preview" id="heroTable"><span class="felt-mark">TAP OR DRAG THE DICE</span><div class="dice" id="heroDice"></div><div class="table-coins"><i></i><i></i><i></i></div></div>
   <div class="play-options"><button class="btn main mode-card" id="goSolo"><span class="mode-symbol">◉</span><span>Share one screen<small>One phone in the middle. Everyone can bank.</small></span><b>→</b></button>
   <button class="btn mode-card" id="goHost"><span class="mode-symbol">⌘</span><span>Connect your phones<small>Host a room and invite your friends.</small></span><b>→</b></button></div>
   <div class="home-links"><button id="goJoin">Join a room</button><button id="goTv">Display scores</button></div>
@@ -145,6 +145,6 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 <dialog id="options"><div class="sheet"><div class="top"><h2 id="sheetTitle">Your table</h2><button class="iconbtn" id="closeOptions" aria-label="Close options">×</button></div><div id="optionsBody"></div></div></dialog>
 <div id="toast" class="toast hide"></div>
 
-<script src="vendor/qrcode.js"></script>
-<script src="../shared/room.js"></script>
-<script src="vault.js"></script></body></html>
+<script src="vendor/qrcode.js?v=20261219-3"></script>
+<script src="../shared/room.js?v=20261219-3"></script>
+<script src="vault.js?v=20261219-3"></script></body></html>
