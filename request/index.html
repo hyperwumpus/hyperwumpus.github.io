@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0714">
+<title>Request a video · HyperWumpus</title>
+<meta name="description" content="Send me a challenge, a video idea or a topic, for long videos, Shorts or streams.">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#0b0714;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.45}
+  main{max-width:520px;margin:0 auto;padding:22px 16px 60px}
+  h1{font-size:28px;margin:0 0 4px;color:#ffd23f}
+  p.sub{margin:0 0 18px;color:#b9b0e6}
+  fieldset{border:0;margin:0 0 18px;padding:0}
+  legend,label.q{display:block;font-weight:800;margin-bottom:8px}
+  .opts{display:flex;flex-wrap:wrap;gap:8px}
+  .opts input{position:absolute;opacity:0;pointer-events:none}
+  .opts label{padding:10px 14px;border-radius:12px;background:#241c4a;border:2px solid transparent;cursor:pointer;font-weight:700}
+  .opts input:checked+label{border-color:#ffd23f;background:#3a2d7a}
+  .opts input:focus-visible+label{outline:2px solid #fff}
+  .stars label{padding:8px 14px;font-size:20px}
+  textarea,input[type=text],select{width:100%;padding:12px;border-radius:12px;border:2px solid #241c4a;background:#160f2e;color:#fff;font:inherit}
+  textarea{min-height:84px;resize:vertical}
+  button{font:inherit;font-weight:900;font-size:18px;border:0;border-radius:14px;padding:14px 22px;background:#ffd23f;color:#0b0714;cursor:pointer;width:100%}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .hp{position:absolute;left:-9999px;opacity:0}
+  #status{margin-top:12px;font-weight:700;min-height:24px}
+  .ok{color:#3ddc97}.bad{color:#ff7a90}
+  a{color:#ffd23f}
+  small{color:#b9b0e6}
+</style>
+</head>
+<body>
+<main>
+  <h1>Request a video</h1>
+  <p class="sub">Send me a challenge, a video idea or a topic, for long videos, Shorts or streams.</p>
+  <form id="f" novalidate>
+<fieldset id="fs-type"><legend>What do you want to see?</legend><div class="opts"><input type="radio" name="type" id="type0" value="challenge"><label for="type0">Challenge</label><input type="radio" name="type" id="type1" value="video"><label for="type1">Video request</label><input type="radio" name="type" id="type2" value="topic"><label for="type2">Topic to talk about</label><input type="radio" name="type" id="type3" value="collab"><label for="type3">Collab</label></div></fieldset>
+<fieldset id="fs-format"><legend>Which format?</legend><div class="opts"><input type="radio" name="format" id="format0" value="long"><label for="format0">Long video</label><input type="radio" name="format" id="format1" value="short"><label for="format1">Short</label><input type="radio" name="format" id="format2" value="stream"><label for="format2">Live stream</label><input type="radio" name="format" id="format3" value="any"><label for="format3">Surprise me</label></div></fieldset>
+<fieldset id="fs-about"><legend>About what?</legend><div class="opts"><input type="radio" name="about" id="about0" value="Genji / Overwatch"><label for="about0">Genji / Overwatch</label><input type="radio" name="about" id="about1" value="Anime"><label for="about1">Anime</label><input type="radio" name="about" id="about2" value="Pokemon packs"><label for="about2">Pokémon packs</label><input type="radio" name="about" id="about3" value="Stray cat"><label for="about3">Stray cat</label><input type="radio" name="about" id="about4" value="Making games and apps"><label for="about4">Making games and apps</label><input type="radio" name="about" id="about5" value="ADHD and real life"><label for="about5">ADHD and real life</label><input type="radio" name="about" id="about6" value="Something else"><label for="about6">Something else</label></div></fieldset>
+<fieldset id="fs-msg"><label class="q" for="msg">Your request</label><textarea id="msg" maxlength="650" placeholder="Example: beat a Genji match without using WASD"></textarea></fieldset>
+<fieldset><label class="q" for="contact">Name or handle (optional, for a shout-out)</label><input type="text" id="contact" maxlength="80" autocomplete="off"><small>Only leave contact info if you're 13 or older.</small></fieldset>
+    <input class="hp" type="text" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button id="send" type="submit">Send request</button>
+    <div id="status" role="status" aria-live="polite"></div>
+    <p><small>Your answers and device type are saved so I can make better games and videos. Don't include private info.</small></p>
+    <p><a href="../feedback/">Game feedback instead</a> · <a href="../">Back to HyperWumpus</a></p>
+  </form>
+</main>
+<script>
+// The anon key is meant to be public; the table only allows inserts.
+const SUPABASE_URL = "https://zveibnwvhsuuaoilbtss.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp2ZWlibnd2aHN1dWFvaWxidHNzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxMzE1MDksImV4cCI6MjExMjcwNzUwOX0.1CIjU-8gAFBPuA3cTzrTg98Z9I3c8tRmUs195Dv2FoI";
+const $ = id => document.getElementById(id);
+const val = n => { const e=document.querySelector('input[name="'+n+'"]:checked'); return e ? e.value : null; };
+const say = (t,c) => { $("status").textContent=t; $("status").className=c||""; };
+const params = new URLSearchParams(location.search);
+const pick = (n,v) => { const e=[...document.getElementsByName(n)].find(x=>x.value===v); if(e) e.checked=true; };
+function start(){ pick("format",params.get("format")); }
+function build(){ const msg=$("msg").value.trim(); if(!msg) return say("Write your request first.","bad"), null;
+  return { game:"other", version:"content", idea:("["+[val("type"),val("format"),val("about")].filter(Boolean).join(" / ")+"] "+msg).slice(0,800) }; }
+$("f").addEventListener("submit", async e => {
+  e.preventDefault();
+  if($("website").value) return;
+  const row = build(); if(!row) return;
+  row.contact = $("contact").value.trim().slice(0,80);
+  row.device = navigator.userAgent.slice(0,120);
+  $("send").disabled = true; say("Sending...");
+  try{
+    const res = await fetch(SUPABASE_URL+"/rest/v1/feedback",{ method:"POST",
+      headers:{ "Content-Type":"application/json", apikey:SUPABASE_ANON_KEY, Authorization:"Bearer "+SUPABASE_ANON_KEY, Prefer:"return=minimal" },
+      body: JSON.stringify(row) });
+    if(!res.ok) throw new Error("status "+res.status);
+    $("f").reset(); start(); say("Got it. Thank you!","ok");
+  }catch(err){ say("Couldn't send. Please try again in a minute.","bad"); }
+  $("send").disabled = false;
+});
+start();
+</script>
+</body>
+</html>

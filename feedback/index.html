@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b0714">
-<title>Playtest feedback · HyperWumpus</title>
-<meta name="robots" content="noindex">
+<title>Game feedback · HyperWumpus</title>
+<meta name="description" content="Report a bug, suggest something or sign up to test new games. It takes a minute.">
 <style>
   *{box-sizing:border-box}
   body{margin:0;background:#0b0714;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.45}
@@ -33,150 +33,62 @@
 </head>
 <body>
 <main>
-  <h1>How was it?</h1>
-  <p class="sub">About 2 minutes. Honest is better than nice. It helps me decide what to build next.</p>
-
+  <h1>Game feedback</h1>
+  <p class="sub">Report a bug, suggest something or sign up to test new games. It takes a minute.</p>
   <form id="f" novalidate>
-    <fieldset>
-      <legend>Which game?</legend>
-      <div class="opts" id="gameOpts">
-        <input type="radio" name="game" id="g1" value="hyper-horde"><label for="g1">Hyper Horde</label>
-        <input type="radio" name="game" id="g2" value="oof-runner"><label for="g2">OOF Runner</label>
-        <input type="radio" name="game" id="g3" value="other"><label for="g3">Other</label>
-      </div>
-    </fieldset>
-
-    <fieldset>
-      <legend>How fun was it?</legend>
-      <div class="opts stars">
-        <input type="radio" name="fun" id="f1" value="1"><label for="f1">1</label>
-        <input type="radio" name="fun" id="f2" value="2"><label for="f2">2</label>
-        <input type="radio" name="fun" id="f3" value="3"><label for="f3">3</label>
-        <input type="radio" name="fun" id="f4" value="4"><label for="f4">4</label>
-        <input type="radio" name="fun" id="f5" value="5"><label for="f5">5</label>
-      </div>
-      <small>1 = boring, 5 = couldn't stop</small>
-    </fieldset>
-
-    <fieldset>
-      <legend>How hard was it?</legend>
-      <div class="opts">
-        <input type="radio" name="difficulty" id="d1" value="too_easy"><label for="d1">Too easy</label>
-        <input type="radio" name="difficulty" id="d2" value="just_right"><label for="d2">Just right</label>
-        <input type="radio" name="difficulty" id="d3" value="too_hard"><label for="d3">Too hard</label>
-      </div>
-    </fieldset>
-
-    <fieldset>
-      <legend>How did the controls feel?</legend>
-      <div class="opts stars">
-        <input type="radio" name="controls" id="c1" value="1"><label for="c1">1</label>
-        <input type="radio" name="controls" id="c2" value="2"><label for="c2">2</label>
-        <input type="radio" name="controls" id="c3" value="3"><label for="c3">3</label>
-        <input type="radio" name="controls" id="c4" value="4"><label for="c4">4</label>
-        <input type="radio" name="controls" id="c5" value="5"><label for="c5">5</label>
-      </div>
-      <small>1 = awkward, 5 = smooth</small>
-    </fieldset>
-
-    <fieldset>
-      <legend>Would you play again tomorrow?</legend>
-      <div class="opts">
-        <input type="radio" name="return" id="r1" value="yes"><label for="r1">Yes</label>
-        <input type="radio" name="return" id="r2" value="maybe"><label for="r2">Maybe</label>
-        <input type="radio" name="return" id="r3" value="no"><label for="r3">No</label>
-      </div>
-    </fieldset>
-
-    <fieldset>
-      <legend>Would you watch an ad to revive or get double coins?</legend>
-      <div class="opts">
-        <input type="radio" name="ads" id="a1" value="yes"><label for="a1">Yes</label>
-        <input type="radio" name="ads" id="a2" value="sometimes"><label for="a2">Sometimes</label>
-        <input type="radio" name="ads" id="a3" value="no"><label for="a3">No</label>
-      </div>
-    </fieldset>
-
-    <fieldset>
-      <legend>Would you pay about $2.99 to remove ads?</legend>
-      <div class="opts">
-        <input type="radio" name="pay" id="p1" value="yes"><label for="p1">Yes</label>
-        <input type="radio" name="pay" id="p2" value="maybe"><label for="p2">Maybe</label>
-        <input type="radio" name="pay" id="p3" value="no"><label for="p3">No</label>
-      </div>
-    </fieldset>
-
-    <fieldset>
-      <legend>How long did you play?</legend>
-      <div class="opts">
-        <input type="radio" name="minutes" id="m1" value="under_2"><label for="m1">Under 2 min</label>
-        <input type="radio" name="minutes" id="m2" value="2_10"><label for="m2">2 to 10</label>
-        <input type="radio" name="minutes" id="m3" value="10_plus"><label for="m3">10+ min</label>
-      </div>
-    </fieldset>
-
-    <fieldset>
-      <label class="q" for="best">What was the most fun part?</label>
-      <textarea id="best" maxlength="600"></textarea>
-    </fieldset>
-    <fieldset>
-      <label class="q" for="worst">What was the most annoying or boring part?</label>
-      <textarea id="worst" maxlength="600"></textarea>
-    </fieldset>
-    <fieldset>
-      <label class="q" for="idea">Any bug or idea? What would make you play more?</label>
-      <textarea id="idea" maxlength="800"></textarea>
-    </fieldset>
-    <fieldset>
-      <label class="q" for="contact">Name or handle (optional, only if you want a reply)</label>
-      <input type="text" id="contact" maxlength="80" autocomplete="off">
-    </fieldset>
-
+<fieldset id="fs-kind"><legend>What are you sending?</legend><div class="opts"><input type="radio" name="kind" id="kind0" value="feedback"><label for="kind0">Feedback</label><input type="radio" name="kind" id="kind1" value="bug"><label for="kind1">Bug</label><input type="radio" name="kind" id="kind2" value="idea"><label for="kind2">Idea or suggestion</label><input type="radio" name="kind" id="kind3" value="beta"><label for="kind3">I want to beta test</label></div></fieldset>
+<fieldset id="fs-game"><legend>Which game?</legend><div class="opts"><input type="radio" name="game" id="game0" value="blob-launch"><label for="game0">Blob Launch</label><input type="radio" name="game" id="game1" value="squish-sort"><label for="game1">Squish Sort</label><input type="radio" name="game" id="game2" value="dice"><label for="game2">Hyper Vault</label><input type="radio" name="game" id="game3" value="party"><label for="game3">Who Did It?</label><input type="radio" name="game" id="game4" value="hyper-horde"><label for="game4">Hyper Horde</label><input type="radio" name="game" id="game5" value="oof-runner"><label for="game5">OOF Runner</label><input type="radio" name="game" id="game6" value="new"><label for="game6">A new game idea</label><input type="radio" name="game" id="game7" value="other"><label for="game7">Other</label></div></fieldset>
+<fieldset id="fs-topic"><legend>What is it about?</legend><div class="opts"><input type="radio" name="topic" id="topic0" value="gameplay"><label for="topic0">Gameplay</label><input type="radio" name="topic" id="topic1" value="levels"><label for="topic1">Levels</label><input type="radio" name="topic" id="topic2" value="design"><label for="topic2">Look and sound</label><input type="radio" name="topic" id="topic3" value="other"><label for="topic3">Something else</label></div></fieldset>
+<fieldset id="fs-fun"><legend>How fun was it? (optional)</legend><div class="opts"><input type="radio" name="fun" id="fun0" value="1"><label for="fun0">1</label><input type="radio" name="fun" id="fun1" value="2"><label for="fun1">2</label><input type="radio" name="fun" id="fun2" value="3"><label for="fun2">3</label><input type="radio" name="fun" id="fun3" value="4"><label for="fun3">4</label><input type="radio" name="fun" id="fun4" value="5"><label for="fun4">5</label></div><small>1 = boring, 5 = couldn't stop</small></fieldset>
+<fieldset id="fs-difficulty"><legend>How hard was it? (optional)</legend><div class="opts"><input type="radio" name="difficulty" id="difficulty0" value="too_easy"><label for="difficulty0">Too easy</label><input type="radio" name="difficulty" id="difficulty1" value="just_right"><label for="difficulty1">Just right</label><input type="radio" name="difficulty" id="difficulty2" value="too_hard"><label for="difficulty2">Too hard</label></div></fieldset>
+<fieldset id="fs-msg"><label class="q" for="msg">Tell me</label><textarea id="msg" maxlength="650" placeholder="What happened, what you'd change, or your idea"></textarea></fieldset>
+<fieldset><label class="q" for="contact">Name or handle (optional)</label><input type="text" id="contact" maxlength="80" autocomplete="off"><small>Only leave contact info if you're 13 or older.</small></fieldset>
     <input class="hp" type="text" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <button id="send" type="submit">Send feedback</button>
+    <button id="send" type="submit">Send it</button>
     <div id="status" role="status" aria-live="polite"></div>
-    <p><small>Your answers are stored so I can improve the games. Don't include private info. Your device type is saved automatically. <a href="../">Back to HyperWumpus</a></small></p>
+    <p><small>Your answers and device type are saved so I can make better games and videos. Don't include private info.</small></p>
+    <p><a href="../request/">Request a video instead</a> · <a href="../">Back to HyperWumpus</a></p>
   </form>
 </main>
-
 <script>
-// Filled in once the Supabase project exists. The anon key is meant to be public;
-// the table only allows INSERTS (see game-studio/supabase-setup.sql in the private repo).
+// The anon key is meant to be public; the table only allows inserts.
 const SUPABASE_URL = "https://zveibnwvhsuuaoilbtss.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp2ZWlibnd2aHN1dWFvaWxidHNzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxMzE1MDksImV4cCI6MjExMjcwNzUwOX0.1CIjU-8gAFBPuA3cTzrTg98Z9I3c8tRmUs195Dv2FoI";
-
 const $ = id => document.getElementById(id);
-const params = new URLSearchParams(location.search);
-const g = params.get("game");
-if(g){ const el = document.querySelector('input[name="game"][value="'+g+'"]'); if(el) el.checked = true; }
-const version = (params.get("v")||"").slice(0,20);
-
-if(!SUPABASE_URL || !SUPABASE_ANON_KEY){
-  $("status").textContent = "Feedback isn't switched on yet. Check back soon.";
-  $("status").className = "bad"; $("send").disabled = true;
-}
 const val = n => { const e=document.querySelector('input[name="'+n+'"]:checked'); return e ? e.value : null; };
-
+const say = (t,c) => { $("status").textContent=t; $("status").className=c||""; };
+const params = new URLSearchParams(location.search);
+const pick = (n,v) => { const e=[...document.getElementsByName(n)].find(x=>x.value===v); if(e) e.checked=true; };
+const names={"blob-launch":"Blob Launch","squish-sort":"Squish Sort","dice":"Hyper Vault","party":"Who Did It?","hyper-horde":"Hyper Horde","oof-runner":"OOF Runner","new":"A new game idea","other":"Other"};
+function show(){ const beta=val("kind")==="beta";
+  ["topic","fun","difficulty"].forEach(n=>$("fs-"+n).hidden=beta);
+  document.querySelector('label[for="msg"]').textContent=beta?"What phone or computer do you play on?":"Tell me";
+  document.querySelector('label[for="contact"]').textContent=beta?"Email or Discord name, so I can invite you":"Name or handle (optional)"; }
+function start(){ pick("kind",params.get("kind")||"feedback"); pick("game",params.get("game")); show(); }
+document.getElementsByName("kind").forEach(e=>e.addEventListener("change",show));
+function build(){ const kind=val("kind"), game=val("game"), msg=$("msg").value.trim(), beta=kind==="beta";
+  if(beta && !$("contact").value.trim()) return say("Add an email or Discord name so I can invite you.","bad"), null;
+  if(!beta && !msg && !val("fun")) return say("Write a note or give a fun rating first.","bad"), null;
+  return { game: ["hyper-horde","oof-runner"].includes(game)?game:"other", version: kind,
+    fun: !beta&&val("fun")?+val("fun"):null, difficulty: beta?null:val("difficulty"),
+    idea: ("["+(names[game]||"No game picked")+(!beta&&val("topic")?" / "+val("topic"):"")+"] "+msg).slice(0,800) }; }
 $("f").addEventListener("submit", async e => {
   e.preventDefault();
-  if($("website").value) return;                       // honeypot for bots
-  const row = {
-    game: val("game"), fun: val("fun") ? +val("fun") : null, difficulty: val("difficulty"),
-    controls: val("controls") ? +val("controls") : null, come_back: val("return"), ads_ok: val("ads"), would_pay: val("pay"),
-    minutes: val("minutes"), best: $("best").value.trim().slice(0,600), worst: $("worst").value.trim().slice(0,600),
-    idea: $("idea").value.trim().slice(0,800), contact: $("contact").value.trim().slice(0,80),
-    version, device: navigator.userAgent.slice(0,120)
-  };
-  if(!row.fun && !row.best && !row.worst && !row.idea){ $("status").textContent="Give a star rating or write a note first."; $("status").className="bad"; return; }
-  $("send").disabled = true; $("status").textContent = "Sending..."; $("status").className="";
+  if($("website").value) return;
+  const row = build(); if(!row) return;
+  row.contact = $("contact").value.trim().slice(0,80);
+  row.device = navigator.userAgent.slice(0,120);
+  $("send").disabled = true; say("Sending...");
   try{
     const res = await fetch(SUPABASE_URL+"/rest/v1/feedback",{ method:"POST",
       headers:{ "Content-Type":"application/json", apikey:SUPABASE_ANON_KEY, Authorization:"Bearer "+SUPABASE_ANON_KEY, Prefer:"return=minimal" },
       body: JSON.stringify(row) });
     if(!res.ok) throw new Error("status "+res.status);
-    $("f").reset(); $("status").textContent = "Got it. Thank you, that really helps!"; $("status").className="ok";
-  }catch(err){ $("send").disabled=false; $("status").textContent="Couldn't send. Please try again in a minute."; $("status").className="bad"; }
+    $("f").reset(); start(); say("Got it. Thank you!","ok");
+  }catch(err){ say("Couldn't send. Please try again in a minute.","bad"); }
+  $("send").disabled = false;
 });
+start();
 </script>
 </body>
 </html>
