@@ -23,13 +23,24 @@ const T=Object.fromEntries(Object.entries(TERMS).map(([g,s])=>[g,new Set(s.split
 function split(raw){const out=[];for(let l of raw.split(/\n+/)){l=l.trim().replace(/^[-•*☐☑○]+\s*|^\d+[.)]\s+/,'').replace(/^\[[ x]\]\s*/i,'');if(!l||!/[\p{L}\p{N}]/u.test(l))continue;
   const p=l.length<34?[l]:l.split(/(?<=[.!?])\s+(?=\S)|\s*;\s*|,?\s+(?:oh and|and then|and also|then also|also,?|plus,?|y también|además)\s+|,?\s+and\s+(?=(?:i\s+(?:need|have|want|should|gotta|got)|call|text|buy|email|message|ask|finish|remember|apply|make|film|clean|pay|get)\b)/i);
   for(let x of p){x=x.trim().replace(/[.,]+$/,'');if(x.length>1)out.push(x)}}return out}
-function title(s){let t=K.applyCorrections(s).text.replace(/^((ok(ay)?|so|um+|uh+|and|oh|yeah|also|then|like|well|alright|hey)[, ]+)+/i,'').replace(/^(i\s+)?(really\s+)?(?:(need|have|want|got)\s+to|gotta|should|must)\s+(?!i\b)|^(remember|remind me|don'?t forget|make sure)\s+(to\s+|i\s+)?/i,'').replace(/^i need (?!to\b)/i,'Get ').trim()||s;
+function title(s){let t=K.applyCorrections(s).text.replace(/^((ok(ay)?|so|um+|uh+|and|oh|yeah|also|then|like|well|alright|hey)[, ]+)+/i,'').replace(/^(i\s+)?(really\s+)?(?:(need|have|want|got)\s+to|gotta|should|must)\s+(?!i\b)|^(remember|remind me|don'?t let me forget|don'?t forget|make sure)\s+(to\s+|i\s+)?/i,'').replace(/^i need (?!to\b)/i,'Get ').trim()||s;
   t=t[0].toUpperCase()+t.slice(1);return t.length>90?t.slice(0,87).replace(/\s\S*$/,'')+'...':t}
-function kind(s,g){const n=s.toLowerCase();if(/^https?:\/\/\S+$/.test(n))return'keep';if(/\b(video|skit|film|amv|vlog|episode)\b.*\b(idea|about|where|of)\b|^(make|do) (a )?(video|skit)|video idea/.test(n))return'video';
+const DAYS=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'],MON='jan feb mar apr may jun jul aug sep oct nov dec'.split(' '),pad=n=>String(n).padStart(2,'0');
+function when(s){const n=s.toLowerCase(),d=new Date();let hit=false,m;d.setHours(12,0,0,0);
+ if(m=n.match(/\bin (\d+|a|two|three) (day|week|month)s?\b/)){const q={a:1,two:2,three:3}[m[1]]||+m[1];if(m[2]==='month')d.setMonth(d.getMonth()+q);else d.setDate(d.getDate()+q*(m[2]==='week'?7:1));hit=true}
+ else if(/\b(tomorrow|mañana)\b/.test(n)){d.setDate(d.getDate()+1);hit=true}else if(/\b(today|tonight|this (morning|afternoon|evening)|hoy)\b/.test(n))hit=true;
+ else if(/\bnext week\b/.test(n)){d.setDate(d.getDate()+7);hit=true}
+ else if(m=n.match(/\b(sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b/)){d.setDate(d.getDate()+((DAYS.indexOf(m[1])-d.getDay()+7)%7||7));hit=true}
+ else if(m=n.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? (\d{1,2})\b/)){const now=new Date(d);d.setMonth(MON.indexOf(m[1]),+m[2]);if(d<now)d.setFullYear(d.getFullYear()+1);hit=true}
+ let t='';if(m=n.match(/\b(?:at |@ ?)(\d{1,2})(?::(\d\d))? ?(am|pm|a\.m\.|p\.m\.)?|\b(\d{1,2})(?::(\d\d))? ?(am|pm|a\.m\.|p\.m\.)/)){let h=+(m[1]||m[4]);const a=m[3]||m[6]||'';if(h<24){if(/p/.test(a)&&h<12||!a&&h<8&&h>0)h+=12;if(/a/.test(a)&&h===12)h=0;t=pad(h)+':'+(m[2]||m[5]||'00')}}
+ else if(/\btonight\b/.test(n))t='19:00';
+ return hit||t?{d:d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),t}:null}
+function kind(s,g){const n=s.toLowerCase();if(/\bremind(er)?\b|\bappointment\b|\b(don'?t|do not) let me forget\b/.test(n)||when(s)&&/\bat \d|\d ?(am|pm)\b|\b(meeting|class|shift|interview|due)\b/.test(n))return'remind';
+  if(/\b(business|startup|app|product|side hustle|saas) idea\b|^idea for an? (app|business|product)/.test(n))return'biz';if(/^https?:\/\/\S+$/.test(n))return'keep';if(/\b(video|skit|film|amv|vlog|episode)\b.*\b(idea|about|where|of)\b|^(make|do) (a )?(video|skit)|video idea/.test(n))return'video';
   if(/\?\s*$|^(should i|do i|can i|what if|whether|how do i)\b/.test(n))return'decide';if(/^(buy|pick up|order)\b|\bneed (some|more)\b/.test(n))return'buy';
-  const t=/^\W*i (should|need|have to|gotta|must)\b/.test(n)?'Task':K.detectType(s);if(t==='Task')return/\b(maybe|someday|would be cool|idea)\b/.test(n)?'idea':'do';if(t==='Decision')return'decide';if(t==='Idea')return'idea';if(t==='Goal')return'idea';if(t==='Worry')return'keep';
+  const t=/^\W*i (should|need|have to|gotta|must)\b/.test(n)?'Task':K.detectType(s);if(t==='Task')return/\b(maybe|someday|would be cool|idea)\b/.test(n)?'idea':'do';if(t==='Decision')return'decide';if(t==='Idea'||t==='Goal')return g==='Business'?'biz':g==='Videos'?'video':'idea';if(t==='Worry')return'keep';
   if(g==='Videos')return'video';if(g==='Home and food'&&toks(s).length<4)return'buy';return toks(s).length<9&&g!=='Faith and me'?'do':'keep'}
-function soon(s,k){const n=s.toLowerCase();if(k==='idea'||k==='keep'||k==='video')return 0;if(/\b(asap|urgent|today|tonight|deadline|due|right now|emergency)\b/.test(n))return 3;if(/\b(tomorrow|this week|monday|tuesday|wednesday|thursday|friday|saturday|sunday|before)\b/.test(n))return 2;return 1}
+function soon(s,k){const n=s.toLowerCase();if(k==='idea'||k==='keep'||k==='video'||k==='biz')return 0;if(/\b(asap|urgent|today|tonight|deadline|due|right now|emergency)\b/.test(n))return 3;if(/\b(tomorrow|this week|monday|tuesday|wednesday|thursday|friday|saturday|sunday|before)\b/.test(n))return 2;return 1}
 const step=(s,k)=>k!=='do'?'':/\b(call|phone)\b/i.test(s)&&/^\W*(i\s\w+\s\w+\s)?call/i.test(s)?'Find the number and tap call.':/^\W*(\w+\s){0,3}(text|message|email|ask)\b/i.test(s)?'Write one sentence and send it.':'';
 window.KuraSort=function(raw,items,groups){
  const docs=[],df={};const add=(ref,s)=>{const t=toks(s);if(!t.length)return;docs.push({ref,t:new Set(t)});t.forEach(w=>df[w]=(df[w]||0)+1)};
@@ -39,6 +50,6 @@ window.KuraSort=function(raw,items,groups){
   if(q.length)for(const d of docs){let sh=0,D=0;for(const w of d.t){const v=idf(w);D+=v;if(q.includes(w))sh+=v}if(!sh)continue;const v=2*sh/(Q+D)+(sh/Q>.99&&q.length>1?.15:0);if(v>bs){bs=v;best=d.ref}}
   if(best&&bs>=.58){const r=res.get(best)||{ref:best,o:[],u:0};r.o.push(s);r.u=Math.max(r.u,best.k==='do'||best.fresh?soon(s,best.k):0);res.set(best,r);if(best.fresh)best.u=Math.max(best.u,r.u);add(best,s);continue}
   let g='Faith and me',gs=0;for(const n of groups){const v=q.filter(w=>T[n]?.has(w)).length+(n==='Videos'&&q.includes('video')?1:0);if(v>gs){gs=v;g=n}}
-  const k=kind(s,g),it={fresh:true,t:title(s),g,k,u:soon(s,k),step:step(s,k),o:[]};res.set(it,{ref:it,o:[s],u:it.u});fresh.push(it);add(it,s)}
- return[...res.values()].map(r=>r.ref.fresh?{t:r.ref.t,g:r.ref.g,k:r.ref.k,u:r.ref.u,step:r.ref.step,o:r.o}:{id:r.ref.id,o:r.o,u:r.u})};
+  const k=kind(s,g),it={fresh:true,t:title(s),g,k,u:soon(s,k),step:step(s,k),w:when(s),o:[]};res.set(it,{ref:it,o:[s],u:it.u});fresh.push(it);add(it,s)}
+ return[...res.values()].map(r=>r.ref.fresh?{t:r.ref.t,g:r.ref.g,k:r.ref.k,u:r.ref.u,step:r.ref.step,w:r.ref.w,o:r.o}:{id:r.ref.id,o:r.o,u:r.u})};
 })();
