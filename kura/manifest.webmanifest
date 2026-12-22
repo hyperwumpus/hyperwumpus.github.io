@@ -1,0 +1,1 @@
+{"name": "Kura", "short_name": "Kura", "description": "Say it. Kura sorts it and shows you one thing to do.", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#fff1df", "theme_color": "#fff1df", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}]}

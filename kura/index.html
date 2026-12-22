@@ -1,0 +1,116 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Kura</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="Say it. Kura sorts it on your phone and shows you one thing to do."><meta name="theme-color" content="#fff1df"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kura"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff1df,#1d130c);--card:light-dark(#fffaf3,#2c1d12);--ink:light-dark(#33190a,#ffeedd);--soft:light-dark(#7b5238,#d9b294);--line:light-dark(#f3d3b0,#4a3120);--hot:#ff8a3d;--deep:light-dark(#b34708,#ffab6b);--on:#331400}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 Nunito,ui-rounded,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}button{min-height:46px;border:0;border-radius:15px;padding:9px 16px;background:var(--line);font-weight:700;cursor:pointer}
+.go{background:var(--hot);color:var(--on)}:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+h1,h2,p{margin:0}h2{font:800 19px/1.25 Nunito,system-ui,sans-serif}[hidden]{display:none!important}.soft{color:var(--soft)}
+main{max-width:640px;margin:auto;padding:0 16px 120px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#hero{height:clamp(170px,30vh,270px);background:#e98a45 url(fox.jpg) center 38%/cover;margin:0 -16px;border-radius:0 0 30px 30px}
+#one{background:var(--card);border-radius:26px;padding:20px;margin-top:-52px;position:relative;box-shadow:0 10px 30px #7a38002b}
+#one h1{font:800 clamp(27px,7.5vw,36px)/1.1 Nunito,system-ui,sans-serif;margin:3px 0 14px;text-wrap:balance}
+#one .step{background:var(--bg);border-radius:16px;padding:13px 15px;font-size:18px;font-weight:700}#one .step small{display:block;font-size:14px;color:var(--soft)}
+#one .why{margin-top:12px;color:var(--soft)}.acts{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}.acts .go{flex:1 1 100%;min-height:54px;font-size:19px}.acts button{flex:1}
+section h2{margin:28px 0 9px}.row{display:block;width:100%;text-align:start;background:var(--card);border-radius:16px;padding:13px 15px;margin-bottom:8px;font-weight:700}.row small{display:block;font-weight:500;font-size:14.5px;color:var(--soft)}
+nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);display:flex;gap:8px;justify-content:center;padding:9px 12px calc(9px + env(safe-area-inset-bottom,0px));z-index:5}nav button{flex:1;max-width:205px;background:none}nav [aria-current=true]{background:var(--hot);color:var(--on)}
+.top{padding-top:calc(24px + env(safe-area-inset-top,0px));font:800 32px/1.1 Nunito,system-ui,sans-serif;margin-bottom:8px}
+textarea,input,select{width:100%;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:13px;font-size:17px}textarea{resize:vertical}#in{min-height:120px;margin:14px 0 10px}
+#q{margin:12px 0 10px}#chips{display:flex;gap:7px;overflow-x:auto;padding:3px 3px 12px}#chips button{flex:none;font-size:15px}#chips [aria-pressed=true]{background:var(--hot);color:var(--on)}
+.det{background:var(--card);border-radius:0 0 16px 16px;margin:-16px 0 10px;padding:14px 15px 16px;border-top:1px solid var(--line)}.det blockquote{margin:8px 0;padding:9px 12px;background:var(--bg);border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15.5px}.det label{display:block;font-size:14px;color:var(--soft);margin-top:9px}.det input,.det select{margin-top:3px;padding:10px}
+#mic{width:124px;height:124px;border-radius:50%;background:var(--hot);color:var(--on);font-size:21px;font-weight:800;margin:18px auto 4px;display:block;box-shadow:0 0 0 12px #ff8a3d2e}#mic.on{background:#c93a1e;color:#fff;animation:p 1.4s infinite}@keyframes p{50%{box-shadow:0 0 0 24px #ff8a3d1f}}#say{margin:12px 0}#undo{position:fixed;bottom:84px;left:16px;right:16px;max-width:440px;margin:auto;background:#33190a;color:#fff;border-radius:16px;padding:8px 8px 8px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:6}#undo button{background:var(--hot);color:var(--on)}
+</style>
+<main>
+<div id="now"><div id="hero" role="img" aria-label="Kura the fox at sunrise"></div>
+<div id="one"><p class="soft">Opening your notes...</p></div>
+<section id="askbox" hidden><h2>One question to answer</h2><div id="ask"></div></section>
+<section id="nextbox" hidden><h2>After that</h2><div id="next"></div></section></div>
+<div id="dump" hidden><h1 class="top">What's on your mind?</h1><p class="soft">Say it, type it or paste a whole note. Repeats are fine.</p>
+<button id="mic">Talk</button>
+<textarea id="in" aria-label="Your notes" placeholder="Workout. Call the doctor. Video idea about..."></textarea>
+<button class="go" id="sort" style="width:100%;min-height:54px;font-size:19px">Save and sort</button><p id="say" role="status"></p><div id="got"></div><div id="wait"></div></div>
+<div id="all" hidden><h1 class="top">Everything</h1><input id="q" type="search" aria-label="Search" placeholder="Search your own words"><div id="chips"></div><div id="list"></div><section><h2>Your data</h2><p class="soft">Everything stays on this device. Save a backup now and then.</p><div class="acts"><button id="load">Load a file</button><button id="back">Save backup</button><button id="share">Send to Notion</button></div><input type="file" id="file" accept=".json,.txt,.md,text/plain,application/json" multiple hidden><p id="ns" class="soft" role="status" style="margin-top:8px"></p></section><button id="copy" style="width:100%;margin-top:10px">Copy everything as text</button></div>
+</main>
+<div id="undo" hidden><span></span><button>Undo</button></div>
+<nav><button data-v="now">Now</button><button data-v="dump">Add</button><button data-v="all">Everything</button></nav>
+<script src="engine.js"></script><script src="sort.js"></script>
+<script>{
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const KIND={do:'To do',decide:'Question',video:'Video',idea:'Idea',buy:'To buy',keep:'Keep'},GROUPS=['Money','School','Health','Family','Home and food','Phone and computers','Videos','My channels','Business','Games and apps','Learning','Faith and me'];
+let db,base={},ov={},dumps={},view=location.hash==='#now'?'now':'dump',flt='Open',open=null,busy=false,ready={},skip=0;
+const all=()=>[...new Set([...Object.keys(base),...Object.keys(ov)])].map(id=>({s:'open',o:[],n:1,u:0,...base[id],...ov[id],id})).filter(i=>i.t);
+const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const office=()=>{const d=new Date(),h=d.getHours();return d.getDay()%6!==0&&h>=8&&h<17};
+const score=i=>i.u*100+Math.min(i.n,20)*4-(i.c&&!office()?150:0);
+function queue(k){const a=all(),st=Object.fromEntries(a.map(i=>[i.id,i.s]));return a.filter(i=>i.k===k&&i.s==='open'&&!(i.later>day())&&!(i.after&&st[i.after]==='open')).sort((x,y)=>score(y)-score(x))}
+const put1=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{toast('This device is out of space. Save a backup.',()=>{},'OK');return false}},get1=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+function save(id,ch){ov[id]={...ov[id],...ch};put1('kura.items',ov);draw()}
+let tt;function toast(m,f,l='Undo'){const u=$('undo');u.hidden=false;u.firstElementChild.textContent=m;u.lastElementChild.textContent=l;u.lastElementChild.onclick=()=>{u.hidden=true;f()};clearTimeout(tt);tt=setTimeout(()=>u.hidden=true,7000)}
+function act(id,ch,m){const i=all().find(x=>x.id===id),old={s:i.s,later:i.later||'',doneAt:i.doneAt||''};save(id,ch);toast(m,()=>save(id,old))}
+const A={done:id=>act(id,{s:'done',doneAt:day()},'Done. Nice.'),later:id=>act(id,{later:day(1)},'Back tomorrow.'),gone:id=>act(id,{s:'gone'},'Let go. You can still find it.'),back:id=>act(id,{s:'open',later:''},'Back on the list.'),
+ answer:id=>{const v=$('ans').value.trim();if(!v)return $('ans').focus();const i=all().find(x=>x.id===id);save(id,{answer:v});act(id,{s:'done',doneAt:day(),answer:v},'Decided: '+v)},
+ see:id=>{view='all';flt='Open';$('q').value='';open=id;const i=all().find(x=>x.id===id);if(i.s!=='open')flt='Done';draw();document.querySelector('[data-id="'+CSS.escape(id)+'"]')?.scrollIntoView({block:'center'})},
+ toggle:id=>{open=open===id?null:id;draw()},
+ edit:id=>{save(id,{t:$('et').value.trim()||'Untitled',step:$('es').value.trim(),g:$('eg').value,k:$('ek').value,u:+$('eu').value});toast('Saved.',()=>{},'OK')}};
+const B=(a,id,t,c='')=>`<button class="${c}" data-a="${a}" data-i="${E(id)}">${t}</button>`;
+const row=(i,a)=>`<button class="row" data-a="${a}" data-i="${E(i.id)}" data-id="${E(i.id)}">${E(i.t)}<small>${E(a==='see'?i.step||i.g:KIND[i.k]+' in '+i.g+(i.answer?'. You decided: '+i.answer:''))}</small></button>`;
+function draw(){
+ for(const v of['now','dump','all'])$(v).hidden=v!==view;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===view));
+ if(!ready.items||!ready.packs)return;
+ const q=queue('do'),i=q[0],won=all().filter(x=>x.s==='done'&&x.doneAt===day()).length;
+ $('one').innerHTML=i?`<p class="soft">${won?won+' done today. Next one:':'Just this one'}</p><h1>${E(i.t)}</h1>${i.step?`<div class="step"><small>First step</small>${E(i.step)}</div>`:''}${i.why?`<p class="why">${E(i.why)}</p>`:''}<div class="acts">${B('done',i.id,'Done','go')}${B('later',i.id,'Not today')}${B('gone',i.id,'Let it go')}${B('see',i.id,'My words')}</div>`:`<h1>Nothing to do right now</h1><p class="soft">Tap Add and say what's on your mind.</p>`;
+ $('nextbox').hidden=q.length<2;$('next').innerHTML=q.slice(1,3).map(x=>row(x,'see')).join('');
+ const a=queue('decide')[0];$('askbox').hidden=!a;
+ if(!a)$('ask').innerHTML='';else if($('ask').dataset.q!==a.id||!$('ans')){$('ask').dataset.q=a.id;$('ask').innerHTML=`<div class="row"><span style="font-size:20px">${E(a.t)}</span><small>${E(a.why||'')}</small><small>${a.step?'To help you decide: '+E(a.step):''}</small><input id="ans" aria-label="Your answer" placeholder="Your answer" style="margin-top:12px"><div class="acts">${B('answer',a.id,'That is my answer','go')}${B('later',a.id,'Ask me tomorrow')}${B('see',a.id,'My words')}</div></div>`}
+ if(view==='all')drawAll();
+ $('wait').innerHTML=Object.entries(dumps).filter(([,d])=>!d.sorted).map(([id,d])=>`<div class="row">Saved, not sorted yet<small>${E((d.text||'').slice(0,90))}</small>${busy?'':B('retry',id,'Sort it now','go')}</div>`).join('');
+}
+const pick=()=>{const w=$('q').value.trim().toLowerCase();let a=all();if(w)return a.filter(i=>(i.t+' '+i.g+' '+i.o.join(' ')).toLowerCase().includes(w));if(flt==='Done')return a.filter(i=>i.s==='done');if(flt==='Let go')return a.filter(i=>i.s==='gone');a=a.filter(i=>i.s==='open');return flt==='Open'?a:a.filter(i=>i.g===flt||KIND[i.k]===flt)};
+function drawAll(){
+ if(open&&$('et')&&$('list').contains(document.activeElement)&&/INPUT|SELECT/.test(document.activeElement.tagName))return;
+ const x=$('chips').scrollLeft;$('chips').innerHTML=['Open','Video','Idea','To buy',...GROUPS,'Done','Let go'].map(c=>`<button data-c="${c}" aria-pressed="${c===flt}">${c}</button>`).join('');$('chips').scrollLeft=x;
+ const l=pick().sort((a,b)=>score(b)-score(a));
+ $('list').innerHTML=l.map(i=>row(i,'toggle')+(open===i.id?`<div class="det"><b>${i.n===1?'You wrote this once':'You wrote this '+i.n+' times'}</b>${i.o.map(o=>`<blockquote>${E(o)}</blockquote>`).join('')}
+<label>Name<input id="et" value="${E(i.t)}"></label><label>First step<input id="es" value="${E(i.step)}"></label><label>Where it goes<select id="eg">${GROUPS.map(g=>`<option${g===i.g?' selected':''}>${g}</option>`).join('')}</select></label><label>What it is<select id="ek">${Object.entries(KIND).map(([k,v])=>`<option value="${k}"${k===i.k?' selected':''}>${v}</option>`).join('')}</select></label><label>How soon<select id="eu">${['Someday','When I can','This week','Now'].map((v,n)=>`<option value="${n}"${n===+i.u?' selected':''}>${v}</option>`).join('')}</select></label>
+<div class="acts">${B('edit',i.id,'Save changes','go')}${i.s==='open'?B('done',i.id,'Done')+B('gone',i.id,'Let it go'):B('back',i.id,'Bring it back')}</div></div>`:'')).join('')||'<p class="soft">Nothing here.</p>';
+}
+function run(id){if(busy)return;busy=true;const d=dumps[id],r=KuraSort(d.text,all(),GROUPS);let hit=0,fresh=0,seen=[];
+ for(const x of r){const e=x.id&&all().find(i=>i.id===x.id);if(e){hit++;seen.push(e.id);const ch={o:[...e.o,...x.o],n:e.n+x.o.length};if(e.s==='done'&&!e.answer||e.s==='gone'){ch.s='open';ch.later=''}if(x.u>e.u)ch.u=x.u;save(e.id,ch)}
+  else{fresh++;const n='n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);seen.push(n);save(n,{t:x.t,g:x.g,k:x.k,u:x.u,step:x.step,why:'',n:x.o.length,o:x.o,s:'open'})}}
+ dumps[id]={...d,sorted:true};put1('kura.dumps',dumps);$('say').textContent=`Got it. ${hit?hit+(hit===1?' was a repeat, so I moved it up. ':' were repeats, so I moved them up. '):''}${fresh} new.`;
+ $('got').innerHTML=[...new Set(seen)].map(i=>all().find(x=>x.id===i)).filter(Boolean).map(i=>row(i,'see')).join('')+'<p class="soft">In the wrong place? Tap it to fix it.</p>';busy=false;draw()}
+$('sort').onclick=()=>{if(rec&&on)rec.stop();const t=$('in').value.trim();if(!t)return $('in').focus();
+ if(Object.values(dumps).some(d=>d.text===t&&t.length>60)){$('say').textContent='You already added this exact note, so I did not count it again.';return}
+ const id='d'+Date.now();dumps[id]={text:t,day:day(),sorted:false};if(!put1('kura.dumps',dumps)){delete dumps[id];return}$('in').value='';said='';try{localStorage.removeItem('kd')}catch{}run(id)};
+$('in').oninput=()=>{try{localStorage.setItem('kd',$('in').value)}catch{}};try{$('in').value=localStorage.getItem('kd')||''}catch{}
+$('q').oninput=()=>{open=null;drawAll()};
+const text=()=>all().map(i=>`${i.t}\n${KIND[i.k]}, ${i.g}, ${i.s==='open'?'open':i.s==='done'?'done':'let go'}${i.step?'\nFirst step: '+i.step:''}${i.answer?'\nDecided: '+i.answer:''}\nWritten ${i.n}x:\n${i.o.map(o=>'- '+o).join('\n')}`).join('\n\n');
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(text());$('copy').textContent='Copied'}catch{$('copy').textContent='Copy was blocked here'}setTimeout(()=>$('copy').textContent='Copy everything as text',2500)};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v){view=b.dataset.v;draw();scrollTo(0,0)}else if(b.dataset.c){flt=b.dataset.c;$('q').value='';open=null;drawAll()}else if(b.dataset.a)A[b.dataset.a](b.dataset.i)});
+let rec=null,on=false,said='';const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const kb=()=>{$('in').focus();$('say').textContent='Tap the microphone on your keyboard and start talking.'};
+$('mic').onclick=()=>{if(on)return rec.stop();if(!SR)return kb();
+ rec=new SR();rec.lang=navigator.language||'en-US';rec.continuous=true;rec.interimResults=true;said=$('in').value?$('in').value.trimEnd()+'\n':'';let heard=false;
+ rec.onstart=()=>{on=true;$('mic').textContent='Stop';$('mic').classList.add('on');$('say').textContent='Listening...'};
+ rec.onresult=e=>{heard=true;let a='';for(const x of e.results)a+=x[0].transcript.trim()+(x.isFinal?'. ':' ');$('in').value=said+a.trim();$('in').oninput()};
+ rec.onerror=e=>{if(e.error!=='no-speech'&&e.error!=='aborted')kb()};
+ rec.onend=()=>{on=false;$('mic').textContent='Talk';$('mic').classList.remove('on');if(heard)$('say').textContent='Tap Save and sort when you are ready.'};
+ try{rec.start()}catch{kb()}};
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async e=>{let n=0,tx=0;for(const f of e.target.files){const t=await f.text();let j=null;try{j=JSON.parse(t)}catch{}
+  if(j&&Array.isArray(j.items)){for(const i of j.items){if(!i||typeof i.t!=='string')continue;const x={...i,id:String(i.id),o:(i.o||[]).map(String),n:+i.n||1,u:+i.u||0};if(!base[x.id]&&!ov[x.id]?.t){base[x.id]=x;n++}}}
+  else if(t.trim()){const id='d'+Date.now()+tx++;dumps[id]={text:t,day:day(),sorted:false};run(id)}}
+ put1('kura.base',base);$('ns').textContent=n?`Loaded ${n} things.`:tx?'Added and sorted.':'Nothing new in that file.';e.target.value='';if(n){view='now';scrollTo(0,0)}draw()};
+$('back').onclick=async()=>{const f=new File([JSON.stringify({app:'Kura',day:day(),items:all()})],'kura-backup-'+day()+'.json',{type:'application/json'});
+ try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()};
+$('share').onclick=async()=>{const o=all().filter(i=>i.s==='open').sort((a,b)=>score(b)-score(a)),t='My Kura list, '+day()+'\n\n'+GROUPS.map(g=>{const l=o.filter(i=>i.g===g);return l.length?g+'\n'+l.map(i=>'- '+i.t+(i.step?' (first: '+i.step+')':'')).join('\n'):''}).filter(Boolean).join('\n\n');
+ try{await navigator.share({title:'My Kura list',text:t})}catch(e){if(e.name!=='AbortError'){try{await navigator.clipboard.writeText(t);$('ns').textContent='Copied. Paste it into Notion.'}catch{$('ns').textContent='Sharing is blocked in this browser.'}}}};
+base=get1('kura.base',{});ov=get1('kura.items',{});dumps=get1('kura.dumps',{});ready={items:1,packs:1};navigator.storage?.persist?.();draw();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}</script></body></html>
