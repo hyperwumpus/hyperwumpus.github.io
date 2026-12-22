@@ -1,0 +1,1 @@
+{"name":"kura-sync","private":true,"type":"module","scripts":{"deploy":"wrangler deploy"},"devDependencies":{"wrangler":"^4.0.0"},"cloudflare":{"bindings":{"NOTION_TOKEN":{"description":"The secret from the Kura connection you made in Notion."},"KURA_CODE":{"description":"Make up a long code. You will type the same one into Kura once."}}}}

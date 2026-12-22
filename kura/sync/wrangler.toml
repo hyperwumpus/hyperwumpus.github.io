@@ -1,0 +1,7 @@
+name = "kura-sync"
+main = "worker.js"
+compatibility_date = "2026-10-01"
+
+[vars]
+KURA_SITE = "https://hyperwumpus.github.io"
+NOTION_DATABASE = "43e10152d9888136b062fb7e065739e2"
