@@ -30,3 +30,5 @@
 .socials a.pro-social{--social:#8fa8ff}
 .top-socials .socials a svg{width:20px;height:20px}
 .feature .row{justify-content:center}
+/* menu removed: the section bars do the same job */
+.nav .menu-toggle,.nav #main-nav{display:none!important}
