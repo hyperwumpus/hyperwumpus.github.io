@@ -1,17 +1,21 @@
-.feature{margin:18px auto;padding:22px;border-radius:22px;border:2px solid #7fd8e8;background:linear-gradient(135deg,#163b4a,#2a1a4d);text-align:center}
+.feature{margin:18px auto;padding:22px;border-radius:22px;border:1px solid #36264e;background:#160e29;text-align:center}
 .feature h2{font-size:clamp(30px,8vw,46px);margin:4px 0 8px}
 .feature .row,.quick{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .feature .row{margin-top:14px}
-.quick{margin:0 0 22px}
+.quick{margin:22px 0 28px}
 .quick .btn{flex:1 1 140px;max-width:240px;text-align:center;justify-content:center}
-.btn.btn-play{background:#ffd23f;color:#140d24;border-color:#ffd23f}
-.btn.btn-feedback{background:#3ddc97;color:#08261a;border-color:#3ddc97}
-.btn.btn-twitch{background:#9146ff;color:#fff;border-color:#9146ff}
-.btn.btn-youtube{background:#e60000;color:#fff;border-color:#e60000}
-.btn.btn-request{background:#ff8a1e;color:#241000;border-color:#ff8a1e}
-.btn.btn-pro{background:#2f6bff;color:#fff;border-color:#2f6bff}
+/* subtle neon: dark button, faint colour that lights up on hover or tap */
+.btn.btn-play,.btn.btn-feedback,.btn.btn-twitch,.btn.btn-youtube,.btn.btn-request,.btn.btn-pro{
+  background:#ffffff08;color:#e9e4f5;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);box-shadow:none;transition:box-shadow .25s,border-color .25s,color .25s}
+.btn.btn-twitch{--c:#a970ff}.btn.btn-youtube{--c:#ff4444}.btn.btn-request{--c:#ffc44d}.btn.btn-pro{--c:#5b8cff}.btn.btn-feedback,.btn.btn-play{--c:#42efcf}
+.btn.btn-twitch:is(:hover,:focus-visible,:active),.btn.btn-youtube:is(:hover,:focus-visible,:active),.btn.btn-request:is(:hover,:focus-visible,:active),.btn.btn-pro:is(:hover,:focus-visible,:active),.btn.btn-feedback:is(:hover,:focus-visible,:active){
+  color:#fff;border-color:var(--c);box-shadow:0 0 18px color-mix(in srgb,var(--c) 55%,transparent)}
+.shot{display:block;position:relative;max-width:340px;margin:0 auto 16px;border-radius:14px;overflow:hidden;border:1px solid #42efcf55}
+.shot img{display:block;width:100%;height:auto}
+.shot span{position:absolute;left:50%;top:14px;transform:translateX(-50%);white-space:nowrap;background:#0b0714cc;border:1px solid #42efcf88;border-radius:999px;padding:8px 16px;font-weight:700;color:#fff}
+.shot:is(:hover,:focus-visible){box-shadow:0 0 22px #42efcf66}
 #games.section,#tools.section,#creator.section,#about.section,#contact.section{padding:6px 0;min-height:0;background:none;border:0}
-.fold{border:1px solid #ffffff24;border-radius:18px;background:#171029;overflow:hidden}
+.fold{border:1px solid #ffffff24;border-radius:18px;background:#171029}
 .fold>summary{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 20px;cursor:pointer;list-style:none;text-align:left}
 .fold>summary::-webkit-details-marker{display:none}
 .fold>summary b{display:block;font-size:22px}
@@ -27,3 +31,6 @@
   .hero-crown,.hero-note,.hero figcaption,.identity{display:none}
   .hero-portrait{max-width:220px;margin-left:auto;margin-right:auto}
 }
+/* the open section's header stays under the top bar, so it can be closed from anywhere */
+.fold[open]>summary{position:sticky;top:66px;z-index:20;background:#171029;border-radius:18px 18px 0 0;border-bottom:1px solid #36264e}
+#games,#tools,#about,#creator,#contact{scroll-margin-top:70px}
