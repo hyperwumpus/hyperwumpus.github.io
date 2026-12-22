@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="hw-channel-banners.css">
 <link rel="stylesheet" href="hw-clean.css">
 <link rel="stylesheet" href="hw-folds.css?v=6">
+<link rel="stylesheet" href="hw-glass.css?v=1">
 <link rel="canonical" href="https://hyperwumpus.github.io/">
 </head>
 <body>
@@ -35,6 +36,7 @@
       <svg class="crown-mark" viewBox="0 0 64 48" aria-hidden="true"><path d="M8 38 L5 12 L19 22 L32 5 L45 22 L59 12 L56 38 Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><rect x="8" y="38" width="48" height="6" rx="3" fill="currentColor"/><circle cx="5" cy="10" r="3.5" fill="currentColor"/><circle cx="32" cy="5" r="3.5" fill="currentColor"/><circle cx="59" cy="10" r="3.5" fill="currentColor"/></svg>
       <span class="brand-word">HYPER<span>WUMPUS</span></span>
     </a>
+    <button type="button" class="hwq-open" data-ico="search">Search<kbd>⌘K</kbd></button>
     <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="main-nav">Menu +</button>
     <nav id="main-nav" class="navlinks" aria-label="Main navigation">
       <a href="#games">Games</a>
@@ -60,6 +62,7 @@
       <p class="tagline">Same dreams. <span>Bigger builds.</span></p>
       <p class="identity">I'm <strong>Misael Payan</strong>. I build software, make content, and turn the problems I run into into things other people can use. <strong>HyperWumpus is where all of that lives.</strong></p>
 
+      <div class="hero-go"><a class="go" href="blob-launch/" data-ico="play"><span class="words"><span>Play Blob Launch</span><span>Let’s fling!</span></span></a><a class="go2" href="#games">All games</a></div>
       <p class="hero-note">Entrepreneur · Software engineer · Rexburg, Idaho</p>
       </div>
       <figure class="hero-portrait">
@@ -77,28 +80,20 @@
 
 
   <div class="wrap top-socials">
-      <div class="socials">
-        <a href="https://github.com/hyperwumpus" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.75 2.69 1.25 3.35.95.1-.74.4-1.25.72-1.53-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.35.77 1.05.77 2.12v3.14c0 .3.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
-          <span>GitHub</span>
-        </a>
-        <a href="https://youtube.com/@HyperWumpus" target="_blank" rel="noopener">
+    <div class="social-group"><h2>Follow me</h2><div class="socials"><a href="https://youtube.com/@HyperWumpus" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23.5 7.2a3 3 0 0 0-2.12-2.14C19.5 4.55 12 4.55 12 4.55s-7.5 0-9.38.51A3 3 0 0 0 .5 7.2 31.3 31.3 0 0 0 0 12a31.3 31.3 0 0 0 .5 4.8 3 3 0 0 0 2.12 2.14c1.88.51 9.38.51 9.38.51s7.5 0 9.38-.51a3 3 0 0 0 2.12-2.14A31.3 31.3 0 0 0 24 12a31.3 31.3 0 0 0-.5-4.8ZM9.6 15.6V8.4L15.83 12 9.6 15.6Z"/></svg>
           <span>YouTube</span>
-        </a>
-        <a class="instagram-social" href="https://www.instagram.com/hyperwumpus/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.3"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none"/></svg><span>Instagram</span></a>
-        <a class="tiktok-social" href="https://www.tiktok.com/@hyperwumpus" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M15.5 2h-3v13.5a3 3 0 1 1-2.6-2.97V9.5A6 6 0 1 0 15.5 15V7.9a8.3 8.3 0 0 0 5 1.6V6.4c-2.8 0-5-1.9-5-4.4Z"/></svg><span>TikTok</span></a>
-        <a href="https://www.linkedin.com/in/misael-payan" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12ZM7.12 20.45H3.56V9h3.56v11.45Z"/></svg>
-          <span>LinkedIn</span>
-        </a>
-        <a href="https://www.twitch.tv/hyperwumpus" target="_blank" rel="noopener">
+        </a><a class="instagram-social" href="https://www.instagram.com/hyperwumpus/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.3"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none"/></svg><span>Instagram</span></a><a class="tiktok-social" href="https://www.tiktok.com/@hyperwumpus" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M15.5 2h-3v13.5a3 3 0 1 1-2.6-2.97V9.5A6 6 0 1 0 15.5 15V7.9a8.3 8.3 0 0 0 5 1.6V6.4c-2.8 0-5-1.9-5-4.4Z"/></svg><span>TikTok</span></a><a href="https://www.twitch.tv/hyperwumpus" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.26 2 2 6.46v15.1h5.5V24h3.14l2.46-2.46h3.8L22 16.46V2H4.26Zm16.24 13.2-2.8 2.8h-4.7l-2.46 2.46v-2.46H7.4V3.75h13.1v11.45ZM17.5 6.5v5.5h-1.75V6.5h1.75Zm-4.5 0v5.5H11.25V6.5H13Z"/></svg>
           <span>Twitch</span>
-        </a>
-        <a class="request-social" href="request/"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="12" height="12" rx="3"/><path d="m15 10 6-3v10l-6-3"/></svg><span>Request a video</span></a>
-        <a class="pro-social" href="https://misaelpayan.web.app" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg><span>Professional site</span></a>
-      </div>
+        </a></div></div>
+    <div class="social-group"><h2>Work with me</h2><div class="socials"><a href="https://github.com/hyperwumpus" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.75 2.69 1.25 3.35.95.1-.74.4-1.25.72-1.53-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.35.77 1.05.77 2.12v3.14c0 .3.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+          <span>GitHub</span>
+        </a><a href="https://www.linkedin.com/in/misael-payan" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12ZM7.12 20.45H3.56V9h3.56v11.45Z"/></svg>
+          <span>LinkedIn</span>
+        </a><a class="request-social" href="request/"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="12" height="12" rx="3"/><path d="m15 10 6-3v10l-6-3"/></svg><span>Request a video</span></a><a class="pro-social" href="https://misaelpayan.web.app" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg><span>Professional site</span></a></div></div>
   </div>
   <div class="wrap">
     <article class="feature">
@@ -111,7 +106,7 @@
   </div>
 
   <section id="games" class="section">
-<div class="wrap"><details class="fold fold-games"><summary><span><b>Games</b><small>Play, report bugs, join the beta</small></span></summary><div class="fold-body">
+<div class="wrap"><details class="fold fold-games"><summary data-ico="game"><span><b>Games</b><small>Play, report bugs, join the beta</small></span></summary><div class="fold-body">
     <div class="wrap">
       <div class="pc-grid">
 <article class="pc"><div class="pc-ic" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#ffc76d" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><rect x="4" y="4" width="24" height="24" rx="6"/><path d="M10 10h.1m6 6h.1m6 6h.1" stroke-width="4"/></svg></div><div class="pc-b"><h4>Hyper Vault <em class="new">New</em></h4><p>Party dice game. Roll, bank, don't get 7'd. Play with friends on your phones.</p><div class="pc-l"><a href="dice/">Play →</a></div></div></article>
@@ -126,8 +121,22 @@
 </div></details></div>
 </section>
 
+  <section id="creator" class="section creator-section">
+<div class="wrap"><details class="fold fold-creator"><summary data-ico="cam"><span><b>Creator &amp; streams</b><small>Twitch, YouTube, video requests</small></span></summary><div class="fold-body">
+    <div class="wrap creator-grid">
+      <figure class="gaming-portrait"><img src="rebrand-assets/gaming.webp" width="1254" height="1254" loading="lazy" alt="Gaming Mode: HyperWumpus in graphite cyber-ninja armor with green accents and Nexus"></figure>
+      <div class="creator-copy"><p class="eyebrow">Gaming & content</p><h2>Genji main.<br>Creator. Builder.</h2>
+        <p>Games, videos, music, and probably another project. It's all part of HyperWumpus.</p>
+        <p>The new stream direction brings the same characters and cyberpunk style into YouTube and Twitch. Nexus stays by my side. Glitch and Kura get their own corners of the world.</p>
+        <div class="row"><a class="btn btn-primary" href="https://www.twitch.tv/hyperwumpus" target="_blank" rel="noopener">Find me on Twitch ↗</a><a class="btn btn-ghost" href="https://www.youtube.com/@HyperWumpus" target="_blank" rel="noopener">Watch on YouTube ↗</a></div>
+      </div>
+    </div>
+  <p style="text-align:center;margin:28px 16px 0"><a class="btn btn-primary" href="request/">Request a video or challenge</a></p>
+</div></details></div>
+</section>
+
   <section id="tools" class="section section-alt">
-<div class="wrap"><details class="fold fold-tools"><summary><span><b>Tools &amp; concepts</b><small>Business, creator and website projects</small></span></summary><div class="fold-body">
+<div class="wrap"><details class="fold fold-tools"><summary data-ico="tools"><span><b>Tools &amp; concepts</b><small>Business, creator and website projects</small></span></summary><div class="fold-body">
     <div class="wrap">
       <h3 class="grp-h">Business</h3>
       <div class="pc-grid">
@@ -179,7 +188,7 @@
 </section>
 
   <section id="about" class="section section-alt">
-<div class="wrap"><details class="fold fold-about"><summary><span><b>About me</b><small>Who is behind HyperWumpus</small></span></summary><div class="fold-body">
+<div class="wrap"><details class="fold fold-about"><summary data-ico="user"><span><b>About me</b><small>Who is behind HyperWumpus</small></span></summary><div class="fold-body">
     <div class="wrap">
       <div class="about-grid">
         <div>
@@ -196,23 +205,9 @@
   </div></details></div>
 </section>
 
-  <section id="creator" class="section creator-section">
-<div class="wrap"><details class="fold fold-creator"><summary><span><b>Creator &amp; streams</b><small>Twitch, YouTube, video requests</small></span></summary><div class="fold-body">
-    <div class="wrap creator-grid">
-      <figure class="gaming-portrait"><img src="rebrand-assets/gaming.webp" width="1254" height="1254" loading="lazy" alt="Gaming Mode: HyperWumpus in graphite cyber-ninja armor with green accents and Nexus"></figure>
-      <div class="creator-copy"><p class="eyebrow">Gaming & content</p><h2>Genji main.<br>Creator. Builder.</h2>
-        <p>Games, videos, music, and probably another project. It's all part of HyperWumpus.</p>
-        <p>The new stream direction brings the same characters and cyberpunk style into YouTube and Twitch. Nexus stays by my side. Glitch and Kura get their own corners of the world.</p>
-        <div class="row"><a class="btn btn-primary" href="https://www.twitch.tv/hyperwumpus" target="_blank" rel="noopener">Find me on Twitch ↗</a><a class="btn btn-ghost" href="https://www.youtube.com/@HyperWumpus" target="_blank" rel="noopener">Watch on YouTube ↗</a></div>
-      </div>
-    </div>
-  <p style="text-align:center;margin:28px 16px 0"><a class="btn btn-primary" href="request/">Request a video or challenge</a></p>
-</div></details></div>
-</section>
-
   <!-- CONTACT -->
   <section id="contact" class="section section-alt">
-<div class="wrap"><details class="fold fold-contact"><summary><span><b>Have something to build?</b><small>Professional site, email, resumes</small></span></summary><div class="fold-body">
+<div class="wrap"><details class="fold fold-contact"><summary data-ico="mail"><span><b>Have something to build?</b><small>Professional site, email, resumes</small></span></summary><div class="fold-body">
     <div class="wrap contact-inner">
       
       <p class="section-sub">A role, a project, or a problem worth solving. Tell me what you have in mind.</p>
@@ -242,6 +237,7 @@
 <script src="hw-folds.js?v=6"></script>
 <script src="hw-leadflow-demo.js"></script>
 <script src="hw-showcase.js"></script>
+<script src="hw-glass.js?v=1"></script>
 </body>
 </html>
 

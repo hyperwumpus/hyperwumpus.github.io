@@ -1,0 +1,38 @@
+body{isolation:isolate}
+body::before{content:"";position:fixed;inset:-10vmax;z-index:-1;pointer-events:none;background:radial-gradient(34vmax 30vmax at 12% 24%,#ff4f8b4a,transparent 70%),radial-gradient(34vmax 30vmax at 90% 42%,#22e0d63d,transparent 70%),radial-gradient(38vmax 32vmax at 30% 86%,#7b4dff52,transparent 70%),radial-gradient(26vmax 22vmax at 80% 92%,#ffc44d2e,transparent 70%)}
+header.nav,.feature,.fold,.social-group,.hwq{background:#1a1130a6;-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border:1px solid #ffffff1f}
+header.nav{border-width:0 0 1px;background:#0b071499}
+header.nav .nav-inner{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hwq-open{display:flex;align-items:center;gap:8px;margin-left:auto;font:600 13px "Space Grotesk",sans-serif;color:#d9d0ea;background:#ffffff0f;border:1px solid #ffffff2b;border-radius:999px;padding:8px 14px;cursor:pointer}
+.hwq-open kbd{font:600 11px ui-monospace,monospace;background:#ffffff17;border-radius:6px;padding:2px 6px}
+.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.hero-go{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+a.go{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 24px;border-radius:999px;font-weight:700;text-decoration:none;color:#08130f;background:#42efcf;overflow:hidden}
+a.go .words{display:grid;overflow:hidden}
+a.go .words span{grid-area:1/1;white-space:nowrap;transition:transform .28s cubic-bezier(.3,.7,.2,1),opacity .2s}
+a.go .words span+span{transform:translateY(105%);opacity:0}
+a.go:is(:hover,:focus-visible,.win){box-shadow:0 0 26px #42efcf80}
+a.go:is(:hover,:focus-visible,.win) .words span:first-child{transform:translateY(-105%);opacity:0}
+a.go:is(:hover,:focus-visible,.win) .words span+span{transform:none;opacity:1}
+a.go:is(:hover,:focus-visible,.win) .ic{animation:hwfly 1.1s ease-in-out infinite}
+@keyframes hwfly{0%,12%{transform:none;opacity:1}45%{transform:translate(28px,-20px) rotate(8deg);opacity:0}46%{transform:translate(-24px,16px);opacity:0}80%,100%{transform:none;opacity:1}}
+a.go2{display:inline-flex;align-items:center;padding:14px 22px;border-radius:999px;border:1px solid #ffffff33;background:#ffffff0d;color:#fff;font-weight:700;text-decoration:none}
+.top-socials{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:16px}
+.social-group{border-radius:18px;padding:12px 14px 14px}
+.social-group h2{font:700 14px "Space Grotesk",sans-serif;margin:0 0 10px;text-align:center;letter-spacing:0;color:#d9d0ea}
+.top-socials .social-group .socials{margin:0;justify-content:center}
+.feature{margin-top:18px}
+.fold>summary{justify-content:flex-start}
+.fold>summary>.ic{width:24px;height:24px}.fold>summary::after{margin-left:auto}
+.fold-games>summary>.ic{color:#3ddc97}.fold-creator>summary>.ic{color:#b98cff}.fold-tools>summary>.ic{color:#7fd8e8}.fold-about>summary>.ic{color:#ffc44d}.fold-contact>summary>.ic{color:#7ea2ff}
+.hwq{width:min(520px,calc(100% - 28px));padding:0;margin:10vh auto auto;border-radius:20px;color:#fff;background:#1a1130d9;box-shadow:0 40px 90px -20px #000c}
+.hwq::backdrop{background:#05030b80;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.hwq input{width:100%;box-sizing:border-box;padding:18px 20px;border:0;border-bottom:1px solid #ffffff1f;background:transparent;color:#fff;font:500 17px "Space Grotesk",sans-serif;outline:0}
+.hwq-list{max-height:56vh;overflow:auto;padding:4px 8px 10px}
+.hwq-list h4{margin:12px 12px 4px;font-size:12px;color:#a99cc4}
+.hwq-list a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;color:#fff;text-decoration:none}
+.hwq-list a.on{background:#42efcf;color:#08130f}
+.hwq-list p{padding:14px 12px;color:#a99cc4}
+@media(max-width:760px){.hero-go{justify-content:center}.hwq-open kbd{display:none}}
+@media(prefers-reduced-motion:reduce){a.go .ic{animation:none!important}}
+@media(prefers-reduced-transparency:reduce){header.nav,.feature,.fold,.social-group,.hwq{background:#171029;backdrop-filter:none}}
