@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="HyperWumpus">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0b0714">
-<meta name="description" content="Misael Payan — Software Engineering student, 4+ years enterprise IT support, Sandbox founder building Scouter. Builder and creator as HyperWumpus.">
+<meta name="description" content="Misael Payan — entrepreneur and software engineer, 4+ years enterprise IT support, Sandbox founder building Scouter. Builder and creator as HyperWumpus.">
 <title>HyperWumpus — Misael Payan · Builder & Creator</title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="HyperWumpus — Misael Payan · Builder & Creator">
@@ -23,10 +23,11 @@
 <link rel="stylesheet" href="hw-refinements.css">
 <link rel="stylesheet" href="hw-channel-banners.css">
 <link rel="stylesheet" href="hw-clean.css">
+<link rel="stylesheet" href="hw-folds.css">
 <link rel="canonical" href="https://hyperwumpus.github.io/">
 </head>
 <body>
-<a class="skip" href="#work">Skip to work</a>
+<a class="skip" href="#games">Skip to games</a>
 
 <header class="nav">
   <div class="wrap nav-inner">
@@ -58,11 +59,8 @@
       <h1 class="wordmark"><span class="wm-pink">HYPER</span><span class="wm-cyan">WUMPUS</span></h1>
       <p class="tagline">Same dreams. <span>Bigger builds.</span></p>
       <p class="identity">I'm <strong>Misael Payan</strong>. I build software, make content, and turn the problems I run into into things other people can use. <strong>HyperWumpus is where all of that lives.</strong></p>
-      <div class="row hero-cta">
-        <a href="#games" class="btn btn-primary">See the work</a>
-        <a href="#contact" class="btn btn-ghost">Contact</a>
-      </div>
-      <p class="hero-note">Software Engineering student · Sandbox founder · Rexburg, Idaho</p>
+
+      <p class="hero-note">Entrepreneur · Software engineer · Rexburg, Idaho</p>
       </div>
       <figure class="hero-portrait">
         <button class="portrait-flip" type="button" aria-pressed="false" aria-label="Show Misael's real photo">
@@ -78,9 +76,24 @@
   </section>
 
 
+  <div class="wrap">
+    <article class="feature">
+      <p class="eyebrow">Newest game · help me test it</p>
+      <h2>Blob Launch</h2>
+      <p>Fling blobs onto moving ferries. It's an early test level, so tell me what to fix.</p>
+      <div class="row"><a class="btn btn-play" href="blob-launch/">▶ Play now</a><a class="btn btn-feedback" href="feedback/?game=blob-launch">Give feedback</a></div>
+    </article>
+    <div class="quick">
+      <a class="btn btn-twitch" href="https://www.twitch.tv/hyperwumpus" target="_blank" rel="noopener">Twitch</a>
+      <a class="btn btn-youtube" href="https://www.youtube.com/@HyperWumpus" target="_blank" rel="noopener">YouTube</a>
+      <a class="btn btn-request" href="request/">Request a video</a>
+      <a class="btn btn-pro" href="https://misaelpayan.web.app" target="_blank" rel="noopener">Professional site</a>
+    </div>
+  </div>
+
   <section id="games" class="section">
+<div class="wrap"><details class="fold fold-games"><summary><span><b>Games</b><small>Play, report bugs, join the beta</small></span></summary><div class="fold-body">
     <div class="wrap">
-      <div class="section-head"><p class="eyebrow">Play</p><h2>Games</h2></div>
       <div class="pc-grid">
 <article class="pc"><div class="pc-ic" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#ffc76d" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><rect x="4" y="4" width="24" height="24" rx="6"/><path d="M10 10h.1m6 6h.1m6 6h.1" stroke-width="4"/></svg></div><div class="pc-b"><h4>Hyper Vault <em class="new">New</em></h4><p>Party dice game. Roll, bank, don't get 7'd. Play with friends on your phones.</p><div class="pc-l"><a href="dice/">Play →</a></div></div></article>
 <article class="pc"><div class="pc-ic" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#ff93b1" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M5 5h22v16H15l-7 7v-7H5z"/><path d="M12 11q4-5 8 0 0 3-4 4m0 3h.1"/></svg></div><div class="pc-b"><h4>Who Did It? <em class="new">New</em></h4><p>Write a true story and guess who lived it. Play on one phone or join a room with friends.</p><div class="pc-l"><a href="party/">Play →</a></div></div></article>
@@ -90,12 +103,13 @@
 <article class="pc"><div class="pc-ic" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#ffad84" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><circle cx="21" cy="6" r="3"/><path d="m7 13 6-4 6 2 3 6h6m-10-5-5 8 6 3v6m-5-10-5 7H3"/></svg></div><div class="pc-b"><h4>OOF Runner</h4><p>A hand-drawn voice runner. Make a noise to jump, or switch to touch.</p><div class="pc-l"><a href="oof-runner/">Play →</a></div></div></article>
       </div>
     </div>
-  <p style="text-align:center;margin:28px 16px 0"><a class="btn btn-primary" href="feedback/">Send game feedback or a bug</a> <a class="btn btn-ghost" href="feedback/?kind=beta">Become a beta tester</a></p>
+  <p style="text-align:center;margin:28px 16px 0"><a class="btn btn-feedback" href="feedback/">Send game feedback or a bug</a> <a class="btn btn-ghost" href="feedback/?kind=beta">Become a beta tester</a></p>
+</div></details></div>
 </section>
 
   <section id="tools" class="section section-alt">
+<div class="wrap"><details class="fold fold-tools"><summary><span><b>Tools &amp; concepts</b><small>Business, creator and website projects</small></span></summary><div class="fold-body">
     <div class="wrap">
-      <div class="section-head"><p class="eyebrow">Build</p><h2>Tools &amp; concepts</h2></div>
       <h3 class="grp-h">Business</h3>
       <div class="pc-grid">
 <article class="pc"><div class="pc-ic" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#9cdee1" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="m7 4 6 5-3 4q3 6 9 8l4-4 5 5-3 5Q12 31 4 11z"/></svg></div><div class="pc-b"><h4>LeadFlow</h4><p>Lead tool for local service businesses: capture, score, reply, follow up.</p><div class="pc-l"><a href="#leadflow-demo">Try the demo ↓</a><a href="https://github.com/hyperwumpus/leadflow-ai" target="_blank" rel="noopener">Source ↗</a></div></div></article>
@@ -142,17 +156,15 @@
       </div></details>
       <p class="more-work">More on <a href="https://github.com/hyperwumpus" target="_blank" rel="noopener">my GitHub</a>.</p>
     </div>
-  </section>
+  </div></details></div>
+</section>
 
   <section id="about" class="section section-alt">
+<div class="wrap"><details class="fold fold-about"><summary><span><b>About me</b><small>Who is behind HyperWumpus</small></span></summary><div class="fold-body">
     <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">About</p>
-        <h2>The person behind the projects.</h2>
-      </div>
       <div class="about-grid">
         <div>
-          <p class="lede">I&rsquo;m Misael Payan, a Software Engineering student at BYU-Idaho building in the Sandbox program as a one-person team. Before that, I spent 4+ years in enterprise IT support at Melaleuca, coordinating critical incidents across global teams and building practical automation.</p>
+          <p class="lede">I&rsquo;m Misael Payan, an entrepreneur and software engineer building in the BYU-Idaho Sandbox program as a one-person team. Before that, I spent 4+ years in enterprise IT support at Melaleuca, coordinating critical incidents across global teams and building practical automation.</p>
           <p>I&rsquo;m bilingual in English and Spanish, and I prototype with AI-assisted workflows. As HyperWumpus, I make gaming and personality content. Business and fitness content are directions I want to develop, not published series yet.</p>
         </div>
         <div class="timeline">
@@ -162,28 +174,31 @@
         </div>
       </div>
     </div>
-  </section>
+  </div></details></div>
+</section>
 
   <section id="creator" class="section creator-section">
+<div class="wrap"><details class="fold fold-creator"><summary><span><b>Creator &amp; streams</b><small>Twitch, YouTube, video requests</small></span></summary><div class="fold-body">
     <div class="wrap creator-grid">
       <figure class="gaming-portrait"><img src="rebrand-assets/gaming.webp" width="1254" height="1254" loading="lazy" alt="Gaming Mode: HyperWumpus in graphite cyber-ninja armor with green accents and Nexus"></figure>
       <div class="creator-copy"><p class="eyebrow">Gaming & content</p><h2>Genji main.<br>Creator. Builder.</h2>
         <p>Games, videos, music, and probably another project. It's all part of HyperWumpus.</p>
         <p>The new stream direction brings the same characters and cyberpunk style into YouTube and Twitch. Nexus stays by my side. Glitch and Kura get their own corners of the world.</p>
-        <div class="row"><a class="btn btn-primary" href="https://www.twitch.tv/hyperwumpus" target="_blank" rel="noopener">Find me on Twitch ↗</a><a class="btn btn-ghost" href="https://www.youtube.com/@HyperWumpus" target="_blank" rel="noopener">Watch on YouTube ↗</a></div>
+        <div class="row"><a class="btn btn-twitch" href="https://www.twitch.tv/hyperwumpus" target="_blank" rel="noopener">Find me on Twitch ↗</a><a class="btn btn-youtube" href="https://www.youtube.com/@HyperWumpus" target="_blank" rel="noopener">Watch on YouTube ↗</a></div>
       </div>
     </div>
-  <p style="text-align:center;margin:28px 16px 0"><a class="btn btn-primary" href="request/">Request a video or challenge</a></p>
+  <p style="text-align:center;margin:28px 16px 0"><a class="btn btn-request" href="request/">Request a video or challenge</a></p>
+</div></details></div>
 </section>
 
   <!-- CONTACT -->
   <section id="contact" class="section section-alt">
+<div class="wrap"><details class="fold fold-contact"><summary><span><b>Have something to build?</b><small>Professional site, email, resumes</small></span></summary><div class="fold-body">
     <div class="wrap contact-inner">
-      <p class="eyebrow">Contact</p>
-      <h2>Have something to build?</h2>
+      
       <p class="section-sub">A role, a project, or a problem worth solving. Tell me what you have in mind.</p>
       <div class="row">
-        <a class="btn btn-primary" href="mailto:misaelpayan2@gmail.com?subject=Let%27s%20work%20together">misaelpayan2@gmail.com</a>
+        <a class="btn btn-pro" href="https://misaelpayan.web.app" target="_blank" rel="noopener">See my professional site ↗</a><a class="btn btn-ghost" href="mailto:misaelpayan2@gmail.com?subject=Let%27s%20work%20together">misaelpayan2@gmail.com</a>
       </div>
       <p class="resume-links"><a href="rebrand-assets/Misael_Payan_Software_Resume.pdf" download>Software resume ↓</a> · <a href="rebrand-assets/Misael_Payan_Creator_Resume.pdf" download>Creator resume ↓</a></p>
       <div class="socials">
@@ -207,7 +222,8 @@
         </a>
       </div>
     </div>
-  </section>
+  </div></details></div>
+</section>
 </main>
 
 <footer class="footer">
@@ -222,6 +238,7 @@
 </footer>
 <dialog id="artwork-viewer" aria-label="Kura interface concept at full size"><button type="button" autofocus>Close image ×</button><img alt="Kura interface concept"></dialog>
 <script src="hw-interactions.js"></script>
+<script src="hw-folds.js"></script>
 <script src="hw-leadflow-demo.js"></script>
 <script src="hw-showcase.js"></script>
 </body>

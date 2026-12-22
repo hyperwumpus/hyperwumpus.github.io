@@ -1,0 +1,29 @@
+.feature{margin:18px auto;padding:22px;border-radius:22px;border:2px solid #7fd8e8;background:linear-gradient(135deg,#163b4a,#2a1a4d);text-align:center}
+.feature h2{font-size:clamp(30px,8vw,46px);margin:4px 0 8px}
+.feature .row,.quick{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.feature .row{margin-top:14px}
+.quick{margin:0 0 22px}
+.quick .btn{flex:1 1 140px;max-width:240px;text-align:center;justify-content:center}
+.btn.btn-play{background:#ffd23f;color:#140d24;border-color:#ffd23f}
+.btn.btn-feedback{background:#3ddc97;color:#08261a;border-color:#3ddc97}
+.btn.btn-twitch{background:#9146ff;color:#fff;border-color:#9146ff}
+.btn.btn-youtube{background:#e60000;color:#fff;border-color:#e60000}
+.btn.btn-request{background:#ff8a1e;color:#241000;border-color:#ff8a1e}
+.btn.btn-pro{background:#2f6bff;color:#fff;border-color:#2f6bff}
+#games.section,#tools.section,#creator.section,#about.section,#contact.section{padding:6px 0;min-height:0;background:none;border:0}
+.fold{border:1px solid #ffffff24;border-radius:18px;background:#171029;overflow:hidden}
+.fold>summary{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 20px;cursor:pointer;list-style:none;text-align:left}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary b{display:block;font-size:22px}
+.fold>summary small{display:block;opacity:.7;font-size:13px}
+.fold>summary::after{content:"+";font-size:30px;line-height:1}
+.fold[open]>summary::after{content:"−"}
+.fold-body{padding:6px 16px 22px}
+.fold-body>.wrap{width:100%;max-width:100%;padding:0}
+.fold-games{border-color:#3ddc9788}.fold-tools{border-color:#7fd8e888}.fold-creator{border-color:#9146ffaa}.fold-about{border-color:#ffc44d88}.fold-contact{border-color:#2f6bffaa}
+#contact .contact-inner{text-align:center}
+@media(max-width:760px){
+  .hero{min-height:0;padding-top:18px;padding-bottom:6px}
+  .hero-crown,.hero-note,.hero figcaption,.identity{display:none}
+  .hero-portrait{max-width:220px;margin-left:auto;margin-right:auto}
+}
