@@ -9,11 +9,20 @@
     requestAnimationFrame(() => t.scrollIntoView());
   };
   document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a) open(a.getAttribute('href')); });
-  // Closing from a pinned header jumps back to that section instead of leaving you lost.
-  document.querySelectorAll('details.fold > summary').forEach(s => s.addEventListener('click', () => {
-    const d = s.parentElement;
-    if (d.open && d.getBoundingClientRect().top < 66) requestAnimationFrame(() => d.closest('section').scrollIntoView());
-  }));
+  // Tap any empty spot in an open section (or its title) to close it.
+  const busy = 'a,button,input,select,textarea,label,summary,form,video,audio,canvas,iframe,[role="button"],[tabindex]';
+  document.querySelectorAll('details.fold').forEach(d => {
+    const back = () => requestAnimationFrame(() => {
+      const s = d.closest('section');
+      if (s.getBoundingClientRect().top < 66) s.scrollIntoView();
+    });
+    d.querySelector(':scope > summary').addEventListener('click', () => { if (d.open) back(); });
+    d.querySelector(':scope > .fold-body').addEventListener('click', e => {
+      if (!e.target.isConnected || e.target.closest(busy) || getComputedStyle(e.target).cursor === 'pointer' || String(getSelection())) return;
+      d.open = false;
+      back();
+    });
+  });
   addEventListener('hashchange', () => open(location.hash));
   open(location.hash);
 })();

@@ -22,8 +22,6 @@
   .hero-crown,.hero-note,.hero figcaption,.identity{display:none}
   .hero-portrait{max-width:220px;margin-left:auto;margin-right:auto}
 }
-/* the open section's header stays under the top bar, so it can be closed from anywhere */
-.fold[open]>summary{position:sticky;top:66px;z-index:20;background:#171029;border-radius:18px 18px 0 0;border-bottom:1px solid #36264e}
 #games,#tools,#about,#creator,#contact{scroll-margin-top:70px}
 .top-socials .socials{margin:16px auto 4px}
 .socials a.request-social{--social:#ffc44d}
