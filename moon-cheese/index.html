@@ -38,8 +38,8 @@ button{font:700 19px/1.2 Andika,"Trebuchet MS",sans-serif;color:var(--night);bac
 <section id="pause" class="panel mid" hidden><h2>Paused</h2><button id="resume">Keep going</button><button id="redo" class="q">Back to the last buoy</button><button id="snd" class="q">Sound on</button><button class="q home">Title</button></section>
 <section id="over" class="panel mid" hidden><h2 id="od"></h2><p id="ob"></p><button id="oagain">Again</button><button class="q home">Title</button></section>
 <section id="end" class="panel mid" hidden><h2>The Moon Is Not Cheese</h2><p>She visits every night anyway.</p><p id="endstars"></p><button class="home">Goodnight</button></section>
-<script>addEventListener('error',e=>{const p=document.getElementById('loadp');if(p)p.textContent='The game could not start in this browser. Try updating it, or open the page in Chrome or Safari.'},true)</script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script>addEventListener('error',e=>{if(e.target.tagName==='LINK')return;const p=document.getElementById('loadp');if(p)p.textContent='This game needs 3D graphics, and this browser has them turned off or blocked. Try Chrome or Safari, or turn on graphics acceleration in the browser settings.'},true)</script>
+<script type="importmap">{"imports":{"three":"../shared/three/three.module.min.js","three/addons/":"../shared/three/addons/"}}</script>
 <script type="module" src="js/game.js"></script>
 <script src="../shared/home.js" data-game="moon-cheese" defer></script>
 </body></html>

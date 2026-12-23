@@ -73,8 +73,8 @@ body:not(.touch) .t,body:not(.touch) .k-t,.touch .k-pc{display:none}.touch #boss
 <section id="pause" class="panel mid" hidden><h2>Paused</h2><div class="menu"><button id="resume">Keep going</button><button id="snd">Sound on</button><button id="shk">Shake on</button><button class="home">Quit to title</button></div><p class="k-pc">Right-click thread · E pull or zip · Left-click slash · Space dash · Q Great Knot</p><p class="k-t">Tap a thing, then tap another to snap them. Tap the same thing twice to pull.</p></section>
 <section id="dead" class="panel mid" hidden><h2>The thread went slack</h2><div class="menu"><button id="retry">Rethread</button><button class="home">Quit to title</button></div></section>
 <section id="end" class="panel mid" hidden><h2 id="endh"></h2><p id="endp"></p><div id="stats"></div><div class="menu"><button id="again"></button><button class="home">Title</button></div></section>
-<script>addEventListener('error',e=>{const p=document.getElementById('loadp');if(p)p.textContent='The game could not start in this browser. Try updating it, or open the page in Chrome or Safari.'},true)</script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script>addEventListener('error',e=>{if(e.target.tagName==='LINK')return;const p=document.getElementById('loadp');if(p)p.textContent='This game needs 3D graphics, and this browser has them turned off or blocked. Try Chrome or Safari, or turn on graphics acceleration in the browser settings.'},true)</script>
+<script type="importmap">{"imports":{"three":"../shared/three/three.module.min.js","three/addons/":"../shared/three/addons/"}}</script>
 <script type="module" src="js/game.js"></script>
 <script src="../shared/home.js" data-game="snapthread" defer></script>
 </body></html>
