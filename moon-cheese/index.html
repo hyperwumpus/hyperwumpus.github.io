@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>The Moon Is Not Cheese</title>
+<meta name="claude:search" content="The Moon Is Not Cheese, a story game in the browser. You play the Moon: the sea rises to you, and Crumb, a mouse in a teacup boat, follows your light because she thinks you are cheese. Five nights of tide puzzles, a whale, a monster and an ending. Moonlit 3D diorama sea, one-finger or mouse control. A tide game, physics puzzle and short storybook adventure.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="description" content="You are the Moon. A very small mouse thinks you are cheese. She is on her way. A short story game by HyperWumpus.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gorditas:wght@700&family=Andika:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark;--cream:#fff3d6;--moon:#ffdc8c;--night:#141a42}
+*{box-sizing:border-box;min-width:0}html,body{margin:0;height:100%;overflow:hidden;background:#1b2358;color:var(--cream);font:400 17px/1.5 Andika,"Trebuchet MS",sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+h1,h2,.d{font-family:Gorditas,Georgia,serif;font-weight:700;line-height:1.05;margin:0}[hidden]{display:none!important}
+button{font:700 19px/1.2 Andika,"Trebuchet MS",sans-serif;color:var(--night);background:var(--moon);border:0;border-radius:99px;min-height:50px;padding:10px 30px;cursor:pointer}button.q{background:none;color:var(--cream)}button:hover:not(:disabled){filter:brightness(1.1)}button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="view" aria-label="Game view: the Moon above a small sea"></canvas>
+<style>#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;background:linear-gradient(#141a4a,#3d4f9a 65%,#b08fb8);z-index:9;text-align:center;padding:20px}#load h2{font-size:clamp(30px,6vw,52px)}#load p{margin:0}</style>
+<div id="load"><h2>The Moon Is Not Cheese</h2><p id="loadp">Filling the sea…</p></div>
+<style>
+.panel{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;pointer-events:none}.panel>*{pointer-events:auto}
+#title{justify-content:center;align-items:flex-start;padding:clamp(20px,5vw,64px);gap:14px}#title h1{font-size:clamp(46px,7.2vw,100px);max-width:7.2em;text-shadow:0 4px 0 #141a4288,0 6px 34px #141a42;pointer-events:none}#title p{margin:0;font-size:clamp(17px,1.7vw,21px);max-width:22em;text-wrap:balance;text-shadow:0 1px 10px #141a42,0 0 3px #141a42;pointer-events:none}
+#title .row{display:flex;align-items:center;gap:4px;margin-left:-28px;text-shadow:0 1px 10px #141a42}#nights{display:flex;gap:6px;margin-left:-6px}#nights button{background:none;padding:4px 6px;min-width:52px;color:var(--moon);font-size:14px;border-radius:12px;display:grid;justify-items:center}#nights button:disabled{opacity:.42;cursor:default}#nights svg{width:42px;height:42px}
+@media(max-width:700px){#title{justify-content:flex-end;padding-bottom:34px}#title h1{font-size:47px}}
+</style>
+<section id="title" class="panel" hidden><h1>The Moon Is Not Cheese</h1><p>But a very small mouse thinks it is, and she is on her way.</p><button id="go">Begin</button><div id="nights"></div><div class="row"><button id="endless" class="q">Endless tide</button><span id="best"></span></div></section>
+<style>
+#hud{position:fixed;inset:0;z-index:3;pointer-events:none}#stars{position:absolute;left:22px;top:14px;font-size:27px;letter-spacing:3px}#stars i{font-style:normal;color:#141a4288}#stars i.on{color:var(--moon);text-shadow:0 0 14px #ffdc8caa}
+#cups{position:absolute;left:24px;top:60px;display:flex;gap:9px}#cups i{position:relative;width:21px;height:16px;background:var(--cream);border-radius:3px 3px 11px 11px;box-shadow:0 2px 6px #141a4266}#cups i::after{content:"";position:absolute;right:-6px;top:2px;width:7px;height:8px;border:2.5px solid var(--cream);border-left:0;border-radius:0 6px 6px 0}#cups i.off{opacity:.25}
+#pz{position:absolute;right:14px;top:12px;width:50px;padding:0;pointer-events:auto;background:none;color:var(--cream);display:grid;place-items:center}#pz svg{width:24px;height:24px}
+#line{position:absolute;left:50%;bottom:clamp(26px,6vh,58px);transform:translateX(-50%);width:max-content;max-width:min(680px,90vw);text-align:center;text-wrap:balance;font-size:clamp(20px,2.3vw,28px);line-height:1.35;opacity:0;transition:opacity .4s;text-shadow:0 2px 12px #0b1030,0 0 4px #0b1030}#line.on{opacity:1}#line.crumb{color:#ffd0c4;font-weight:700}
+#tip{position:absolute;left:50%;top:clamp(18px,4vh,40px);transform:translate(-50%,-10px);width:max-content;max-width:min(500px,66vw);text-align:center;text-wrap:balance;font-weight:700;color:var(--night);background:var(--cream);border-radius:20px;padding:11px 22px;opacity:0;transition:.35s}#tip.on{opacity:1;transform:translate(-50%,0)}
+#card{position:absolute;left:0;right:0;top:30vh;text-align:center;opacity:0;text-shadow:0 3px 26px #0b1030}#card.on{animation:cd 4s both}@keyframes cd{0%{opacity:0;transform:translateY(12px)}15%,72%{opacity:1;transform:none}100%{opacity:0}}#ca{font-size:clamp(46px,8vw,96px)}#cb{font-size:22px;margin-top:6px}
+.mid{align-items:center;justify-content:center;text-align:center;gap:12px;padding:20px}.mid h2{font-size:clamp(40px,7vw,80px)}#pause{background:#141a42b8;pointer-events:auto}#end{justify-content:flex-end;padding-bottom:7vh;background:linear-gradient(#141a4200 45%,#141a42aa)}#end p{margin:0;font-size:20px}
+@media(max-width:700px){#tip{top:92px;max-width:88vw}#line{bottom:11vh}}
+</style>
+<div id="hud" hidden><div id="stars" aria-label="Stars found"></div><div id="cups" role="img"></div><div id="card"><div id="ca" class="d"></div><div id="cb"></div></div><div id="tip" role="status"></div><div id="line" aria-live="polite"></div><button id="pz" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 4v16M17 4v16" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button></div>
+<style>#bw{position:fixed;left:0;top:0;z-index:4;pointer-events:none}#bub{position:absolute}#bub b{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font-size:21px;color:var(--night);background:var(--cream);border-radius:16px;padding:3px 14px}</style>
+<div id="bw"><div id="bub" hidden><b id="bubt"></b></div></div>
+<section id="pause" class="panel mid" hidden><h2>Paused</h2><button id="resume">Keep going</button><button id="redo" class="q">Back to the last buoy</button><button id="snd" class="q">Sound on</button><button class="q home">Title</button></section>
+<section id="over" class="panel mid" hidden><h2 id="od"></h2><p id="ob"></p><button id="oagain">Again</button><button class="q home">Title</button></section>
+<section id="end" class="panel mid" hidden><h2>The Moon Is Not Cheese</h2><p>She visits every night anyway.</p><p id="endstars"></p><button class="home">Goodnight</button></section>
+<script>addEventListener('error',e=>{const p=document.getElementById('loadp');if(p)p.textContent='The game could not start in this browser. Try updating it, or open the page in Chrome or Safari.'},true)</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="js/game.js"></script>
+<script src="../shared/home.js" data-game="moon-cheese" defer></script>
+</body></html>
