@@ -5,7 +5,7 @@ const cv=document.getElementById("c"),g=cv.getContext("2d");
 const WORLDS=[["Sprout Island","sprout","#062a30","#2d8f8c"],["Ember Island","ember","#33140c","#a4552f"],["Moon Island","moon","#15123a","#4a4a94"]];
 const art=WORLDS.map(w=>{ const i=new Image(); i.src="art/"+w[1]+".webp"; return i; });
 const COL=["#ff4d6d","#ff9f1c","#ffd93d","#8ce03f","#2ec27e","#2bd9d9","#4aa8ff"];
-let save={stars:[],mute:false,best:0,bank:0,pick:0}; try{ save=Object.assign(save,JSON.parse(localStorage.getItem("blob-launch-v1")||"{}")); }catch(e){}
+let save={stars:[],mute:false,best:0,bank:0,pick:0,tricks:0,runs:0,chain:0,rt:0,own:null,from:0,daily:{d:"",b:0}}; try{ save=Object.assign(save,JSON.parse(localStorage.getItem("blob-launch-v1")||"{}")); }catch(e){}
 const store=()=>{ try{ localStorage.setItem("blob-launch-v1",JSON.stringify(save)); }catch(e){} };
 const open=i=>i===0||save.stars[i-1]>0;
 let screen="home",world=0,lv=0,S=null,drag=null,fx=[],msg="",msgT=0,clock=0,shake=0,endT=0,trail=[],actx,hits=[];
@@ -105,10 +105,18 @@ function drawPlay(){
 }
 
 // ---------- Climb mode ----------
-const K=BlobClimb, NEED=[0,15,40,80,130,200,300,420,560,720,900,1100];
+const K=BlobClimb;
+const POWERS=["All-rounder. No weak spots","Burns through one spike per jump","Pulls nearby stars in","Springs higher off walls","Grips ledges and slows crumbling","Two flings in the air","Starts with a bubble shield","Glides down slowly","Double stars for trick shots","Longer slow motion to aim","Survives one deadly hit","Water rises slower"];
+const GOALS=[null,["Climb 100 m",()=>save.best,100],["Collect 40 stars",()=>save.bank,40],["Land 10 trick shots",()=>save.tricks,10],["Climb 200 m",()=>save.best,200],["Chain 5 stars in one flight",()=>save.chain,5],["Collect 150 stars",()=>save.bank,150],["Climb 400 m",()=>save.best,400],["5 trick shots in one run",()=>save.rt,5],["Chain 10 stars in one flight",()=>save.chain,10],["Play 25 climbs",()=>save.runs,25],["Climb 700 m",()=>save.best,700]];
+if(!Array.isArray(save.own)){ const old=[0,15,40,80,130,200,300,420,560,720,900,1100]; save.own=old.map((n,i)=>save.bank>=n?i:-1).filter(i=>i>=0); }
+const met=c=>!GOALS[c]||GOALS[c][1]()>=GOALS[c][2];
+function award(){ let got=-1; for(let c=1;c<12;c++) if(!save.own.includes(c)&&met(c)){ save.own.push(c); if(got<0) got=c; } return got; }
+award(); store();
+const ZS=[0,150,400,700], ZN=["Sprout Shore","Cloud Steps","Ember Sunset","Firefly Night"], today=()=>{ const d=new Date(); return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate(); };
+let daily=false,best0=0,fresh=0;
 let cl=null,bump={},rings=[],pops=[],newBest=false,lastZone=0,overT=0,cdrag=null,slowT=0,ctrail=[],unlocked=-1;
-const owned=c=>save.bank>=NEED[c];
-function startClimb(){ cl=K.make((Math.random()*4e9)>>>0); screen="climb"; bump={}; rings=[]; pops=[]; fx=[]; ctrail=[]; newBest=false; lastZone=0; overT=0; cdrag=null; unlocked=-1; say("Pull back anywhere, then let go",5); }
+const owned=c=>c===0||save.own.includes(c);
+function startClimb(){ if(save.best<save.from) save.from=0; if(daily&&save.daily.d!==today()) save.daily={d:today(),b:0}; best0=daily?save.daily.b:save.best; cl=K.make(daily?today():(Math.random()*4e9)>>>0,save.pick,daily?0:save.from); screen="climb"; bump={}; rings=[]; pops=[]; fx=[]; ctrail=[]; newBest=false; lastZone=BlobScene.zone(cl.score).i; overT=0; cdrag=null; unlocked=-1; say(save.runs<3?"Pull back anywhere, then let go":daily?"Today's climb. Same for everyone":"Chain stars without landing for a bonus",4); }
 const word=(t,x,y,c="#fff",s=17)=>pops.push({t,x,y,c,s,l:1.1});
 const wpop=(x,y,c,n)=>{ for(let i=0;i<n;i++) fx.push({x,y,vx:(Math.random()-.5)*240,vy:-Math.random()*240,l:.8,c,s:2+Math.random()*3}); };
 function cvel(){ let dx=cdrag.sx-cdrag.x,dy=cdrag.sy-cdrag.y; const d=Math.hypot(dx,dy)||1; if(d>K.PULL){dx*=K.PULL/d;dy*=K.PULL/d;} const p=K.POWER*Math.sqrt(K.grav(cl)/900); return {vx:dx*p,vy:dy*p,d:Math.min(d,K.PULL),dx,dy}; }
@@ -120,12 +128,15 @@ function climbEvents(){
     if(k==="wall"){ tone(240+a*90,330+a*130,.09,"triangle",.05); wpop(x,y,"#ffe08a",7); if(a>1) word("Bank x"+a,Math.max(60,Math.min(300,x)),y-20,"#ffe08a"); buzz(8); }
     if(k==="land"){ bump[d]=1; wpop(x,y,"#fff8",5); if(a>0){ tone(300*Math.pow(1.06,Math.min(18,cl.streak)),340*Math.pow(1.06,Math.min(18,cl.streak)),.12,"sine",.05); if(b){ word("Trick shot! +"+c+"★",x,y-44,"#ffce3d",20); shake=.18; wpop(x,y-20,"#ffce3d",16); tone(660,1320,.22,"triangle",.05,.06); } else if(c) word("Big air! +"+c+"★",x,y-44,"#9ff0ff",19); } }
     if(k==="leaf"){ bump[a]=1; tone(200,700,.22,"sine",.06); wpop(x,y,"#b8f28a",12); word("Boing!",x,y-26,"#d6ffb0"); }
-    if(k==="star"){ tone(900,1400,.1,"sine",.045); wpop(x,y,"#ffce3d",7); }
+    if(k==="star"){ const q=Math.pow(1.09,Math.min(14,a)); tone(700*q,1000*q,.11,"sine",.05); wpop(x,y,"#ffce3d",7); if(a>1) word(a%5===0?"Star surf x"+a+"! +5★":"x"+a,x,y-22,a%5===0?"#ffce3d":"#fff3b8",a%5===0?22:15); if(a%5===0&&a) shake=.15; }
+    if(k==="burn"){ word("Burned!",x,y-22,"#ffb27a",19); wpop(x,y,"#ff9f1c",18); tone(200,600,.18,"sawtooth",.03); }
+    if(k==="block"){ word("Phew!",x,y-30,"#bff3ff",22); shake=.3; wpop(x,y,"#9feaff",24); tone(600,200,.25,"triangle",.05); buzz(40); }
+    if(k==="up"){ word({magnet:"Star magnet!",rocket:"Rocket!",freeze:"Water frozen!"}[a],x,y-28,"#fff",20); wpop(x,y,"#fff",16); tone(400,1200,.3,a==="rocket"?"sawtooth":"triangle",.04); shake=a==="rocket"?.5:0; buzz(30); }
     if(k==="bubble"){ word("Bubble shield!",x,y-24,"#bff3ff",19); tone(500,900,.3,"sine",.06); }
     if(k==="ouch"){ word("Ouch!",x,y-24,"#ff9aa8",20); tone(170,80,.2,"sawtooth",.035); shake=.3; buzz([25,30,25]); }
     if(k==="crumbled"){ tone(120,60,.2,"square",.03); wpop(x,y+16,"#a98362",14); }
     if(k==="saved"){ word("Saved!",x,y-40,"#bff3ff",24); shake=.3; wpop(x,y,"#e8fbff",30); tone(300,1100,.35,"sine",.06); }
-    if(k==="over"){ wpop(x,y,"#e8fbff",34); tone(340,60,.5,"triangle",.06); buzz(60); newBest=cl.score>save.best; const had=NEED.filter(n=>save.bank>=n).length; save.best=Math.max(save.best,cl.score); save.bank+=cl.got; const now=NEED.filter(n=>save.bank>=n).length; if(now>had) unlocked=now-1; store(); cdrag=null; }
+    if(k==="over"){ wpop(x,y,cl.why==="Splash!"?"#e8fbff":SquishCritters.colors[save.pick],34); shake=.5; tone(340,60,.5,"triangle",.06); buzz(60); newBest=cl.score>best0; if(daily) save.daily.b=Math.max(save.daily.b,cl.score); save.best=Math.max(save.best,cl.score); save.bank+=cl.got; save.tricks+=cl.tricks; save.runs++; save.chain=Math.max(save.chain,cl.bestChain); save.rt=Math.max(save.rt,cl.tricks); fresh=save.own.length; unlocked=award(); fresh=save.own.length-fresh; store(); cdrag=null; }
   }
   cl.ev.length=0; const z=BlobScene.zone(cl.score).i; if(z>lastZone){ lastZone=z; say(["","Cloud Steps","Ember Sunset","Firefly Night","Outer Space: low gravity"][z],3); [440,554,659].forEach((f,i)=>tone(f,f,.3,"sine",.04,i*.1)); }
 }
@@ -144,22 +155,27 @@ function drawClimb(){
   S.stars.forEach((o,i)=>star(o.x,o.y+Math.sin(clock*3+o.x)*3,11+Math.sin(clock*4+o.y),true));
   for(const o of S.bubbles){ const y=o.y+Math.sin(clock*2)*4; g.strokeStyle="#dffaff"; g.lineWidth=3; g.fillStyle="#9feaff55"; g.beginPath(); g.arc(o.x,y,16,0,7); g.fill(); g.stroke(); g.fillStyle="#fff"; g.beginPath(); g.arc(o.x-5,y-6,3,0,7); g.fill(); }
   for(const o of S.thorns){ const x=K.thornX(S,o); g.fillStyle="#3a1538"; g.beginPath(); for(let i=0;i<20;i++){ const a=i*Math.PI/10+clock*.6,q=i%2?10:19; g.lineTo(x+Math.cos(a)*q,o.y+Math.sin(a)*q); } g.fill(); g.fillStyle="#d6336c"; g.beginPath(); g.arc(x,o.y,8,0,7); g.fill(); }
+  for(const z of S.zaps){ if(z.y<cam-20||z.y>cam+H+20) continue; const on=K.zapOn(S,z),warn=K.zapWarn(S,z); for(const x of [z.a+7,z.b-7]){ g.fillStyle="#2a2450"; g.beginPath(); g.arc(x,z.y,10,0,7); g.fill(); g.fillStyle=on?"#fff":warn&&Math.sin(clock*40)>0?"#ffe066":"#6d64b8"; g.beginPath(); g.arc(x,z.y,5,0,7); g.fill(); }
+    if(on||warn){ g.lineJoin="round"; for(const [wd,co] of on?[[9,"#ff3d6e88"],[3.5,"#fff"]]:[[1.5,"#ffe06699"]]){ g.strokeStyle=co; g.lineWidth=wd; g.beginPath(); g.moveTo(z.a+7,z.y); for(let x=z.a+20;x<z.b-12;x+=13) g.lineTo(x,z.y+(Math.random()-.5)*(on?13:4)); g.lineTo(z.b-7,z.y); g.stroke(); } } }
+  for(const o of S.holes){ if(o.y<cam-90||o.y>cam+H+90) continue; for(let i=4;i>0;i--){ g.globalAlpha=.16; g.fillStyle="#a57bff"; g.beginPath(); g.ellipse(o.x,o.y,i*17+Math.sin(clock*3+i)*3,i*13,clock*1.5+i,0,7); g.fill(); } g.globalAlpha=1; g.fillStyle="#05020f"; g.beginPath(); g.arc(o.x,o.y,17,0,7); g.fill(); g.strokeStyle="#e5d2ff"; g.lineWidth=2; g.stroke(); }
+  for(const o of S.ups){ const y=o.y+Math.sin(clock*2.5+o.x)*4; g.fillStyle="#fffcf0"; g.beginPath(); g.arc(o.x,y,17,0,7); g.fill(); g.strokeStyle="#ffce3d"; g.lineWidth=3; g.stroke(); g.save(); g.translate(o.x,y); if(o.k==="magnet"){ g.lineWidth=6; g.strokeStyle="#ff4d6d"; g.beginPath(); g.arc(0,1,7,0,Math.PI); g.stroke(); g.beginPath(); g.moveTo(-7,1); g.lineTo(-7,-5); g.moveTo(7,1); g.lineTo(7,-5); g.stroke(); g.fillStyle="#c9d2dc"; g.fillRect(-10,-9,6,4); g.fillRect(4,-9,6,4); } else if(o.k==="rocket"){ g.fillStyle="#ff7a3d"; g.beginPath(); g.moveTo(-4,6); g.lineTo(0,13); g.lineTo(4,6); g.fill(); g.fillStyle="#4aa8ff"; g.beginPath(); g.moveTo(0,-12); g.quadraticCurveTo(8,-3,5,7); g.lineTo(-5,7); g.quadraticCurveTo(-8,-3,0,-12); g.fill(); g.fillStyle="#fff"; g.beginPath(); g.arc(0,-2,2.6,0,7); g.fill(); } else { g.strokeStyle="#3aa7d8"; g.lineWidth=2.6; for(let i=0;i<3;i++){ g.rotate(Math.PI/3); g.beginPath(); g.moveTo(0,-10); g.lineTo(0,10); g.stroke(); } } g.restore(); }
+  if(S.rocket>0) for(let i=0;i<3;i++) fx.push({x:b.x+(Math.random()-.5)*14,y:b.y+16,vx:(Math.random()-.5)*60,vy:200,l:.5,c:i?"#ff9f1c":"#ffe066",s:3+Math.random()*4});
   for(const q of rings){ g.globalAlpha=q.l*1.6; g.strokeStyle=q.c; g.lineWidth=4; g.beginPath(); g.arc(q.x,q.y,20+(.5-q.l)*90,0,7); g.stroke(); } g.globalAlpha=1;
   const col=SquishCritters.colors[save.pick]; ctrail.forEach(([x,y],i)=>{ g.globalAlpha=i/38; g.fillStyle=col; g.beginPath(); g.arc(x,y,K.R*i/16,0,7); g.fill(); }); g.globalAlpha=1;
   let sq=b.on==null?-Math.min(.6,Math.abs(b.vy)/1300):.35*(bump[b.on]||0),bx=b.x,by=b.y;
-  if(cdrag){ const v=cvel(); if(v.d>14){ const can=v.vy<60; let px=b.x,py=b.y,vx=v.vx,vy=v.vy; g.fillStyle=can?"#fff":"#ff9aa8"; for(let i=1;i<=48;i++){ const d=1/60; vy+=K.grav(S)*d; px+=vx*d; py+=vy*d; if(px<K.EDGE+K.R&&vx<0||px>W-K.EDGE-K.R&&vx>0) vx*=-.88; if(i%3===0){ g.globalAlpha=1-i/52; g.beginPath(); g.arc(px,py,3.2,0,7); g.fill(); } } g.globalAlpha=1; if(b.on!=null){ bx-=v.dx*.14; by-=Math.min(0,v.dy*.05); sq=v.d/K.PULL*.9; } } }
-  if(S.state==="play"){ if(S.shield){ g.fillStyle="#9feaff44"; g.strokeStyle="#dffaff"; g.lineWidth=3; g.beginPath(); g.arc(bx,by,26,0,7); g.fill(); g.stroke(); } SquishCritters.draw(g,bx,by,K.R+3,save.pick,b.stun>0||b.vy>350?2:1,clock,{sq,look:cdrag?Math.sign(cvel().dx):0}); if(b.on==null&&b.air>0){ g.strokeStyle="#fff"; g.globalAlpha=.65; g.lineWidth=2.5; g.beginPath(); g.arc(bx,by,25+Math.sin(clock*8)*2,0,7); g.stroke(); g.globalAlpha=1; } }
+  if(cdrag){ const v=cvel(); if(v.d>14){ const can=v.vy<60; let px=b.x,py=b.y,vx=v.vx,vy=v.vy; g.fillStyle=can?"#fff":"#ff9aa8"; for(let i=1;i<=48;i++){ const d=1/60; vy+=K.grav(S)*(S.c===7&&vy>0?.5:1)*d; px+=vx*d; py+=vy*d; if(px<K.EDGE+K.R&&vx<0||px>W-K.EDGE-K.R&&vx>0) vx*=-.88; if(i%3===0){ g.globalAlpha=1-i/52; g.beginPath(); g.arc(px,py,3.2,0,7); g.fill(); } } g.globalAlpha=1; if(b.on!=null){ bx-=v.dx*.14; by-=Math.min(0,v.dy*.05); sq=v.d/K.PULL*.9; } } }
+  if(S.state==="play"){ if(S.shield){ g.fillStyle="#9feaff44"; g.strokeStyle="#dffaff"; g.lineWidth=3; g.beginPath(); g.arc(bx,by,26,0,7); g.fill(); g.stroke(); } SquishCritters.draw(g,bx,by,K.R+3,save.pick,b.stun>0||b.vy>350?2:1,clock,{sq,look:cdrag?Math.sign(cvel().dx):0}); if(S.inv>0&&S.rocket<=0){ g.globalAlpha=.3+.3*Math.sin(clock*30); g.fillStyle="#fff"; g.beginPath(); g.arc(bx,by,24,0,7); g.fill(); g.globalAlpha=1; } if(b.on==null&&b.air>1){ g.strokeStyle="#2bd9d9"; g.lineWidth=2.5; g.beginPath(); g.arc(bx,by,31,0,7); g.stroke(); } if(b.on==null&&b.air>0){ g.strokeStyle="#fff"; g.globalAlpha=.65; g.lineWidth=2.5; g.beginPath(); g.arc(bx,by,25+Math.sin(clock*8)*2,0,7); g.stroke(); g.globalAlpha=1; } }
   for(const p of fx){ g.globalAlpha=Math.min(1,p.l*2); g.fillStyle=p.c; g.beginPath(); g.arc(p.x,p.y,p.s,0,7); g.fill(); } g.globalAlpha=1;
   g.restore(); BlobScene.water(g,S.water-cam,clock,m);
   for(const p of pops){ g.globalAlpha=Math.min(1,p.l*2); g.lineWidth=5; g.strokeStyle="#0f2b33"; g.lineJoin="round"; const x=Math.max(86,Math.min(W-86,p.x)),y=p.y-cam-(1.1-p.l)*36; g.font="900 "+p.s+"px ui-rounded,'Trebuchet MS',system-ui,sans-serif"; g.textAlign="center"; g.textBaseline="middle"; g.strokeText(p.t,x,y); text(p.t,x,y,p.s,p.c); } g.globalAlpha=1; g.restore();
   if(cdrag&&b.on==null){ g.fillStyle="#0a1f3a30"; g.fillRect(0,0,W,H); }
-  button("☰",30,31,38,34,()=>{ screen="home"; },"#0a2530cc"); box(118,12,124,40,20,"#0a2530cc"); text(S.score+" m",180,33,22); box(250,14,60,34,17,"#0a2530cc"); star(266,31,8,true); text(String(S.got),289,32,15); hits.length; soundButton(335,31);
+  button("☰",30,31,38,34,()=>{ screen="home"; },"#0a2530cc"); box(118,12,124,40,20,"#0a2530cc"); text(S.score+" m",180,33,22); box(250,14,60,34,17,"#0a2530cc"); star(266,31,8,true); text(String(S.got),289,32,15); soundButton(335,31); { let x=30; for(const [n,c,t] of [["Magnet","#ff4d6d",S.mag/8],["Frozen","#3aa7d8",S.frz/6]]) if(t>0){ box(x,58,74,20,10,"#0a2530cc"); box(x+3,61,68*t,14,7,c); text(n,x+37,69,11); x+=80; } } if(S.chain>1&&S.state==="play") text("Star chain x"+S.chain,180,98,18+Math.min(8,S.chain),"#ffce3d");
   const gapm=Math.max(0,Math.round((S.water-b.y)/K.M)); if(S.started&&gapm<18&&S.state==="play") text("Water rising!",180,72,17,Math.sin(clock*12)>0?"#ff9aa8":"#fff");
   if(msgT>0&&S.state==="play"){ g.globalAlpha=Math.min(1,msgT*2); box(40,574,280,34,17,"#0a2530cc"); text(msg,180,592,15); g.globalAlpha=1; }
   if(S.state==="over"&&overT>.7){ g.fillStyle="#0008"; g.fillRect(0,0,W,H); box(35,150,290,330,26,"#fffcf0");
-    text(newBest?"New best!":"Splash!",180,190,30,"#243f3b"); text(S.score+" m",180,240,46,"#1c7f8d"); text(newBest?"Your highest climb yet":"Best "+save.best+" m",180,277,15,"#586b61");
+    text(newBest?"New best!":S.why,180,190,30,"#243f3b"); text(S.score+" m",180,240,46,"#1c7f8d"); text(newBest?"Your highest climb yet":(daily?"Today's best ":"Best ")+best0+" m",180,277,15,"#586b61");
     text("+"+S.got+" stars   "+S.tricks+(S.tricks===1?" trick shot":" trick shots"),180,304,15,"#586b61");
-    if(unlocked>=0){ SquishCritters.draw(g,96,342,19,unlocked,1,clock,{}); text(SquishCritters.names[unlocked]+" unlocked!",124,343,16,"#a0561b","left"); } else { const n=NEED.findIndex(q=>save.bank<q); if(n>0){ const a=NEED[n-1],f=(save.bank-a)/(NEED[n]-a); text("Next blob: "+(NEED[n]-save.bank)+" stars",180,333,13,"#586b61"); box(80,345,200,10,5,"#e5dfc9"); box(80,345,Math.max(10,200*f),10,5,"#ffce3d"); } }
+    if(unlocked>=0){ SquishCritters.draw(g,96,342,19,unlocked,1,clock,{}); text(SquishCritters.names[unlocked]+(fresh>1?" +"+(fresh-1)+" more!":" unlocked!"),124,343,16,"#a0561b","left"); } else { let n=-1,f=-1; for(let c=1;c<12;c++) if(!owned(c)){ const q=Math.min(1,GOALS[c][1]()/GOALS[c][2]); if(q>f){ f=q; n=c; } } if(n>0){ text("Next: "+GOALS[n][0],180,331,14,"#586b61"); box(80,344,200,10,5,"#e5dfc9"); box(80,344,Math.max(10,200*f),10,5,"#ffce3d"); } }
     button("Climb again",180,395,220,50,startClimb,"#ffce3d","#3a2a10",21); button("Home",180,446,120,34,()=>{ screen="home"; },"#245f4e","#fff9e7",15); }
 }
 function drawHome(){
@@ -167,15 +183,18 @@ function drawHome(){
   soundButton(334,31); g.lineWidth=12; g.lineJoin="round"; g.strokeStyle="#0f3b40"; g.font="900 46px ui-rounded,'Trebuchet MS',system-ui,sans-serif"; g.textAlign="center"; g.textBaseline="middle"; g.strokeText("Blob Launch",180,96); text("Blob Launch",180,96,46);
   const c=save.pick,hop=Math.abs(Math.sin(clock*2.4)),ok=owned(c); g.fillStyle="#0003"; g.beginPath(); g.ellipse(180,302,44-hop*12,8,0,0,7); g.fill(); g.globalAlpha=ok?1:.5; SquishCritters.draw(g,180,250-hop*34,50,c,hop>.8?2:1,clock,{sq:hop<.12?.6:-.1,z:!ok}); g.globalAlpha=1;
   const go=d=>{ save.pick=(save.pick+d+12)%12; store(); SquishCritters.call(save.pick,"pick",tone); }; button("‹",66,245,46,46,()=>go(-1),"#0a2530aa","#fff",28); button("›",294,245,46,46,()=>go(1),"#0a2530aa","#fff",28);
-  box(80,322,200,50,20,"#0a2530bb"); text(SquishCritters.names[c],180,338,18); text(ok?(save.best?"Best climb "+save.best+" m":"Climb as high as you can"):"Unlocks at "+NEED[c]+" stars",180,358,12,"#d6efe6");
-  button(ok?"Climb":"Locked",180,418,230,62,()=>{ if(owned(save.pick)) startClimb(); },ok?"#ffce3d":"#9aa59a","#3a2a10",28);
-  button("Ferry levels",180,487,190,44,()=>{ screen="map"; },"#245f4e","#fff9e7",18); star(150,532,9,true); text(save.bank+" stars",166,533,16,"#fff9e7","left");
+  box(36,316,288,62,20,"#0a2530cc"); text(SquishCritters.names[c],180,335,19); text(ok?POWERS[c]:"Power: "+POWERS[c].toLowerCase(),180,358,13,"#d6efe6");
+  if(ok) button("Climb",180,416,230,58,()=>{ daily=false; startClimb(); },"#ffce3d","#3a2a10",28);
+  else { const q=GOALS[c],v=Math.min(q[2],q[1]()); box(50,389,260,54,22,"#fffcf0"); text(q[0],180,406,15,"#3a2a10"); box(75,421,210,10,5,"#e5dfc9"); box(75,421,Math.max(10,210*v/q[2]),10,5,"#ffce3d"); }
+  const zs=ZS.filter(z=>save.best>=z); if(zs.length>1) button("Start at: "+ZN[ZS.indexOf(save.from)]+"  ›",180,470,230,34,()=>{ save.from=zs[(zs.indexOf(save.from)+1)%zs.length]; store(); },"#0a2530cc","#fff",14);
+  button("Daily climb",105,517,140,44,()=>{ if(owned(save.pick)){ daily=true; startClimb(); } },"#7b4dd6","#fff",17); button("Ferry levels",255,517,140,44,()=>{ screen="map"; },"#245f4e","#fff9e7",17);
+  text(save.own.filter(x=>x>0).length+1+" of 12 blobs   ★ "+save.bank,180,560,15);
 }
 function draw(){ hits=[]; if(screen==="home") drawHome(); else if(screen==="climb") drawClimb(); else if(screen==="map") drawMap(); else drawPlay(); }
 function fit(){ const s=Math.min(innerWidth/W,innerHeight/H),d=Math.min(3,devicePixelRatio||1); cv.style.width=W*s+"px"; cv.style.height=H*s+"px"; cv.width=Math.round(W*s*d); cv.height=Math.round(H*s*d); g.setTransform(cv.width/W,0,0,cv.height/H,0,0); }
 function at(e){ const r=cv.getBoundingClientRect(); return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}; }
 cv.addEventListener("pointerdown",e=>{ const p=at(e); for(const [x,y,w,h,fn] of hits.slice().reverse()) if(p.x>=x&&p.x<=x+w&&p.y>=y&&p.y<=y+h){ tone(420,560,.06,"triangle",.03); fn(); return; }
-  if(screen==="climb"&&cl.state==="play"&&(cl.b.on!=null||cl.b.air>0)&&cl.b.stun<=0){ cdrag={sx:p.x,sy:p.y,x:p.x,y:p.y}; slowT=1.1; try{cv.setPointerCapture(e.pointerId);}catch(_){} return; }
+  if(screen==="climb"&&cl.state==="play"&&(cl.b.on!=null||cl.b.air>0)&&cl.b.stun<=0){ cdrag={sx:p.x,sy:p.y,x:p.x,y:p.y}; slowT=save.pick===9?2.4:1.1; try{cv.setPointerCapture(e.pointerId);}catch(_){} return; }
   if(screen!=="play"||S.state!=="play"||S.flying) return; if(S.next!=null&&p.x>272&&p.x<338&&p.y>524&&p.y<590){ C.swap(S); return; }
   drag={sx:p.x,sy:p.y,x:p.x,y:p.y}; try{cv.setPointerCapture(e.pointerId);}catch(_){} SquishCritters.call(S.cur,"pick",tone); });
 cv.addEventListener("pointermove",e=>{ if(drag) Object.assign(drag,at(e)); if(cdrag) Object.assign(cdrag,at(e)); });
