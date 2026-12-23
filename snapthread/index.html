@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Snapthread</title>
+<meta name="claude:search" content="Snapthread, a 3D action-adventure game in the browser. You play Ito, who threads any two things in the world so they snap together: grapple across gaps, slam enemies, carry fire, set tripwires and pin a giant boss. Sunset islands above the clouds, story mode and an endless wave mode. Similar in feel to Zelda dungeons and Hades combat.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="description" content="Thread any two things. Snap them together. A 3D action-adventure by HyperWumpus.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Antique&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#1d1730;--bone:#fbeedd;--red:#ff3b52;--rose:#ffb3a0;--gold:#ffcf8a}
+*{box-sizing:border-box;min-width:0}html,body{margin:0;height:100%;overflow:hidden;background:#5b2f45;color:var(--bone);font:500 16px/1.45 "Zen Kaku Gothic New",system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+h1,h2,.disp{font-family:"Zen Antique",Georgia,serif;font-weight:400;line-height:1.05;margin:0}[hidden]{display:none!important}
+button{font:700 17px/1.2 "Zen Kaku Gothic New",system-ui,sans-serif;color:var(--bone);background:none;border:0;cursor:pointer;min-height:44px}button:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="view" aria-label="Snapthread game view"></canvas>
+<style>#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:linear-gradient(#33254a,#8a3f50 70%,#e08a5c);z-index:9}#load h2{font-size:44px}#load p{margin:0}</style>
+<div id="load"><h2>Snapthread</h2><p id="loadp">Winding the spool…</p></div>
+
+<style>
+.panel{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column}
+#title{justify-content:flex-end;padding:clamp(20px,6vw,72px);background:linear-gradient(90deg,#3a1735aa,#3a173500 50%)}
+#title h1{font-size:clamp(46px,9.5vw,124px);letter-spacing:-.02em;text-shadow:0 3px 30px #1d173088}
+#title .th{width:min(94%,760px);height:26px;margin:2px 0 10px;overflow:visible}#title .th path{fill:none;stroke:var(--red);stroke-width:3;stroke-dasharray:900;animation:th 1.6s .2s cubic-bezier(.2,.8,.2,1) both}@keyframes th{from{stroke-dashoffset:900}}
+#title .lead{font-size:clamp(17px,2vw,22px);margin:0 0 22px;max-width:30em;text-wrap:balance}
+.menu{display:flex;flex-direction:column;align-items:flex-start;gap:4px}.menu button{font:400 clamp(25px,3vw,34px)/1.2 "Zen Antique",Georgia,serif;padding:5px 0;text-align:left;border-bottom:2px solid transparent}.menu button:hover,.menu button:focus-visible{color:#fff;border-color:var(--red);outline:0}
+#title small{font-size:14px;opacity:.9;margin-bottom:14px}#title .keys{font-size:14px;margin:0;max-width:38em}
+@media(max-width:600px){#title{background:linear-gradient(#1d173000 25%,#1d1730d0 72%)}}
+</style>
+<section id="title" class="panel" hidden>
+<h1>Snapthread</h1><svg class="th" viewBox="0 0 760 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0 13C90 4 150 20 250 13S470 9 560 13 700 17 760 6"/></svg>
+<p class="lead">Thread any two things. Snap them together.</p>
+<div class="menu"><button id="go">Begin</button><button id="new" hidden>New story</button><button id="endless">Endless Loom</button></div><small id="besttxt"></small>
+<p class="keys k-pc">WASD move · Left-click slash · Right-click (or F) thread · E pull or zip · Space dash · Q Great Knot · Gamepad works too</p>
+<p class="keys k-t">Drag to move. Tap things to thread them. Best with sound on.</p>
+</section>
+
+<style>
+#hud{position:fixed;inset:0;z-index:2;pointer-events:none;text-shadow:0 1px 8px #1d1730,0 0 2px #1d1730}
+#hp{position:absolute;left:22px;top:20px;display:flex;gap:7px}#hp i{width:17px;height:25px;background:var(--red);border-radius:60% 60% 50% 50%/75% 75% 35% 35%;transform:rotate(12deg);box-shadow:0 0 0 2px #1d1730aa}#hp i.off{background:#1d173088}
+#boons{position:absolute;left:18px;top:58px;display:flex;gap:4px}#boons svg{width:26px;height:26px}svg path{fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+#tr{position:absolute;right:78px;top:16px;text-align:right}#score{font:400 25px/1.1 "Zen Antique",serif;font-variant-numeric:tabular-nums}#wave{font-size:14px}
+#pz{position:absolute;right:16px;top:12px;width:48px;height:48px;pointer-events:auto}#pz svg{width:22px;height:22px}
+#style{position:absolute;right:26px;top:86px;text-align:right;opacity:0;transition:opacity .35s}#style.on{opacity:1}#word{font-size:clamp(28px,4vw,46px)}#mult{font-size:22px;color:var(--gold)}#style.pop{animation:pop .28s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:scale(1.5) rotate(-3deg)}}
+.ret{position:absolute;left:0;top:0}.ret>i{position:absolute;left:-19px;top:-19px;width:38px;height:38px;border:2.5px solid var(--bone);border-radius:50%;border-left-color:transparent;border-right-color:transparent}.ret>b{position:absolute;left:28px;top:-13px;white-space:nowrap;font-size:16px}#retA>i{border-color:var(--red);box-shadow:0 0 14px var(--red)}
+#tip{position:absolute;left:50%;bottom:clamp(84px,12vh,110px);transform:translate(-50%,12px);width:max-content;max-width:min(560px,88vw);text-align:center;font-size:18px;font-weight:700;text-wrap:balance;background:#1d1730c4;padding:11px 20px;border-radius:6px;opacity:0;transition:.35s}#tip.on{opacity:1;transform:translate(-50%,0)}
+#ttl{position:absolute;left:0;right:0;top:21vh;text-align:center;opacity:0;padding:0 16px}#ttl.on{animation:tt 4.4s both}@keyframes tt{0%{opacity:0;transform:translateY(10px)}14%,76%{opacity:1;transform:none}100%{opacity:0}}#ta{font-size:clamp(30px,5vw,58px)}#tb{font-size:clamp(17px,2vw,21px);margin-top:8px}
+#boss{position:absolute;left:50%;bottom:26px;width:min(520px,46vw);transform:translateX(-50%);text-align:center}#boss div{height:9px;background:#1d1730b0;margin-top:5px}#bossbar{display:block;height:100%;width:100%;background:var(--red);transition:width .2s}
+#bars::before,#bars::after{content:"";position:absolute;left:0;right:0;height:0;background:#120d20;transition:height .5s}#bars::before{top:0}#bars::after{bottom:0}.cine #bars::before,.cine #bars::after{height:9vh}.cine #hp,.cine #ult,.cine #tr,.cine #boons,.cine .act,.cine #pz{visibility:hidden}
+#cut{position:absolute;left:0;right:0;top:40%;text-align:center;font-size:clamp(46px,10vw,130px);color:#fff;opacity:0}#cut.on{animation:cu 1.05s both}@keyframes cu{0%{opacity:0;letter-spacing:.5em}25%,80%{opacity:1;letter-spacing:.02em}100%{opacity:0;transform:scale(1.2)}}
+.act{position:absolute;pointer-events:auto;border-radius:50%;display:grid;place-items:center;font-size:14px;width:68px;height:68px;background:#1d173080;border:2px solid #fbeedd90;touch-action:none}.act:active{background:var(--red)}#bS{width:88px;height:88px;right:22px;bottom:30px;font-size:16px}#bD{right:122px;bottom:26px}#bP{right:98px;bottom:110px}
+#ult{right:24px;bottom:28px;width:74px;height:74px;border:0;background:radial-gradient(closest-side,#1d1730 78%,#0000 80%),conic-gradient(var(--red) var(--u,0%),#fbeedd40 0)}#ult.full{background:radial-gradient(closest-side,var(--red) 78%,#0000 80%),conic-gradient(var(--gold) 100%,#0000 0);animation:ul .8s infinite alternate}@keyframes ul{to{transform:scale(1.08)}}
+#stick{position:absolute;left:0;top:0}#stick::before{content:"";position:absolute;left:-54px;top:-54px;width:108px;height:108px;border-radius:50%;border:2px solid #fbeedd70;background:#1d173040}#stick i{position:absolute;left:-24px;top:-24px;width:48px;height:48px;border-radius:50%;background:#fbeeddb0}
+body:not(.touch) .t,body:not(.touch) .k-t,.touch .k-pc{display:none}.touch #boss{bottom:auto;top:18px;width:36vw}.touch #ult{right:26px;bottom:134px;width:64px;height:64px}.touch #tip{bottom:auto;top:92px;font-size:16px}.touch #style{top:120px}
+@media(max-width:600px){.touch #boss,#boss{bottom:auto;top:62px;width:60vw}#boons{top:92px}#style{top:206px!important}#ttl{top:31vh}.touch #tip{top:128px}#hp i{width:14px;height:21px}}
+</style>
+<div id="hud" hidden>
+<div id="bars"></div><div id="hp" role="img"></div><div id="boons"></div><div id="tr"><div id="score">0</div><div id="wave"></div></div>
+<div id="boss" hidden><span class="disp">The Loomkeeper</span><div><i id="bossbar"></i></div></div>
+<div id="style"><div id="word" class="disp"></div><div id="mult"></div></div>
+<div id="retA" class="ret" hidden><i></i><b></b></div><div id="retB" class="ret" hidden><i></i><b></b></div>
+<div id="ttl"><div id="ta" class="disp"></div><div id="tb"></div></div><div id="cut" class="disp">Great Knot</div><div id="tip" role="status"></div><div id="stick" hidden><i></i></div>
+<button id="bS" class="act t">Slash</button><button id="bD" class="act t">Dash</button><button id="bP" class="act t">Pull</button><button id="ult" class="act" aria-label="Great Knot">Knot<span class="k-pc">Q</span></button>
+<button id="pz" aria-label="Pause"><svg viewBox="0 0 64 64"><path d="M20 10v44M44 10v44" style="stroke-width:9"/></svg></button>
+</div>
+
+<style>
+.mid{align-items:center;justify-content:center;text-align:center;gap:12px;padding:20px;background:#1d1730b8;overflow:auto}.mid h2{font-size:clamp(38px,6vw,72px)}.mid p{margin:0;max-width:34em;text-wrap:balance}.mid .menu{align-items:center}
+#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;width:min(900px,100%);margin-top:16px}#cards button{background:#3a2140;border:2px solid #0000;border-radius:8px;padding:26px 18px;display:grid;justify-items:center;align-content:start;gap:10px;font-weight:500;font-size:16px;transition:.18s}#cards button:hover,#cards button:focus-visible{border-color:var(--red);background:#55243f;transform:translateY(-5px);outline:0}#cards svg{width:68px;height:68px;color:var(--red)}#cards b{font:400 25px/1.1 "Zen Antique",serif}
+#stats{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 40px;margin:12px 0}#stats b{display:block;font:400 34px/1.1 "Zen Antique",serif}#stats span{font-size:14px}
+@media(max-width:600px){#cards{grid-template-columns:minmax(0,1fr);gap:10px}#cards button{padding:12px 14px;grid-template-columns:52px minmax(0,1fr);justify-items:start;text-align:left;gap:2px 14px}#cards svg{width:48px;height:48px;grid-row:span 2}#cards b{font-size:21px}#cards span{font-size:15px}}
+</style>
+<section id="boon" class="panel mid" hidden><h2>Choose a knot</h2><p>It changes how your thread works for the rest of the run.</p><div id="cards"></div></section>
+<section id="pause" class="panel mid" hidden><h2>Paused</h2><div class="menu"><button id="resume">Keep going</button><button id="snd">Sound on</button><button id="shk">Shake on</button><button class="home">Quit to title</button></div><p class="k-pc">Right-click thread · E pull or zip · Left-click slash · Space dash · Q Great Knot</p><p class="k-t">Tap a thing, then tap another to snap them. Tap the same thing twice to pull.</p></section>
+<section id="dead" class="panel mid" hidden><h2>The thread went slack</h2><div class="menu"><button id="retry">Rethread</button><button class="home">Quit to title</button></div></section>
+<section id="end" class="panel mid" hidden><h2 id="endh"></h2><p id="endp"></p><div id="stats"></div><div class="menu"><button id="again"></button><button class="home">Title</button></div></section>
+<script>addEventListener('error',e=>{const p=document.getElementById('loadp');if(p)p.textContent='The game could not start in this browser. Try updating it, or open the page in Chrome or Safari.'},true)</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="js/game.js"></script>
+<script src="../shared/home.js" data-game="snapthread" defer></script>
+</body></html>
