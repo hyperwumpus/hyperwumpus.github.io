@@ -93,5 +93,5 @@
         tone(f * note, f * note * 1.035, .28, s.wave, .037, i * .14));
     }
   }
-  window.SquishCritters = { names: species.map(s => s.name), draw, call };
+  window.SquishCritters = { names: species.map(s => s.name), colors: species.map(s => s.color), draw, call };
 })();
