@@ -8,7 +8,7 @@
   btn.style.cssText = "width:14px;min-width:0;max-width:14px;flex:0 0 14px;margin:0;height:40px;min-height:0;padding:0;border:0;border-radius:0 8px 8px 0;background:#0b071466;color:#fff;font:11px system-ui;opacity:.4;cursor:pointer";
   const menu = document.createElement("div");
   menu.hidden = true; menu.style.cssText = "background:#0b0714f2;border-radius:12px;padding:6px";
-  for (const [t, h] of [["← HyperWumpus", "../"], ["Send feedback", "../feedback/?game=" + encodeURIComponent(game)]]) {
+  for (const [t, h] of [["← HyperWumpus", "/"], ["Send feedback", "/feedback/?game=" + encodeURIComponent(game)]]) {
     const a = document.createElement("a"); a.textContent = t; a.href = h;
     a.style.cssText = "display:block;padding:10px 12px;color:#fff;text-decoration:none"; menu.append(a);
   }

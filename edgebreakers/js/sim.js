@@ -89,7 +89,7 @@ export class Sim {
     if (f.hitSomeone && f.mf > 8 && !m.charge && !m.up && f.gr && f.buf.j && W.f - f.buf.j < BUF && ['jab', 'jab2', 'dtilt', 'utilt'].includes(f.mv)) { f.buf.j = 0; this.st(f, 'squat'); return; }
     if (f.mf >= m.f) { if (f.hold >= 0 && f.mv !== 'drive') { const o = this.F[f.hold]; if (o) this.release(f, o); f.hold = -1; } const g = f.lag; this.st(f, f.gr ? (g ? 'land' : 'idle') : 'air'); f.lag = g; if (f.gr) f.lag = g; }
   }
-  power(f) { let k = 1; if (f.c === 'grudge') k += Math.min(.32, f.pc * .0022); return k * (f.scale > 1 ? 1.15 : 1); }
+  power(f) { let k = 1; if (f.c === 'grudge') k += Math.min(.2, f.pc * .0014); return k * (f.scale > 1 ? 1.15 : 1); }
   shoot(f, o) { this.W.O.push({ ...o, k: 'shot', s: o.k, id: this.W.oid++, own: f.i, team: f.team, x: f.x + f.dir * o.x * f.scale, y: f.y + o.y * f.scale, vx: o.vx * f.dir, dir: f.dir, age: 0, hits: [] }); this.fx('shoot', f.x + f.dir * o.x, f.y + o.y, f.i, o.k); }
   place(f, o) { this.W.O = this.W.O.filter(q => !(q.own === f.i && q.k === o.k)); this.W.O.push({ id: this.W.oid++, own: f.i, team: f.team, age: 0, hits: [], used: {}, vx: 0, vy: 0, ...o }); if (!['cut', 'charge'].includes(o.k)) f.place = this.W.f + 300; this.fx('place', o.x, o.y, f.i, o.k); }
   blast(f, h) { for (const o of this.F) if (this.foes(f, o) && !o.out && len(o.x - f.x - h.x * f.dir, o.y + .9 - f.y - h.y) < h.r + .6) this.strike(f, o, h, sign(o.x - f.x) || f.dir); this.fx('boom', f.x + h.x * f.dir, f.y + h.y, f.i, h.r); }
