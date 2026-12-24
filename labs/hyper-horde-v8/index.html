@@ -411,9 +411,9 @@ ninja:[
 ["nova","🌀","Dash Storm","Dash bursts blades in every direction","Dash takes 2s longer to recharge",slowCd(0,2)],
 ["venom","☠️","Venom Smoke","Smoke is bigger and melts enemies","Smoke no longer hides you",null]],
 cryo:[
-["shards","❄️","Ice Fan","Fire five shards at once","Each shard hits 60% softer",pay("dmg",.4)],
+["shards","❄️","Ice Fan","Fire five shards at once","Half damage, and freezing takes five hits",pay("dmg",.5)],
 ["giant","🧊","Frost Spears","Huge shards, 70% more damage","Fire 30% slower",pay("rate",.7)],
-["brittle","🥶","Deep Cold","Freeze in two hits, not three","Frozen enemies take 25% less damage",null],
+["brittle","🥶","Deep Cold","Freeze one hit sooner","Frozen enemies take 25% less damage",null],
 ["aura","🌬️","Blizzard Walker","A freezing storm surrounds you","You move 12% slower",pay("spd",.88)],
 ["shatter","💥","Shatter","Frozen enemies explode when killed","Freezes end 40% sooner",null],
 ["snap","🫸","Cold Snap","Getting touched freezes the crowd","You take 15% more damage",pay("arm",1.15)],
@@ -422,7 +422,7 @@ cryo:[
 bruiser:[
 ["shock","🌊","Shockwave Hammer","Every swing sends a wave forward","Swing 25% slower",pay("rate",.75)],
 ["full","🌀","Full Swing","Hit everything around you","20% less damage",pay("dmg",.8)],
-["giant","🔨","Titan Hammer","Longer reach, 70% more damage","You move 20% slower",pay("spd",.8)],
+["giant","🔨","Titan Hammer","Longer reach, 45% more damage","You move 20% slower",p=>{p.tr.spd*=.8;p.tr.dmg*=.85;}],
 ["zerk","😤","Last Stand","Swing far faster when badly hurt","Healing is cut in half",pay("heal",.5)],
 ["fire","🔥","Molten Hammer","Swings set enemies on fire","25% more damage taken with shield down",null],
 ["meteor","☄️","Meteor Charge","Charge leaves explosions behind","Each charge costs 4 health",null],
@@ -692,7 +692,7 @@ const SHAPE={ring:"Quake",barrage:"Barrage",pulse:"Pulse",nova:"Nova",waves:"Bla
 function showAb(on){ ["ab0","ab1","abT","abU"].forEach(i=>{ if(!on) $(i).classList.add("hide"); else if(i!=="abT") $(i).classList.remove("hide"); }); }
 const Dm=()=>U.dmg*(P.buff>0?1.25:1);
 function nearestTo(x,y,md){ let b=null,bd=md*md; for(const e of enemies){ if(e.hp<=0) continue; const d=(e.x-x)**2+(e.y-y)**2; if(d<bd){ bd=d; b=e; } } return b; }
-function applyFx(e,fx){ if(!fx) return; if(fx==="burn") e.burn=3; else if(fx==="freeze"){ if(e.boss) e.slow=2; else e.frz=2.2; } else if(fx==="ice"){e.slow=.6;e.iceHits=(e.iceHits||0)+1;if(e.iceHits>=(P.mods.brittle?2:3)){e.iceHits=0;if(!e.boss)e.frz=1.2*(P.mods.shatter?.6:1);}} else if(fx==="zap"){ if(!e.boss) e.frz=Math.max(e.frz||0,.8); e.hp-=Dm()*1.5; } }
+function applyFx(e,fx){ if(!fx) return; if(fx==="burn") e.burn=3; else if(fx==="freeze"){ if(e.boss) e.slow=2; else e.frz=2.2; } else if(fx==="ice"){e.slow=.6;e.iceHits=(e.iceHits||0)+1;if(e.iceHits>=(P.mods.brittle?2:3)+(P.mods.shards?2:0)){e.iceHits=0;if(!e.boss)e.frz=1.2*(P.mods.shatter?.6:1);}} else if(fx==="zap"){ if(!e.boss) e.frz=Math.max(e.frz||0,.8); e.hp-=Dm()*1.5; } }
 function hurt(e,d,fx){ if(e.boss&&P&&P.hero==="bruiser") d*=1.6; if(e.frz>0&&P&&P.mods.brittle) d*=.75; e.hp-=d*shieldMul(e)*(e.daze>0?1.6:1); e.flash=.1; const big=d*shieldMul(e); if(e.shield&&shieldMul(e)<1){ sfx("block",.25,1.4); if(Math.random()<.25) parts.push({x:e.x+Math.cos(e.fa||0)*e.r,y:e.y+Math.sin(e.fa||0)*e.r,vx:Math.cos(e.fa||0)*120,vy:Math.sin(e.fa||0)*120,l:.2,c:"#bfe3ff"}); } else sfx("hit",e.boss?.4:.22,e.boss?.8:1.1);
   if(e.boss&&(e.daze>0||big>U.dmg*8)&&pops.length<14){ pops.push({x:e.x+(Math.random()-.5)*e.r,y:e.y-e.r*.5,t:.5,s:String(Math.round(big*(e.daze>0?1.6:1)*10)),c:e.daze>0?"#fde047":"#fff"}); }
   applyFx(e,fx); }
