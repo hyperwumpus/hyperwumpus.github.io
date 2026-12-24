@@ -1,5 +1,5 @@
 // The game itself. A match is a generator: it pauses whenever someone has to decide whether to spring a trap.
-import { CARDS, HP, MAXB, MAXT } from './cards.js';
+import { CARDS, HP, MAXB, MAXT } from './cards.js?v=3';
 export class Game {
   constructor({ decks, keepers, seed = 1, first = 0, hp = [HP, HP], live = false, stack, rule = '' } = {}) {
     if (!decks) return; this.rule = rule; this.seed = seed; this.uid = 1; this.live = live; this.ev = []; this.turn = first; this.n = 0; this.over = null; this.first = first; this.P = decks.map((d, i) => ({ k: keepers[i], hp: hp[i], mhp: hp[i], mana: 0, max: 0, deck: stack && stack[i] ? [...d] : this.shuffle([...d]), hand: [], board: [], traps: [], sets: 1, used: 0, tax: 0, calm: 0, tired: 0, last: null, swept: 0, sprung: 0 }));

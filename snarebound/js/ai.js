@@ -1,5 +1,5 @@
 // The computer player. It tries each move on a copy of the table and keeps the one that leaves it best off.
-import { CARDS } from './cards.js';
+import { CARDS } from './cards.js?v=3';
 const LV = { 1: { noise: 5, spring: .55, trap: .4, deep: 0 }, 2: { noise: 1.6, spring: .85, trap: .8, deep: 0 }, 3: { noise: .3, spring: 1, trap: 1, deep: 1 } };
 const run = (it, no) => { let r = it.next(); while (!r.done) { const q = r.value; r = it.next(q.ask === 'pick' ? pick(q.ids) : no ? null : null); } return r.value; };
 const pick = ids => { let b = 0, bv = -1; ids.forEach((id, i) => { const c = CARDS[id], v = c.k === 'unit' ? c.c : c.c + 1.5; if (v > bv) { bv = v; b = i; } }); return b; };

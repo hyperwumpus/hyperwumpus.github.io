@@ -1,6 +1,6 @@
 // Runs one match: asks people, bots or a friend's browser what they want to do, and tells everyone what happened.
-import { think, answer } from './ai.js';
-import { CARDS } from './cards.js';
+import { think, answer } from './ai.js?v=3';
+import { CARDS } from './cards.js?v=3';
 const wait = ms => new Promise(r => setTimeout(r, ms));
 // what seat i is allowed to know
 export function mask(v, i) { const P = v.P.map((p, j) => j === i ? p : { ...p, hand: p.hand.map(c => ({ uid: c.uid })), traps: p.traps.map(t => t.seen ? { uid: t.uid, id: t.id, seen: 1 } : { uid: t.uid }) }); P[i] = { ...P[i], traps: P[i].traps }; return { ...v, P }; }

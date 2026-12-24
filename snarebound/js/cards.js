@@ -9,27 +9,27 @@ export const KEEPERS = {
 };
 const C = {}, U = (id, n, c, a, h, text, o = {}) => C[id] = { id, k: 'unit', n, c, a, h, text, kw: o.kw || [], ...o }, S = (id, n, c, text, o) => C[id] = { id, k: 'spell', n, c, text, kw: [], ...o }, T = (id, n, c, on, text, o) => C[id] = { id, k: 'trap', n, c, on, text, kw: [], ...o };
 // ---- anyone can use these
-U('tin', 'Tin Soldier', 1, 2, 1, '');
-U('moth', 'Lamp Moth', 1, 1, 2, '', { kw: ['shade'] });
+U('tin', 'Tin Soldier', 1, 2, 1, '', { fl: 'Paid in biscuits. Never late.' });
+U('moth', 'Lamp Moth', 1, 1, 2, '', { fl: 'It knows which windows stay lit.', kw: ['shade'] });
 U('rat', 'Gutter Rat', 1, 1, 1, 'Last words: draw a card.', { die: (G, me) => G.draw(me) });
-U('toll', 'Toll Keeper', 2, 1, 4, '', { kw: ['guard'] });
-U('fox', 'Paper Fox', 2, 3, 2, '');
+U('toll', 'Toll Keeper', 2, 1, 4, '', { fl: 'Exact change only.', kw: ['guard'] });
+U('fox', 'Paper Fox', 2, 3, 2, '', { fl: 'Folded once. Cut everyone since.' });
 U('nosy', 'Nosy Neighbor', 2, 2, 3, 'Arrival: peek at an enemy face-down card.', { arrive: (G, me) => G.peek(me, 1) });
 U('coat', 'Kids in a Coat', 2, 2, 1, 'Last words: summon two 1/1 Kids.', { die: (G, me) => { G.summon(me, 'kid'); G.summon(me, 'kid'); } });
-U('goat', 'Bell Goat', 3, 3, 2, '', { kw: ['ready'] });
+U('goat', 'Bell Goat', 3, 3, 2, '', { fl: 'You hear the bell after it hits.', kw: ['ready'] });
 U('baker', 'Night Baker', 3, 2, 4, 'Arrival: heal your keeper for 3.', { arrive: (G, me) => G.heal({ p: me }, 3) });
-U('dragon', 'Rag Dragon', 3, 3, 4, '');
+U('dragon', 'Rag Dragon', 3, 3, 4, '', { fl: 'Stitched from every coat you lost.' });
 U('lock', 'Locksmith', 3, 3, 2, 'Arrival: destroy an enemy face-down card.', { arrive: (G, me) => G.pry(1 - me) });
-U('gate', 'Wandering Gate', 4, 2, 7, '', { kw: ['guard'] });
+U('gate', 'Wandering Gate', 4, 2, 7, '', { fl: 'It moved again last night.', kw: ['guard'] });
 U('thief', 'Moon Thief', 4, 4, 3, 'Arrival: enemy traps cost 2 more until your next turn.', { arrive: (G, me) => { G.P[1 - me].tax = 2; } });
-U('stilt', 'Stilt Walker', 4, 4, 3, '', { kw: ['ward'] });
+U('stilt', 'Stilt Walker', 4, 4, 3, '', { fl: 'She sees tomorrow a little early.', kw: ['ward'] });
 U('tax', 'Tax Collector', 4, 3, 3, 'Arrival: draw a card.', { arrive: (G, me) => G.draw(me) });
 U('oak', 'Grandmother Oak', 5, 3, 6, 'End of your turn: heal your side for 1.', { end: (G, me) => { G.heal({ p: me }, 1); for (const u of G.P[me].board) G.heal({ u }, 1); } });
 U('dresser', 'Howling Dresser', 5, 4, 5, 'Arrival: give another ally +1/+1.', { t: 'ally?', arrive: (G, me, x) => x && x.u && G.buff(x.u, 1, 1) });
 U('storm', 'Hired Storm', 5, 3, 3, 'Arrival: deal 2 damage to all enemy units.', { arrive: (G, me) => G.sweep(1 - me, 2, me) });
 U('band', 'Marching Band', 5, 2, 5, 'Your other units have +1 attack.', { aura: (me, u, o) => o !== u ? 1 : 0 });
-U('longdog', 'The Long Dog', 6, 5, 7, '', { kw: ['guard', 'titan'] });
-U('whale', 'Clock Whale', 7, 7, 7, '', { kw: ['titan'] });
+U('longdog', 'The Long Dog', 6, 5, 7, '', { fl: 'The front half is very brave.', kw: ['guard', 'titan'] });
+U('whale', 'Clock Whale', 7, 7, 7, '', { fl: 'Always surfaces on the hour.', kw: ['titan'] });
 U('volcano', 'Sleeping Volcano', 8, 7, 7, 'Arrival: deal 3 damage to all other units.', { kw: ['titan'], arrive: (G, me, x, u) => { G.sweep(1 - me, 3, me); G.sweep(me, 3, me, u); } });
 U('crumbs', 'King of Crumbs', 9, 8, 9, 'Traps can’t touch this.', { kw: ['titan'], proof: 1 });
 S('fire', 'Small Fire', 2, 'Deal 3 damage to a unit.', { t: 'unit', cast: (G, me, x) => G.dmg(x, 3, me) });
@@ -46,14 +46,14 @@ T('scissors', 'Scissors', 1, 'spring', 'When a trap springs: cancel that trap. W
 T('floor', 'False Floor', 2, 'arrive', 'When a unit that costs 5 or more arrives: return it to their hand.', { cond: (G, me, x) => CARDS[x.u.id].c >= 5, spring: (G, me, x) => G.bounce(x.u) });
 // ---- the Warden
 const W = 'warden';
-U('lampboy', 'Lantern Boy', 1, 1, 2, '', { kw: ['guard'], cl: W });
+U('lampboy', 'Lantern Boy', 1, 1, 2, '', { fl: 'Small light. Stubborn boy.', kw: ['guard'], cl: W });
 U('cat', 'Harbor Cat', 2, 2, 2, 'When you spring a trap, this gets +1/+1.', { cl: W, sprung: (G, me, u) => G.buff(u, 1, 1) });
-U('nun', 'Iron Nun', 3, 2, 5, '', { kw: ['guard'], cl: W });
+U('nun', 'Iron Nun', 3, 2, 5, '', { fl: 'Her vows are bolted on.', kw: ['guard'], cl: W });
 S('watch', 'Long Watch', 2, 'Give a unit +0/+3 and Guard. Draw a card.', { cl: W, t: 'ally', cast: (G, me, x) => { G.buff(x.u, 0, 3); x.u.kw.guard = 1; G.draw(me); } });
 T('bridge', 'Raise the Bridge', 2, 'attack', 'When your keeper is attacked: stop it. Summon a 2/4 Guard.', { cl: W, cond: (G, me, x) => x.to && x.to.p === me, spring: (G, me, x) => { x.stop = 1; G.summon(me, 'drawbridge'); } });
 S('shoulder', 'Shoulder to Shoulder', 4, 'Give all your units +1/+1.', { cl: W, cast: (G, me) => { for (const u of G.P[me].board) G.buff(u, 1, 1); } });
 T('foghorn', 'Foghorn', 3, 'attack', 'When a unit attacks: stop it. No more attacks this turn.', { cl: W, spring: (G, me, x) => { x.stop = 1; G.P[1 - me].calm = 1; } });
-U('house', 'Gatehouse', 5, 3, 7, '', { kw: ['guard'], cl: W });
+U('house', 'Gatehouse', 5, 3, 7, '', { fl: 'Nobody remembers building it.', kw: ['guard'], cl: W });
 U('breakwater', 'Old Breakwater', 7, 5, 8, 'Arrival: heal your keeper for 4.', { kw: ['guard', 'titan'], cl: W, arrive: (G, me) => G.heal({ p: me }, 4) });
 U('lastkeeper', 'The Last Keeper', 6, 4, 6, 'Your other Guards have +1 attack.', { cl: W, leg: 1, aura: (me, u, o) => o !== u && o.kw.guard ? 1 : 0 });
 // ---- the Trapper
@@ -89,16 +89,16 @@ U('netter', 'Net Thrower', 3, 3, 4, 'Arrival: an enemy unit can’t attack next 
 U('peddler', 'Tide Peddler', 2, 2, 3, 'Arrival: draw a card if you have another unit.', { cl: D, arrive: (G, me) => G.P[me].board.length > 1 && G.draw(me) });
 T('riptide', 'Riptide', 2, 'attack', 'When a unit attacks: return it to their hand.', { cl: D, spring: (G, me, x) => G.bounce(x.u) });
 S('coldsnap', 'Cold Snap', 3, 'Enemy units can’t attack next turn.', { cl: D, cast: (G, me) => { for (const u of G.P[1 - me].board) G.soak(u); } });
-U('ferry', 'Ferry Ghost', 4, 5, 4, '', { kw: ['shade'], cl: D });
-U('barnacle', 'Barnacle King', 5, 5, 6, '', { kw: ['drain'], cl: D });
+U('ferry', 'Ferry Ghost', 4, 5, 4, '', { fl: 'He only rows one way.', kw: ['shade'], cl: D });
+U('barnacle', 'Barnacle King', 5, 5, 6, '', { fl: 'His crown grew there.', kw: ['drain'], cl: D });
 U('deep', 'The Quiet Deep', 8, 7, 7, 'Arrival: return all other units to their hands.', { cl: D, leg: 1, arrive: (G, me, x, u) => { for (const o of [...G.P[0].board, ...G.P[1].board]) if (o !== u) G.bounce(o); } });
-// ---- guests: Misael's own characters, in his own art
-U('kura', 'Kura', 4, 3, 4, 'Arrival: look at your top 3 cards. Keep the one you want.', { leg: 1, guest: 'kura', arrive: (G, me) => G.sort3(me) });
-U('glitch', 'Glitch', 3, 2, 4, 'Arrival: reveal every enemy face-down card.', { leg: 1, guest: 'glitch', arrive: (G, me) => G.peek(me, 9) });
-U('loki', 'Loki', 5, 4, 5, 'Arrival: give your other units +1/+1.', { leg: 1, guest: 'wolf', kw: ['guard'], arrive: (G, me, x, u) => { for (const o of G.P[me].board) if (o !== u) G.buff(o, 1, 1); } });
-U('wumpus', 'HyperWumpus and Nexus', 6, 5, 5, 'When its Ward breaks, deal 5 damage to whoever broke it.', { leg: 1, guest: 'duo', kw: ['ready', 'ward'], deflect: 5 });
+// ---- legends of the road (ids are older than the names, so saved decks keep working)
+U('kura', 'Madame Thrice', 4, 3, 4, 'Arrival: look at your top 3 cards. Keep the one you want.', { leg: 1, arrive: (G, me) => G.sort3(me) });
+U('glitch', 'Keyhole Owl', 3, 2, 4, 'Arrival: reveal every enemy face-down card.', { leg: 1, arrive: (G, me) => G.peek(me, 9) });
+U('loki', 'General Bramble', 5, 4, 5, 'Arrival: give your other units +1/+1.', { leg: 1, kw: ['guard'], arrive: (G, me, x, u) => { for (const o of G.P[me].board) if (o !== u) G.buff(o, 1, 1); } });
+U('wumpus', 'The Mirror Knight', 6, 5, 5, 'When its Ward breaks, deal 5 damage to whoever broke it.', { leg: 1, kw: ['ready', 'ward'], deflect: 5 });
 // ---- made by other cards
-U('kid', 'Kid', 1, 1, 1, '', { tok: 1 }); U('lantern', 'Lantern', 1, 1, 1, '', { kw: ['guard'], tok: 1 }); U('drawbridge', 'Drawbridge', 2, 2, 4, '', { kw: ['guard'], tok: 1 }); U('decoy', 'Decoy', 1, 0, 5, '', { kw: ['guard'], tok: 1 }); U('hound', 'Hound', 1, 2, 1, '', { kw: ['ready'], tok: 1 }); S('spare', 'Spare Match', 0, 'Get 1 extra mana this turn.', { tok: 1, cast: (G, me) => { G.P[me].mana++; } });
+U('kid', 'Kid', 1, 1, 1, '', { fl: 'Taller in the coat.', tok: 1 }); U('lantern', 'Lantern', 1, 1, 1, '', { fl: 'It is watching you back.', kw: ['guard'], tok: 1 }); U('drawbridge', 'Drawbridge', 2, 2, 4, '', { fl: 'Up means no.', kw: ['guard'], tok: 1 }); U('decoy', 'Decoy', 1, 0, 5, '', { fl: 'He loves this job.', kw: ['guard'], tok: 1 }); U('hound', 'Hound', 1, 2, 1, '', { fl: 'Runs first, thinks later.', kw: ['ready'], tok: 1 }); S('spare', 'Spare Match', 0, 'Get 1 extra mana this turn.', { tok: 1, cast: (G, me) => { G.P[me].mana++; } });
 export const CARDS = C;
 export const POOL = Object.values(C).filter(c => !c.tok);
 export const DECKS = { // ready-made 30s
