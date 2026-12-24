@@ -123,3 +123,6 @@ a, .card b { color: var(--hh-amber); }
 .teach{box-shadow:0 0 0 5px #fde047aa,0 0 26px #fde047;animation:teachp .8s infinite alternate!important}@keyframes teachp{to{transform:scale(1.12)}}
 @media (prefers-reduced-motion:reduce){.teach{animation:none!important}}
 #lvl{z-index:10}#lvl h2{margin:0}
+/* v9c */
+#pauseBtn{right:62px;top:28px;min-width:44px;min-height:44px}
+#lvl h2{width:100%;text-align:center}
