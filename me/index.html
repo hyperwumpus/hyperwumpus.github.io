@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>My page</title>
+<link rel="icon" href="/favicon-32.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f8f6fc,#140d24);--ink:light-dark(#170f29,#f3effc);--soft:light-dark(#5a5270,#b9b0d0);--line:light-dark(rgba(43,24,84,.14),rgba(255,255,255,.16));--glass:light-dark(rgba(255,255,255,.72),rgba(255,255,255,.07));--grid:light-dark(rgba(43,24,84,.05),rgba(255,255,255,.04));--deep:light-dark(#0b7a69,#42efcf)}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Space Grotesk",system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/56px 56px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/56px 56px}
+main{width:min(1080px,100% - 32px);margin:auto;padding:36px 0 64px}h1,h2,p{margin:0}h1{font-size:clamp(32px,5vw,46px);letter-spacing:-.03em;line-height:1.1}h2{font-size:25px;letter-spacing:-.02em;margin-top:40px}
+.note{color:var(--soft);margin:4px 0 14px}ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+li a{display:block;height:100%;padding:15px 18px;border:1px solid var(--line);border-radius:16px;background:var(--glass);color:inherit;text-decoration:none}li a:hover{border-color:var(--deep)}li b{display:block;font-size:18px}li span{color:var(--soft);font-size:15px}
+.apps b{color:var(--deep)}input,button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:12px;padding:11px 15px;min-height:46px;background:var(--glass)}button{cursor:pointer;font-weight:600}form{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px;max-width:560px}form input{flex:1 1 240px}
+:focus-visible{outline:3px solid var(--deep);outline-offset:2px}#find{width:100%;max-width:420px;margin-top:20px}
+#view{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg)}#view nav{padding:6px 12px;border-bottom:1px solid var(--line)}#view nav a{color:var(--deep);font-weight:600;display:inline-block;padding:8px 4px}#view iframe{flex:1;width:100%;border:0}[hidden]{display:none!important}
+</style></head><body>
+<main id="lock" hidden><h1>This page is private</h1><p class="note">Open it with your personal link, or paste the link here.</p><form id="f"><input id="k" aria-label="Your personal link" autocomplete="off"><button>Open</button></form><p id="err" role="alert" class="note" style="margin-top:12px"></p></main>
+<main id="home" hidden><h1>My page</h1><p class="note">Your apps and every hidden link in one place.</p><input id="find" type="search" placeholder="Find a link" aria-label="Find a link"><div id="out"></div></main>
+<div id="view" hidden><nav><a href="#">Back to my page</a></nav></div>
+<script type="module">
+const $=i=>document.getElementById(i),S='hw.me.key';let data,frame,blob;
+const b=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const store={get(){try{return localStorage.getItem(S)}catch{return null}},set(v){try{v?localStorage.setItem(S,v):localStorage.removeItem(S)}catch{}}};
+const keyIn=s=>(/key=([\w-]{22})/.exec(s)||/^\s*([\w-]{22})\s*$/.exec(s)||[])[1];
+async function open(k){const raw=new Uint8Array(await(await fetch('data.bin',{cache:'no-cache'})).arrayBuffer());
+ const key=await crypto.subtle.importKey('raw',b(k),'AES-GCM',false,['decrypt']);
+ const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},key,raw.slice(12));
+ return JSON.parse(new TextDecoder().decode(plain))}
+const el=(t,x)=>{const e=document.createElement(t);if(x)e.textContent=x;return e};
+function list(){const q=$('find').value.trim().toLowerCase();$('out').replaceChildren(...data.links.map((g,i)=>{const it=g.items.filter(x=>(x.name+' '+x.about).toLowerCase().includes(q));if(!it.length)return el('i');
+ const s=el('section'),n=el('p',g.note),u=el('ul');n.className='note';if(!i)u.className='apps';
+ u.append(...it.map(x=>{const l=el('li'),a=el('a');a.href=x.app?'#'+x.app:x.url;a.append(el('b',x.name),el('span',x.about));l.append(a);return l}));s.append(el('h2',g.title),n,u);return s}));
+ if(!$('out').querySelector('li'))$('out').replaceChildren(el('p','No link matches that.'))}
+function route(){const h=location.hash.slice(1),html=data.apps[h];frame?.remove();frame=null;if(blob)URL.revokeObjectURL(blob),blob=null;
+ $('home').hidden=!!html;$('view').hidden=!html;
+ if(html){blob=URL.createObjectURL(new Blob([html],{type:'text/html'}));frame=el('iframe');frame.title=h;frame.allow='clipboard-write';frame.src=blob;$('view').append(frame)}}
+async function start(){const fromLink=keyIn(location.hash),k=fromLink||store.get();
+ if(k)try{data=await open(k);store.set(k);$('lock').hidden=true;list();route();return}catch(e){$('err').textContent=e.name==='OperationError'?'That link doesn’t work. Check that you copied all of it.':'The page didn’t load. Check your connection and refresh.'}
+ $('lock').hidden=false}
+$('find').oninput=list;$('f').onsubmit=e=>{e.preventDefault();const k=keyIn($('k').value);if(!k)return $('err').textContent='That doesn’t look like the full link.';location.hash='key='+k};
+addEventListener('hashchange',()=>keyIn(location.hash)||!data?start():route());start();
+</script></body></html>
