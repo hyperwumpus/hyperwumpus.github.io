@@ -1,0 +1,164 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,minimum-scale=1">
+<meta name="theme-color" content="#102e2c"><meta name="description" content="A dice night in your pocket. Share one screen or connect phones. Roll, bank your points, and see who holds their nerve."><title>Hyper Vault preview</title>
+<style>
+:root{--bg:#0f1117;--card:#181b25;--card2:#20242f;--line:#2b3040;--txt:#eef0f6;--dim:#8b92a8;--acc:#ffbf3c;--accfg:#241800;--bad:#ff6b78;
+ --die:#f6f5f1;--pip:#1b1d26;--dieedge:rgba(0,0,0,.1)}
+body.gold{--die:#f2d98c;--pip:#4a3500}
+body.ink{--die:#23262f;--pip:#f3f3f3;--dieedge:rgba(255,255,255,.14)}
+body.red{--die:#d63a45;--pip:#fff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}input{font:inherit}
+.hide{display:none!important}
+.screen{min-height:100vh;padding:max(16px,env(safe-area-inset-top)) 16px 28px;max-width:480px;margin:0 auto}
+#tv.screen{max-width:1200px}
+.logo{font-weight:800;font-size:clamp(34px,10vw,48px);letter-spacing:.04em;margin:10px 0 2px}
+.logo i{font-style:normal;color:var(--acc)}
+.sub{color:var(--dim);margin:0 0 22px;font-size:17px}
+.btn{display:block;width:100%;padding:16px;border-radius:14px;font-weight:700;font-size:18px;margin:10px 0;background:var(--card2);border:1px solid var(--line)}
+.btn.main{background:var(--acc);color:var(--accfg);border:0}
+.btn.sm{width:auto;padding:10px 14px;font-size:15px;border-radius:12px;margin:0}
+.btn:disabled{opacity:.35}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+.inp{width:100%;padding:14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--txt);font-size:20px;text-align:center;margin:8px 0;outline:0}
+.inp:focus{border-color:var(--acc)}.inp.code{letter-spacing:8px;text-transform:uppercase;font-weight:700}
+.lbl{color:var(--dim);font-weight:700;letter-spacing:.14em;font-size:12px;text-align:center;margin-top:14px}
+.small{font-size:14px;color:var(--dim);line-height:1.45}
+.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chip{padding:7px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:15px}
+.pips{display:flex;gap:5px;justify-content:center;margin:8px 0}.pips i{width:16px;height:5px;border-radius:9px;background:var(--line)}.pips i.d{background:var(--dim)}.pips i.c{background:var(--acc)}
+.bank{text-align:center;font-weight:800;font-size:clamp(84px,28vw,140px);line-height:1;color:var(--acc);margin:4px 0;font-variant-numeric:tabular-nums}
+.bank.pop{animation:pop .25s}.bank.dead{color:var(--bad)}
+@keyframes pop{0%{transform:scale(1.12)}100%{transform:scale(1)}}
+/* dice: plain classic */
+.dice{display:flex;justify-content:center;gap:22px;margin:10px 0 14px;--s:clamp(76px,22vw,92px);min-height:var(--s)}
+.die{width:var(--s);height:var(--s);border-radius:18%;background:var(--die);box-shadow:0 6px 14px rgba(0,0,0,.45),inset 0 0 0 1px var(--dieedge);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:calc(var(--s)*.13)}
+.die i{display:block}.die i.p{place-self:center;width:72%;height:auto;aspect-ratio:1;border-radius:50%;background:var(--pip)}
+.dice.shk .die{animation:wob .18s infinite}.dice.shk .die:nth-child(2){animation-delay:.09s}
+@keyframes wob{25%{transform:rotate(-6deg) translateY(-3px)}75%{transform:rotate(6deg) translateY(2px)}}
+.dice.land .die{animation:land .25s}@keyframes land{0%{transform:scale(1.12)}100%{transform:scale(1)}}
+.msg{text-align:center;font-weight:700;font-size:clamp(18px,5vw,22px);min-height:1.5em;margin:4px 0}
+.msg.bad{color:var(--bad)}.msg.good{color:var(--acc)}
+.act{height:clamp(84px,14vh,110px);font-size:clamp(26px,7vw,32px);border-radius:20px;margin:8px 0;font-weight:800}
+.act.bankb{background:var(--card2);border:2px solid var(--acc);color:var(--acc)}
+.act.bankb:disabled{border-color:var(--line);color:var(--dim)}
+.sb{list-style:none;margin:0;padding:0}
+.sb li{display:flex;align-items:center;gap:10px;padding:10px 10px;margin:5px 0;border-radius:12px;background:var(--card2);border:1px solid transparent}
+.sb li.off{opacity:.45}.sb li.roller{border-color:var(--acc)}
+.sb .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}.sb .sc{font-weight:800;font-size:1.15em;font-variant-numeric:tabular-nums}.sb .rk{width:1.6em;text-align:center;color:var(--dim)}
+.badge{font-size:11px;padding:3px 8px;border-radius:99px;background:var(--line);color:var(--dim);font-weight:700}.badge.ok{background:var(--acc);color:var(--accfg)}
+.x{background:var(--line);border-radius:9px;min-width:32px;height:32px;flex:none;font-size:13px;font-weight:700;padding:0 8px}
+.x.bk{background:var(--acc);color:var(--accfg)}
+.bigcode{font-weight:800;font-size:clamp(64px,22vw,110px);text-align:center;color:var(--acc);letter-spacing:.1em;line-height:1;margin:6px 0}
+.seg{display:flex;gap:8px;justify-content:center;margin:8px 0}.seg button{flex:1;padding:12px 10px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-weight:700}.seg button.on{background:var(--acc);color:var(--accfg);border-color:var(--acc)}
+.qr{display:flex;justify-content:center;margin:12px 0}.qr svg{width:min(220px,60vw);height:auto;background:#fff;padding:10px;border-radius:12px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000d;padding:12px 18px;border-radius:12px;z-index:30;max-width:90vw;text-align:center}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:20}
+.winner{font-weight:800;font-size:clamp(34px,10vw,72px);text-align:center;color:var(--acc);margin:8px 0}
+.skin{display:flex;gap:8px;justify-content:center;margin-top:14px}.skin button{width:40px;height:40px;border-radius:10px;background:var(--card);border:2px solid var(--line)}.skin button.on{border-color:var(--acc)}
+.skin .die{--s:100%;box-shadow:none;border-radius:8px;width:100%;height:100%}
+/* real dice entry */
+.entry{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin:8px 0}
+.entry .who{text-align:center;font-weight:700;margin-bottom:4px}
+.picks{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:6px 0 10px}
+.pk{background:transparent;padding:3px;border-radius:12px;border:2px solid transparent;--s:100%}
+.pk .die{width:100%;height:auto;aspect-ratio:1;border-radius:16%;box-shadow:none}
+.pk.sel{border-color:var(--acc);background:rgba(255,191,60,.15)}
+.tvgrid{display:grid;gap:16px;grid-template-columns:1fr}@media(min-width:820px){.tvgrid{grid-template-columns:1.4fr 1fr}#tv .dice{--s:140px}#tv .sb li{font-size:26px}#tv .bank{font-size:170px}}
+</style><link rel="stylesheet" href="vault.css?v=20261224-2"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"></head><body>
+<canvas id="fx"></canvas>
+<button id="soundToggle" class="iconbtn music-corner" aria-label="Music controls" aria-expanded="false" aria-haspopup="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18.5V6l10-2v11.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="6.5" cy="18.5" r="2.7" fill="currentColor"/><circle cx="16.5" cy="15.5" r="2.7" fill="currentColor"/></svg></button>
+<div id="musicPop" class="music-pop hide" role="dialog" aria-label="Music controls">
+  <div class="mu-row"><button id="muMute" class="mu-btn" aria-label="Mute music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L13 19V5L7.5 9.5H4z" fill="currentColor"/><path d="M16 9c1.2 1.7 1.2 4.3 0 6M18.5 6.8c2.3 3.1 2.3 7.3 0 10.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <input id="muVol" type="range" min="0" max="100" step="1" value="70" aria-label="Music volume"><span id="muPct">70%</span></div>
+  <div class="mu-row hide" id="muGameRow"><button id="muPlay" class="mu-btn wide" aria-label="Pause music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z" fill="currentColor"/></svg></button>
+  <button id="muNext" class="mu-btn wide" aria-label="Next track"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5.5v13l8-6.5z" fill="currentColor"/><rect x="15.5" y="5.5" width="2.6" height="13" rx="1" fill="currentColor"/></svg></button></div>
+</div>
+
+<div id="home" class="screen">
+  <div class="home-top"><a href="https://hyperwumpus.github.io/" class="studio">HYPERWUMPUS GAMES</a></div>
+  <div class="vault-brand"><div class="brand-seal" aria-hidden="true">✦</div><div class="eyebrow">LET IT RIDE</div><h1>HYPER<br><i>VAULT</i></h1><p>Bank safe. Or don’t.</p></div>
+  <div class="table-preview" id="heroTable"><span class="felt-mark">TAP OR DRAG THE DICE</span><div class="dice" id="heroDice"></div><div class="table-coins"><i></i><i></i><i></i></div></div>
+  <button class="teach-cta" id="goTeach"><b>New here?</b> Try it in 10 seconds</button>
+  <div class="play-options"><button class="btn main mode-card" id="goSolo"><span class="mode-symbol">◉</span><span>Share one screen<small>One phone in the middle. Everyone can bank.</small></span><b>→</b></button>
+  <button class="btn mode-card" id="goHost"><span class="mode-symbol">⌘</span><span>Connect your phones<small>Host a room and invite your friends.</small></span><b>→</b></button></div>
+  <div class="home-links"><button id="goJoin">Join a room</button><button id="goTv">Display scores</button></div>
+  <button class="btn hide" id="goResume"></button>
+  <details class="rules card"><summary>How to play</summary><p>Roll two dice to grow the round’s pot. Anyone can bank after a roll to save that pot as points, then watch the rest of the round.</p><ol><li>The first three rolls are safe. A seven adds 70. Other rolls add their total.</li><li>From roll four, doubles double the pot. A seven ends the round and unbanked players lose the pot.</li><li>Everyone banks or a seven hits? A new round begins. Highest saved score wins.</li><li>Last three rounds: anyone far behind the leader earns 1.5× if they survive roll four before banking.</li></ol><p>With one screen, keep the phone where everyone can reach it. Each player has their own Bank button.</p></details>
+  <div class="style-row"><div class="lbl">YOUR DICE</div><div class="skin" id="skins"></div></div>
+  <footer><a href="privacy.html">Privacy</a> · <a href="https://hyperwumpus.github.io/feedback/?game=hyper-vault">Help & feedback</a></footer>
+</div>
+
+<div id="join" class="screen hide">
+  <div class="setup-brand">HYPER <i>VAULT</i></div>
+  <div class="sub" id="jSub"></div>
+  <label for="jCode" id="codeLabel" class="lbl">ROOM CODE</label><input id="jCode" class="inp code" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters">
+  <label for="jName" id="nameLabel" class="lbl">YOUR NAME</label><input id="jName" class="inp" maxlength="12" placeholder="Your name" autocomplete="off">
+  <button class="btn main" id="jGo">Go</button><button class="btn" id="jBack">Back</button>
+  <button class="teach-cta hide" id="jTeach"><b>Never played?</b> Try it in 10 seconds</button>
+  <div id="jMsg" class="small" style="text-align:center"></div>
+</div>
+
+<div id="game" class="screen hide">
+  <div class="top"><span class="chip" id="gName"></span><span class="chip" id="gScore"></span><button class="chip" id="gMenu" aria-label="Game options">•••</button></div>
+  <div id="lobby" class="hide">
+    <div id="lNet">
+      <div class="lbl">FRIENDS JOIN WITH CODE</div>
+      <div class="bigcode" id="lCode"></div>
+      <div class="row"><button class="btn sm main" id="lShare" style="padding:14px">Invite friends</button><button class="btn sm" id="lQr" style="padding:14px">QR code</button></div>
+      <div class="qr hide" id="lQrBox"></div>
+      <div class="small" id="lTv" style="text-align:center;margin-top:10px"></div>
+    </div>
+    <div id="lHost">
+      <div class="lbl">DICE</div>
+      <div class="seg" id="lMode"><button data-m="real">Our own dice</button><button data-m="virtual">Roll on screen</button></div>
+      <div class="small" id="lModeNote" style="text-align:center"></div>
+      <div class="lbl">ROUNDS</div>
+      <div class="seg" id="lRounds"><button data-r="5">5</button><button data-r="10">10</button><button data-r="15">15</button></div>
+      <div class="lbl">LAST-3-ROUNDS COMEBACK</div>
+      <div class="seg" id="lCome"><button data-c="1">On</button><button data-c="0">Off</button></div>
+      <div class="small" style="text-align:center">Players far behind earn 1.5× if they survive roll four.</div>
+      <div class="lbl">PLAYERS AT THIS SCREEN</div>
+      <div class="row"><input id="lAdd" class="inp" maxlength="12" placeholder="Name" autocomplete="off" style="margin:0;font-size:17px;padding:11px"><button class="btn sm" id="lAddBtn" style="flex:none">Add</button></div>
+      <button class="btn main" id="lStart">Start game</button>
+    </div>
+    <div id="lWait" class="msg hide">Waiting for the host to start…</div>
+  </div>
+  <div id="play" class="hide">
+    <div class="lbl" id="pRound" style="margin-top:10px"></div><div class="pips" id="pPips"></div>
+    <div class="pot-heading">POINTS IN THE POT</div><div class="bank" id="pBank">0</div>
+    <div class="dice" id="pDice"></div>
+    <div class="msg" id="pMsg"></div><div id="rollHint" class="rule-hint"></div><button id="nextRoundBtn" class="btn main hide">Next round →</button>
+    <button class="btn main act hide" id="pRoll">ROLL</button>
+    <div class="entry hide" id="pEntry">
+      <div class="who" id="eWho"></div>
+      <div class="lbl" style="margin-top:2px">DIE 1</div><div class="picks" id="eA"></div>
+      <div class="lbl" style="margin-top:2px">DIE 2</div><div class="picks" id="eB"></div>
+      <button class="btn main" id="eOk" style="margin:4px 0 0">Confirm roll</button>
+    </div>
+    <button class="btn act bankb" id="pBankBtn">BANK</button>
+    <div class="small" id="pWait" style="text-align:center"></div>
+  </div>
+  <div id="over" class="hide"><div class="lbl">GAME OVER</div><div class="winner" id="oWin"></div><button class="btn main hide" id="oAgain">Play again</button></div>
+  <div class="score-heading"><span>THE TABLE</span><small id="scoreHint"></small></div><div class="card scores-card"><ul class="sb" id="gScores"></ul></div>
+  <div class="row hide" id="hostTools"><button class="btn sm" id="hAdd">+ Player</button><button class="btn sm hide" id="hRoll">Roll for them</button></div>
+</div>
+
+<div id="tv" class="screen hide">
+  <div class="top"><div class="logo" style="font-size:34px;margin:0">HYPER<i> VAULT</i></div><div class="chip" id="tRound"></div><button id="tLeave" class="chip">Exit display</button></div>
+  <div class="tvgrid"><div>
+    <div id="tLobby" class="card"><div class="lbl">JOIN ON YOUR PHONE</div><div class="small" id="tUrl" style="text-align:center;font-size:20px"></div><div class="lbl">ROOM CODE</div><div class="bigcode" id="tCode"></div><div class="qr" id="tQr"></div></div>
+    <div id="tPlay" class="card hide"><div class="lbl">THE BANK</div><div class="bank" id="tBank">0</div><div class="dice" id="tDice"></div><div class="msg" id="tMsg"></div></div>
+    <div id="tOver" class="card hide"><div class="lbl">WINNER</div><div class="winner" id="tWin"></div></div>
+  </div><div class="card"><div class="lbl" style="margin-top:0">SCOREBOARD</div><ul class="sb" id="tScores"></ul></div></div>
+</div>
+<dialog id="teach" aria-label="Try Hyper Vault"><div class="sheet tc"><div class="top"><span class="lbl" id="tcStep" style="margin:0"></span><button class="tc-skip" id="tcSkip">Skip</button></div>
+<div class="pot-heading">POINTS IN THE POT</div><div class="bank" id="tcPot">0</div><div class="dice" id="tcDice"></div><div class="tc-msg" id="tcMsg" aria-live="polite"></div><div class="tc-btns" id="tcBtns"></div></div></dialog>
+<dialog id="options"><div class="sheet"><div class="top"><h2 id="sheetTitle">Your table</h2><button class="iconbtn" id="closeOptions" aria-label="Close options">×</button></div><div id="optionsBody"></div></div></dialog>
+<div id="toast" class="toast hide"></div>
+
+<script src="../../dice/vendor/qrcode.js?v=20261224-2"></script>
+<script src="../../shared/room.js?v=20261224-2"></script>
+<script src="vault.js?v=20261224-2"></script><script src="../../shared/home.js" data-game="dice" defer></script></body></html>
