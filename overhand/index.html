@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Overhand: keep your power or throw it</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="description" content="A free arena shooter in your browser. Every power has two uses: keep it for yourself, or throw it down for anyone to use. Play bots or friends."><meta name="theme-color" content="#1b2230">
+<meta property="og:title" content="Overhand"><meta property="og:description" content="Keep your power, or throw it. A free arena shooter by HyperWumpus."><meta property="og:image" content="https://hyperwumpus.github.io/overhand/preview.jpg"><link rel="icon" href="/favicon-32.png">
+<link rel="stylesheet" href="style.css?v=1">
+<script type="importmap">{"imports":{"three":"/shared/three/three.module.min.js","three/addons/":"/shared/three/addons/"}}</script></head><body>
+<canvas id="view" aria-label="Overhand game view"></canvas>
+<div id="hud" hidden>
+  <div id="vig"></div><div id="hurtdir"></div><div id="scope" hidden></div><div id="cross"><i></i><i></i><i></i><i></i><b></b></div><div id="mark"></div><div id="aimname"></div>
+  <div id="top"><div class="sc a"><b id="sa">0</b></div><div id="mid"><span id="clock">10:00</span><small id="goal"></small></div><div class="sc b"><b id="sb">0</b></div></div>
+  <div id="life"><div id="sh"><i></i></div><div id="hp"><i></i></div></div>
+  <div id="feed"></div><div id="medal"></div><div id="say"></div><div id="tags"></div>
+  <canvas id="radar" width="260" height="260"></canvas>
+  <div id="abil"><div class="ab" id="abK"><kbd>Shift</kbd><div><small>Keep</small><b></b></div><u><i></i></u></div><div class="ab" id="abT"><kbd>Q</kbd><div><small>Throw</small><b></b></div></div><p id="abgone" hidden></p></div>
+  <div id="ammo"><div id="nades"></div><div><b id="mag">36</b><span id="res">144</span></div><small id="gname">Rasp</small><small id="other"></small></div>
+  <div id="dead" hidden><p id="killer"></p><h2 id="backin"></h2><div id="repick"></div></div>
+  <div id="teach" hidden></div><div id="offer" hidden></div>
+</div>
+<div id="board" hidden></div>
+<div id="touch" hidden><div id="stick"><i></i></div><button id="tFire" aria-label="Fire">Fire</button><button id="tJump" aria-label="Jump">Jump</button><button id="tKeep" aria-label="Use your ability">Keep</button><button id="tThrow" aria-label="Throw your ability">Throw</button><button id="tNade" aria-label="Grenade">Nade</button><button id="tMelee" aria-label="Melee">Hit</button><button id="tSwap" aria-label="Swap gun">Swap</button><button id="tRel" aria-label="Reload">Load</button><button id="tZoom" aria-label="Zoom">Zoom</button><button id="tMenu" aria-label="Menu">II</button></div>
+<main id="menu"></main>
+<div id="load"><h1>Overhand</h1><p>Loading the arena</p></div>
+<script>addEventListener('error',e=>{const l=document.getElementById('load');if(l&&!l.hidden)l.querySelector('p').textContent='Something failed to load. Refresh to try again.'})</script>
+<script type="module" src="js/main.js?v=1"></script></body></html>
