@@ -19,5 +19,5 @@
 <div id="touch" hidden><div id="stick"><i></i></div><button id="tFire" aria-label="Fire">Fire</button><button id="tJump" aria-label="Jump">Jump</button><button id="tKeep" aria-label="Use your ability">Keep</button><button id="tThrow" aria-label="Throw your ability">Throw</button><button id="tNade" aria-label="Grenade">Nade</button><button id="tMelee" aria-label="Melee">Hit</button><button id="tSwap" aria-label="Swap gun">Swap</button><button id="tRel" aria-label="Reload">Load</button><button id="tZoom" aria-label="Zoom">Zoom</button><button id="tMenu" aria-label="Menu">II</button></div>
 <main id="menu"></main>
 <div id="load"><h1>Overhand</h1><p>Loading the arena</p></div>
-<script>addEventListener('error',e=>{const l=document.getElementById('load');if(l&&!l.hidden)l.querySelector('p').textContent='Something failed to load. Refresh to try again.'})</script>
+<script>addEventListener('error',()=>{const l=document.getElementById('load');if(l&&!l.hidden){let g;try{g=document.createElement('canvas').getContext('webgl2')}catch(e){}l.querySelector('p').textContent=g?'Something failed to load. Refresh to try again.':'This browser can’t show 3D graphics. Try Chrome, Edge or Safari on a phone or computer.'}})</script>
 <script type="module" src="js/main.js?v=1"></script></body></html>

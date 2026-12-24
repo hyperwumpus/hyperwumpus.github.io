@@ -28,7 +28,7 @@ export const caps = (r, l, r2 = r) => { // rounded limb, can narrow toward the b
 export const cyl = (a, b, h, n = 14) => new THREE.CylinderGeometry(a, b, h, n);
 export const cone = (r, h, n = 12) => new THREE.ConeGeometry(r, h, n);
 export const ring = (r, t, a = 22, arc = Math.PI * 2) => new THREE.TorusGeometry(r, t, 7, a, arc);
-export const lathe = (pts, n = 16) => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), n);
+export const lathe = (pts, n = 16) => { const v = pts.map(p => new THREE.Vector2(p[0], p[1])); if (v[0].y > v[v.length - 1].y) v.reverse(); return new THREE.LatheGeometry(v, n); };
 export function blade(len, w, t, tip = .2) { // flat double-edged blade along +Y from origin
   const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(w / 2, len * (1 - tip)); s.lineTo(0, len); s.lineTo(-w / 2, len * (1 - tip)); s.closePath();
   const g = new THREE.ExtrudeGeometry(s, { depth: t * .2, bevelEnabled: true, bevelThickness: t * .4, bevelSize: w * .28, bevelOffset: -w * .28, bevelSegments: 1 }); g.translate(0, 0, -t * .1); return g;
@@ -64,8 +64,9 @@ export class Bake { // merges coloured, bone-tagged shapes
   }
 }
 // Material shared by figures, guns and props: vertex colour + glow + metal + team tint + rim + flash + cloak
-export function figMat({ team = 0xffffff, rim = 0xbfd8ff, rimPow = .5, rough = .52 } = {}) {
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, metalness: 0 });
+let ramp; const toonRamp = () => { if (!ramp) { ramp = new THREE.DataTexture(new Uint8Array([88, 88, 176, 255, 255, 255]), 6, 1, THREE.RedFormat); ramp.minFilter = ramp.magFilter = THREE.NearestFilter; ramp.needsUpdate = true; } return ramp; };
+export function figMat({ team = 0xffffff, rim = 0xbfd8ff, rimPow = .5, rough = .52, toon = false } = {}) {
+  const m = toon ? new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toonRamp() }) : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, metalness: 0 });
   const u = m.userData.u = { uTeam: { value: new THREE.Color(team) }, uRim: { value: new THREE.Color(rim).multiplyScalar(rimPow) }, uFlash: { value: new THREE.Color(0, 0, 0) }, uGlow: { value: 1 }, uCloak: { value: 0 }, uTime: { value: 0 } };
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, u);
@@ -80,12 +81,14 @@ export function figMat({ team = 0xffffff, rim = 0xbfd8ff, rimPow = .5, rough = .
        if(uCloak>0.){float sh=.5+.5*sin(vOP.y*42.+uTime*9.);outgoingLight=mix(outgoingLight,uRim*(.35+rimF*2.2)+sh*.03,min(1.,uCloak*1.3));diffuseColor.a=mix(1.,.05+rimF*.32,uCloak);}
        #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'fig';
+  m.customProgramCacheKey = () => 'fig' + toon;
   return m;
 }
 
 const BASE = { hip: .93, spine: .17, chest: .3, neck: .1, sw: .235, sy: .2, up: .29, fore: .27, hw: .11, thigh: .44, shin: .43 };
 export const BONES = ['hips', 'spine', 'chest', 'head', 'shL', 'elL', 'haL', 'shR', 'elR', 'haR', 'thL', 'knL', 'ftL', 'thR', 'knR', 'ftR'];
+// Ink line: the same body, pushed outward and drawn inside out
+export function inkMat(color = 0x15121f, w = .016) { const m = new THREE.MeshBasicMaterial({ color, side: THREE.BackSide }); m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed+=normalize(normal)*${w.toFixed(4)};`); }; m.customProgramCacheKey = () => 'ink' + w; return m; }
 export class Figure {
   // def: {size:{}, scale, build(kit)}; kit.add(bone, geo, colour, opts), kit.both('sh', geo, colour, opts), kit.chain(name, parent, pos, count, len)
   constructor(def, opt = {}) {
@@ -110,7 +113,7 @@ export class Figure {
     def.build(kit);
     this.mat = figMat({ team: opt.team ?? def.accent ?? 0xffffff, ...opt.mat }); this.u = this.mat.userData.u;
     const mesh = this.mesh = new THREE.SkinnedMesh(bake.geometry(true), this.mat); mesh.frustumCulled = false; mesh.castShadow = opt.shadow ?? true; mesh.receiveShadow = opt.receive ?? false;
-    root.add(mesh); mesh.bind(new THREE.Skeleton(list)); root.scale.setScalar(def.scale || 1);
+    root.add(mesh); const sk = new THREE.Skeleton(list); mesh.bind(sk); if (opt.ink) { const o = this.ink = new THREE.SkinnedMesh(mesh.geometry, inkMat(0x15121f, opt.ink)); o.frustumCulled = false; root.add(o); o.bind(sk); } if (def.head) B.head.scale.setScalar(def.head); root.scale.setScalar(def.scale || 1);
     this.pose = {}; for (const b of list) this.pose[b.name] = [0, 0, 0]; this.off = [0, 0, 0]; this.lastP = new THREE.Vector3(); this.vel = new THREE.Vector3(); this.t = Math.random() * 9;
   }
   // Blend toward a pose in degrees. rate: how fast (0 = snap)
