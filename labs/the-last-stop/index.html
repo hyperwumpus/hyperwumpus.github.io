@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#171427"><meta name="apple-mobile-web-app-capable" content="yes"><title>The Last Stop</title>
+<link rel="icon" href="../../favicon-32.png">
+<style>
+@font-face{font-family:Caprasimo;src:url(../../shared/fonts/caprasimo-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Figtree;font-weight:500;src:url(../../shared/fonts/figtree-latin-500-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Figtree;font-weight:700;src:url(../../shared/fonts/figtree-latin-700-normal.woff2) format("woff2");font-display:swap}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#171427;color:#fff3d6;font:500 16px/1.4 Figtree,system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none;overscroll-behavior:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 55%,rgba(23,16,36,.62) 100%)}
+h1,h2,.num{font-family:Caprasimo,Georgia,serif;font-weight:400;margin:0}
+#hud{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 10px) 14px 0;display:none;pointer-events:none}
+.on #hud{display:block}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.cash{font-size:30px;line-height:1;text-shadow:0 2px 0 #2a1830,0 3px 10px #2a1830}.cash.pop{animation:pop .22s}
+.stars{margin-top:6px;font-size:17px;letter-spacing:1px;position:relative;display:inline-block;color:rgba(255,243,214,.28)}.stars i{position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap;color:#ffcb58;font-style:normal}
+.time{font-size:26px;line-height:1;text-align:right;text-shadow:0 2px 0 #2a1830,0 3px 10px #2a1830}.time.low{color:#ff9a80}
+.rt{display:flex;gap:10px;align-items:center}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+.ic{pointer-events:auto;width:44px;height:44px;border-radius:14px;background:rgba(42,24,48,.72);display:grid;place-items:center}.ic svg{width:22px;height:22px}
+#mob{position:fixed;left:0;top:0;pointer-events:none;font-size:22px;padding:2px 12px 3px;border-radius:16px;background:#ffcb58;color:#3c1f38;white-space:nowrap;will-change:transform;display:none}#mob b{font-weight:400;opacity:.75;font-size:16px;margin-left:5px}
+#say{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 34px);transform:translateX(-50%);width:max-content;max-width:min(88vw,420px);text-align:center;font-weight:700;font-size:18px;line-height:1.3;padding:12px 20px;border-radius:18px;background:rgba(42,24,48,.88);pointer-events:none;opacity:0;transition:opacity .2s}#say.s{opacity:1}
+#big{position:fixed;left:50%;top:24%;transform:translate(-50%,-50%);font:400 40px/1.05 Caprasimo,serif;text-align:center;width:92vw;pointer-events:none;opacity:0;text-shadow:0 3px 0 #2a1830,0 0 22px #2a1830}#big.s{animation:big 1.35s both}#big small{display:block;font:700 18px Figtree;margin-top:6px}
+.fl{position:fixed;left:0;top:0;pointer-events:none;font:400 24px Caprasimo,serif;text-shadow:0 2px 0 #2a1830;animation:fl .95s ease-out both;color:#c9f2a8}.fl.r{color:#ffab96}
+#stick{position:fixed;width:112px;height:112px;margin:-56px;border-radius:50%;border:3px solid rgba(255,243,214,.35);display:none;pointer-events:none}#stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:rgba(255,243,214,.6)}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;overflow:auto;touch-action:pan-y;padding:calc(env(safe-area-inset-top) + 22px) 20px calc(env(safe-area-inset-bottom) + 22px);background:linear-gradient(rgba(30,18,42,.5),rgba(30,18,42,.12) 38%,rgba(30,18,42,.88) 78%)}.scr.s{display:flex}
+#home{justify-content:space-between;text-align:center}#home h1{font-size:clamp(52px,16vw,86px);line-height:.88;text-shadow:0 4px 0 #3c1f38,0 0 30px #1e122a;margin-top:3vh}#home p{margin:12px auto 0;max-width:330px;font-size:17px;text-shadow:0 1px 6px #1e122a}
+.go{background:#ffcb58;color:#3c1f38;font:400 26px Caprasimo,serif;border-radius:20px;padding:14px 38px 16px;min-height:60px;box-shadow:0 5px 0 #b3762c}.go:active{transform:translateY(4px);box-shadow:0 1px 0 #b3762c}
+.lnk{background:none;padding:12px 11px;white-space:nowrap;font-size:15px;font-weight:700;min-height:44px;color:#ffe3ae}
+.row{display:flex;gap:4px;justify-content:center}
+#res{background:rgba(30,18,42,.975);justify-content:flex-start}.box{width:min(100%,440px)}
+#res h2{font-size:36px;line-height:1;margin:4px 0 2px}.sc{font-size:62px;line-height:1;color:#ffcb58}.sub{color:#dcc6b4;margin:0 0 14px}
+.st{display:grid;grid-template-columns:1fr auto;gap:7px 12px;font-size:16px;margin:14px 0}.st b{font-family:Caprasimo;font-weight:400;font-size:19px;text-align:right}
+.note{display:flex;gap:12px;align-items:center;margin:8px 0;font-size:15px;line-height:1.3}.note canvas,.who canvas{flex:none}
+.up{display:block;width:100%;text-align:left;background:#46284a;border-radius:18px;padding:13px 16px;margin:9px 0;min-height:64px}.up b{font:400 21px Caprasimo,serif;display:block;color:#ffcb58}.up span{display:block;font-size:15px}.up em{font-style:normal;color:#ffb9a3;font-size:15px}.up:active{background:#5a3560}
+h3{font:400 22px Caprasimo,serif;margin:22px 0 4px}
+.lb{list-style:none;padding:0;margin:6px 0 0}.lb li{display:grid;grid-template-columns:26px 1fr auto;padding:7px 0;font-size:16px}.lb li.me{color:#ffcb58;font-weight:700}.lb b{font:400 19px Caprasimo,serif}
+input{font:700 18px Figtree;background:#2a1830;color:#fff3d6;border:2px solid #7b4468;border-radius:14px;padding:11px 14px;width:100%;user-select:text;-webkit-user-select:text}.nm{display:flex;gap:8px;margin:8px 0}.nm button{background:#ffcb58;color:#3c1f38;border-radius:14px;padding:0 18px;font-weight:700}
+.who{display:flex;gap:14px;align-items:center;margin:12px 0;font-size:16px;line-height:1.3}.who b{font:400 20px Caprasimo,serif;display:block;color:#ffcb58}
+#err{display:none;position:fixed;inset:0;place-items:center;text-align:center;padding:30px;background:#171427}
+button:focus-visible,input:focus-visible{outline:3px solid #fff3d6;outline-offset:2px}
+@keyframes pop{40%{transform:scale(1.16)}}@keyframes big{0%{opacity:0;scale:.6}14%{opacity:1;scale:1.08}22%{scale:1}76%{opacity:1}100%{opacity:0}}@keyframes fl{0%{opacity:0;margin-top:8px}15%{opacity:1}100%{opacity:0;margin-top:-58px}}
+@media (min-aspect-ratio:1/1){#home h1{font-size:clamp(48px,11vh,96px)}#big{top:20%}}
+@media (prefers-reduced-motion:reduce){.cash.pop{animation:none}}
+</style></head><body>
+<canvas id="c"></canvas><div class="vig"></div>
+<div id="hud"><div class="top"><div><div class="num cash" id="cash">$0</div><div class="stars" aria-label="Rating">★★★★★<i id="stars">★★★★★</i></div></div><div class="rt"><div class="num time" id="time">3:00</div><button class="ic" id="mute" aria-label="Sound"></button><button class="ic" id="pause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg></button></div></div></div>
+<div id="mob" class="num"></div><div id="stick"><i></i></div><div id="big"></div><div id="say" role="status"></div>
+<section class="scr s" id="home"><div><h1>The Last Stop</h1><p>Everyone who ever lived is checking in. You're the only one working.</p></div>
+<div><button class="go" id="play">Start your shift</button><div class="row"><button class="lnk" id="bWho">Meet the guests</button><button class="lnk" id="bLb">Best shifts</button><button class="lnk" id="mute2">Sound on</button></div></div></section>
+<section class="scr" id="res"><div class="box" id="resBox"></div></section>
+<div id="err"><p>This phone or browser couldn't start 3D graphics. Try Safari or Chrome.</p></div>
+<script type="importmap">{"imports":{"three":"../../shared/three/three.module.min.js","three/addons/":"../../shared/three/addons/"}}</script>
+<script type="module" src="src/main.js?v=1"></script></body></html>
