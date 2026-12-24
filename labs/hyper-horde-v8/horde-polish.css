@@ -119,3 +119,6 @@ a, .card b { color: var(--hh-amber); }
 /* v8: every upgrade shows its price */
 .pick{padding:10px 14px!important}.pick strong{display:block;font-size:17px;margin-bottom:3px}.pick small{font-size:14px!important;line-height:1.35!important}
 .pick .gain{color:#8ff0c0!important}.pick .cost{color:#ffa79b!important}.pick.rest{background:#1c2a30;border-style:dashed}
+.earn{color:var(--hh-amber);font-style:normal;font-size:13px}
+.teach{box-shadow:0 0 0 5px #fde047aa,0 0 26px #fde047;animation:teachp .8s infinite alternate!important}@keyframes teachp{to{transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.teach{animation:none!important}}
