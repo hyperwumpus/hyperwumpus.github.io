@@ -299,7 +299,7 @@ let R = Math.random, runSeed = 0;
 let actx = null, customSound = null, customBuf = null, micStream = null;
 function ac(){ try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume(); }catch(e){} return actx; }
 function tone(f1,f2,dur,type,vol){ if(muted) return; const a=ac(); if(!a) return; const o=a.createOscillator(), gn=a.createGain(); o.type=type; o.frequency.setValueAtTime(f1,a.currentTime); o.frequency.exponentialRampToValueAtTime(Math.max(30,f2),a.currentTime+dur); gn.gain.setValueAtTime(vol,a.currentTime); gn.gain.exponentialRampToValueAtTime(.001,a.currentTime+dur); o.connect(gn); gn.connect(a.destination); o.start(); o.stop(a.currentTime+dur); }
-const SFX_VER="8a", SPRITE={"slash": [0, 196], "gun": [276, 220], "ice": [576, 189], "hammer": [846, 400], "note": [1326, 195], "rocket": [1600, 450], "boom": [2130, 700], "hit": [2910, 117], "pop": [3107, 193], "hurt": [3380, 400], "block": [3860, 61], "gem": [4001, 117], "dash": [4198, 249], "pick": [4527, 277], "stomp": [4884, 410]};
+const SFX_VER="8b", SPRITE={"slash": [0, 196], "gun": [276, 220], "ice": [576, 197], "hammer": [853, 400], "note": [1333, 195], "rocket": [1608, 450], "boom": [2138, 450], "hit": [2668, 120], "pop": [2868, 193], "hurt": [3141, 400], "block": [3621, 116], "gem": [3817, 117], "dash": [4014, 249], "pick": [4343, 277], "stomp": [4700, 400]};
 let bank=null; try{ if(window.Howl) bank=new Howl({src:["audio/sfx.m4a?v="+SFX_VER,"audio/sfx.mp3?v="+SFX_VER],sprite:SPRITE,volume:.6,pool:10}); }catch(e){}
 const sfxLast={}, SFX_GAP={hit:.045,pop:.05,gem:.05,gun:.06,note:.05,ice:.05,boom:.08};
 // name, volume 0-1, pitch. Small random pitch so repeats never sound identical.

@@ -1,3 +1,3 @@
-Sound effects by Kenney (kenney.nl), from the official KenneyNL Starter Kits on GitHub. The kits state their sound effects are CC0 licensed; the Racing kit says "3D Models & sounds (CC0 licensed)". Kit code is MIT.
+Sound effects by Kenney (kenney.nl), CC0: Impact Sounds 1.0, plus sounds from the official KenneyNL Starter Kits on GitHub (assets stated CC0).
 howler.js 2.2.4, MIT licence.
 Music: original, generated in code by the game (no samples).
