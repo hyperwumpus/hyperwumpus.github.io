@@ -128,15 +128,17 @@ function drawHud(dt, a) {
 }
 
 // ---------- loop ----------
-function resize() { view.resize(); } addEventListener('resize', resize); view.fov = S.fov; let last = performance.now(), acc = 0, fr = [], fpsT = 0; const F = 1 / 60;
-function tick(now) { requestAnimationFrame(tick); let dt = Math.min(.1, (now - last) / 1000); last = now; if (!qs.has('step')) advance(dt); }
-function advance(dt) {
+function resize() { view.resize(); } addEventListener('resize', resize); view.fov = S.fov; let away = false, last = performance.now(), acc = 0, fr = [], fpsT = 0; const F = 1 / 60;
+function tick(now) { requestAnimationFrame(tick); let dt = Math.min(.1, (now - last) / 1000); last = now; away = false; if (!qs.has('step')) advance(dt); }
+// Browsers stop drawing a tab you can't see. Online that would freeze the match for everyone, so a background timer keeps the game itself going.
+try { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),50)'], { type: 'text/javascript' }))); w.onmessage = () => { const n = performance.now(); if (!net || !M || M.over || qs.has('step') || n - last < 160 && !away) return; away = true; const dt = Math.min(.1, (n - last) / 1000); last = n; advance(dt, true); }; } catch (e) { }
+function advance(dt, bg) {
   const G = M || (state === 'setup' ? view.show : demo); if (!G) return; const real = !!M, a = real ? M.A.get(me) : null; if (real && state === 'play') gather(dt, a); else if (real) inp = Object.assign(NOIN(), { yaw: inp.yaw, pitch: inp.pitch });
   if (!paused) { if (a) { if (a.dead) { hud.was = 1; } else if (hud.was !== 0) { inp.yaw = a.yaw; inp.pitch = 0; hud.was = 0; hold.auto = 0; if (!isTouch && state === 'play' && !document.pointerLockElement) lock(); } a.in = inp; } if (G !== view.show) { acc = Math.min(acc + dt, .1); while (acc >= F) { acc -= F; G.step(F); if (a) a.in = { ...inp, swap: a.prev.swap && inp.swap }; } } else G.t += dt; G.glide(dt); }
   view.M = G; for (const e of G.ev) { view.event(e, G, real ? me : '-'); if (real) heard(e, false); } G.ev.length = 0;
   if (net && M) { sendT += dt; const slowNet = net.slow; if (M.out.length) { net.send({ t: 'e', e: M.out.splice(0) }); } if (sendT > (slowNet ? .14 : net.host ? .045 : .033)) { sendT = 0; if (net.host) net.send({ t: 's', s: M.snap() }, { rel: false }); else if (a && !a.dead) net.send({ t: 'p', d: M.pack(a) }, { rel: false }); } } else G.out.length = 0;
   if (!real) { if (state === 'setup') { const s = view.show.list[0]; if (s) { s.yaw = 1.25 + Math.sin(G.t * .5) * .25; } } else { spec.yaw += dt * .035; Object.assign(spec, { x: Math.sin(spec.yaw) * 4, y: 6, z: Math.cos(spec.yaw) * 4, d: 27, up: 8.5 }); view.cam.fov = 58; } }
-  view.frame(dt, G, real ? me : '-', spec); if (real) { if (a && !a.dead) { snd.ear = { x: a.p.x, y: a.p.y + 1.6, z: a.p.z, yaw: a.yaw }; stepT += a.g ? hyp(a.v.x, a.v.z) * dt : 0; if (stepT > 2.3) { stepT = 0; if (a.cr < .4) snd.play('step', { v: .22 }); } } for (const b of M.list) if (b.id !== me && !b.dead && b.g && b.cr < .4) { b.fs = (b.fs || 0) + hyp(b.v.x, b.v.z) * dt; if (b.fs > 2.3) { b.fs = 0; snd.play('step', { v: .7, at: b.p, far: 17, gap: .05 }); } } snd.loop('jet', !!(a && !a.dead && a.abOn && a.char === 'gale'), .3); drawHud(dt, a); lessons(dt, a); }
+  if (bg) return; view.frame(dt, G, real ? me : '-', spec); if (real) { if (a && !a.dead) { snd.ear = { x: a.p.x, y: a.p.y + 1.6, z: a.p.z, yaw: a.yaw }; stepT += a.g ? hyp(a.v.x, a.v.z) * dt : 0; if (stepT > 2.3) { stepT = 0; if (a.cr < .4) snd.play('step', { v: .22 }); } } for (const b of M.list) if (b.id !== me && !b.dead && b.g && b.cr < .4) { b.fs = (b.fs || 0) + hyp(b.v.x, b.v.z) * dt; if (b.fs > 2.3) { b.fs = 0; snd.play('step', { v: .7, at: b.p, far: 17, gap: .05 }); } } snd.loop('jet', !!(a && !a.dead && a.abOn && a.char === 'gale'), .3); drawHud(dt, a); lessons(dt, a); }
   // keep it smooth: drop resolution before dropping frames
   if (S.q === 'auto' && document.visibilityState === 'visible') { fr.push(dt); fpsT += dt; if (fpsT > 2.5) { const m = fr.sort((x, y) => x - y)[fr.length * .6 | 0]; if (m > 1 / 43 && view.scale > .5) { view.scale = Math.max(.5, view.scale - .16); if (view.scale < .7 && view.opt.bloom) { view.opt.bloom = false; } view.resize(); } fr = []; fpsT = 0; } }
 }
