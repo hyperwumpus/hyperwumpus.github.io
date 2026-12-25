@@ -1,0 +1,16 @@
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--body);-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#bar{position:fixed;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));display:flex;gap:6px;z-index:5}
+#bar button,#bar a{font:600 13px var(--body);color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:var(--r);min-height:36px;padding:0 11px;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
+.panel{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:safe center;text-align:center;padding:64px 20px 28px;overflow:auto;background:var(--veil)}.panel[hidden]{display:none}
+.panel>*{flex:none}
+h1,h2{font-family:var(--disp);margin:0;line-height:1;text-wrap:balance;font-weight:var(--dw,700)}h1{font-size:clamp(46px,13vw,104px)}h2{font-size:clamp(32px,8vw,56px)}
+.panel p{margin:14px 0 0;max-width:34em;font-size:17px;line-height:1.45;text-wrap:pretty}
+.how{display:grid;gap:7px;margin:20px 0 0;font-size:15.500px;text-align:left}.how div{display:flex;gap:10px;align-items:baseline}.how b{min-width:92px;text-align:right}
+.go{font:700 19px var(--body);background:var(--go);color:var(--goink);border:0;border-radius:var(--r);padding:15px 34px;margin-top:22px;cursor:pointer;min-height:52px}
+.go.alt{background:transparent;color:var(--ink);border:1.500px solid var(--line);font-size:16px;margin-top:10px;padding:10px 22px;min-height:44px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--foc);outline-offset:2px}
+.picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:24px;width:min(820px,100%)}
+.picks button{font:400 15px/1.35 var(--body);color:var(--ink);background:var(--card);border:1.500px solid var(--line);border-radius:var(--r);padding:18px 16px;text-align:left;cursor:pointer;min-height:64px}
+.picks b{display:block;font:700 21px/1.1 var(--disp);margin-bottom:7px}.picks .plus{display:block}.picks .minus{display:block;opacity:.75;margin-top:4px}
+@media(max-width:640px){.picks{grid-template-columns:1fr;gap:9px}.picks button{padding:13px 15px}}

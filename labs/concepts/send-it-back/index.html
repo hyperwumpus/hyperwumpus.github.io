@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><link rel="icon" href="../../../favicon-32.png"><title>Send It Back</title>
+<style>@font-face{font-family:GG;src:url(../../../shared/fonts/grenze-gotisch-latin-700-normal.woff2);font-weight:700}@font-face{font-family:AS;src:url(../../../shared/fonts/alegreya-sans-latin-500-normal.woff2);font-weight:500}@font-face{font-family:AS;src:url(../../../shared/fonts/alegreya-sans-latin-800-normal.woff2);font-weight:800}
+:root{--bg:#e6e4dc;--ink:#17181c;--body:AS,system-ui,sans-serif;--disp:GG,serif;--chip:#f3f1eacc;--line:#17181c55;--r:3px;--veil:#e6e4dcd9;--go:#c4202b;--goink:#fff;--foc:#c4202b;--card:#f6f4ee}.picks .minus{color:#a01822;opacity:1}</style><link rel="stylesheet" href="../kit.css"></head><body>
+<canvas id="c" aria-label="Send It Back game"></canvas>
+<div id="bar"><button id="mute"></button><a href="../">All concepts</a></div>
+<section class="panel" id="title"><h1>Send It Back</h1><p>You have no weapon. They brought plenty. Knock every shot back at whoever fired it.</p>
+<div class="how" id="how"></div><button class="go" id="start">Start</button><p id="best"></p></section>
+<section class="panel" id="up" hidden><h2>Take one lesson</h2><p id="uptext"></p><div class="picks" id="picks"></div></section>
+<section class="panel" id="end" hidden><h2 id="et"></h2><p id="ep"></p><button class="go" id="again">Go again</button></section>
+<section class="panel" id="pause" hidden><h2>Paused</h2><button class="go" id="resume">Keep going</button><button class="go alt" id="quit">Start over</button></section>
+<script src="../kit.js"></script><script src="game.js"></script></body></html>
