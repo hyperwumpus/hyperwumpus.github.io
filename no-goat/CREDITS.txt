@@ -1,0 +1,10 @@
+THERE IS NO GOAT
+A Hyperwumpus game.
+
+Everything you see and hear was made for this game: the characters and goats were sculpted in code, the set was built in code, and the laughs, bleats and music are synthesised. No samples, no stock art, no recorded voices.
+
+Open source used, with thanks:
+three.js (MIT License), https://threejs.org
+N8AO by N8python (CC0 1.0), https://github.com/N8python/n8ao
+Shrikhand by Jonny Pinhorn (SIL Open Font License 1.1)
+Rubik by Hubert and Fischer and contributors (SIL Open Font License 1.1)
