@@ -115,3 +115,14 @@ a, .card b { color: var(--hh-amber); }
 #paused{z-index:20;background:#091722ed}#paused button{min-height:48px}.ab small{overflow-wrap:anywhere;line-height:1.15}#menu>p{margin:0;color:#b1cbd4;font-size:14px}
 #heroPreview{display:flex;align-items:center;gap:18px;width:100%;max-width:320px;min-height:90px;padding:8px 12px;background:linear-gradient(100deg,#1b414a,#0b202c);border:1px solid #38606a;text-align:left}#heroPreview img{width:70px;height:76px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 5px 0 #020c1466)}#heroPreview b{display:block;color:#f8ebc4;font-size:24px}#heroPreview small,#selectedRole{display:block;color:#8ac6cd;font-size:10px;letter-spacing:.1em}#menu{padding-top:24px!important}#menu h1{font-size:36px!important}
 @media(max-height:740px){#heroPreview{min-height:60px}#heroPreview img{height:50px;width:50px}#menu{gap:8px!important}#districtCard{padding:8px}}
+
+/* v8: every upgrade shows its price */
+.pick{padding:10px 14px!important}.pick strong{display:block;font-size:17px;margin-bottom:3px}.pick small{font-size:14px!important;line-height:1.35!important}
+.pick .gain{color:#8ff0c0!important}.pick .cost{color:#ffa79b!important}.pick.rest{background:#1c2a30;border-style:dashed}
+.earn{color:var(--hh-amber);font-style:normal;font-size:13px}
+.teach{box-shadow:0 0 0 5px #fde047aa,0 0 26px #fde047;animation:teachp .8s infinite alternate!important}@keyframes teachp{to{transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.teach{animation:none!important}}
+#lvl{z-index:10}#lvl h2{margin:0}
+/* v9c */
+#pauseBtn{right:62px;top:28px;min-width:44px;min-height:44px}
+#lvl h2{width:100%;text-align:center}

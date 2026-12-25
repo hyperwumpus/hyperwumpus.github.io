@@ -1,0 +1,3 @@
+Sound effects by Kenney (kenney.nl), CC0: Impact Sounds 1.0, plus sounds from the official KenneyNL Starter Kits on GitHub (assets stated CC0).
+howler.js 2.2.4, MIT licence.
+Music: original, generated in code by the game (no samples).
