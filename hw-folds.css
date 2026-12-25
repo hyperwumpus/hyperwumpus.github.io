@@ -30,3 +30,11 @@
 .feature .row{justify-content:center}
 /* menu removed: the section bars do the same job */
 .nav .menu-toggle,.nav #main-nav{display:none!important}
+/* sections inside Games */
+.sub{border-top:1px solid #ffffff1f}.sub:first-child{border-top:0}
+.sub>summary{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 4px;cursor:pointer;list-style:none}
+.sub>summary::-webkit-details-marker{display:none}
+.sub>summary b{font-size:18px;flex:1;text-align:left}.sub>summary small{opacity:.75;font-size:14px}
+.sub>summary::after{content:"+";font-size:24px;line-height:1;width:18px;text-align:center}.sub[open]>summary::after{content:"−"}
+.sub>summary:focus-visible{outline:2px solid #42efcf;outline-offset:2px;border-radius:10px}
+.sub>.pc-grid{padding:2px 0 18px}
