@@ -12,7 +12,7 @@ export class Stage{constructor(cv,q){this.q=q;const r=this.r=new T.WebGLRenderer
   const k=this.key=new T.DirectionalLight(0xffe9cc,3.1);k.castShadow=true;const sz=q==='lo'?1536:q==='mid'?2048:3072;k.shadow.mapSize.set(sz,sz);k.shadow.normalBias=.028;k.shadow.bias=-.0006;Object.assign(k.shadow.camera,{near:1,far:42,left:-9.6,right:9.6,top:4.7,bottom:-4.4});k.position.set(-8.5,11.0,17.5);k.target.position.set(0,2.7,-1.4);s.add(k,k.target);
   const f=this.fill=new T.DirectionalLight(0xbfd2ff,.55);f.position.set(10,5,12);s.add(f);const b=this.back=new T.DirectionalLight(0xffc78a,.9);b.position.set(3,9,-7);s.add(b);
   // practical lamps: living room, bedside, and one that follows the action
-  this.pt=[[.12,1.55,-1.7,'#ffb562',5.5],[4.42,3.95,-3.1,'#ffb978',4.5],[0,2.4,-.6,'#ffe2b8',5]].map(([x,y,z,c,i])=>{const l=new T.PointLight(c,i,6.5,1.7);l.position.set(x,y,z);l.userData.i=i;s.add(l);return l});
+  this.pt=[[.12,1.75,-1.55,'#ffb562',2.7],[4.42,3.95,-3.0,'#ffb978',2.4],[0,2.4,-.4,'#ffe2b8',4]].map(([x,y,z,c,i])=>{const l=new T.PointLight(c,i,6.5,1.05);l.position.set(x,y,z);l.userData.i=i;s.add(l);return l});
   // a torch for the dark
   const t=this.torch=new T.SpotLight(0xfff1cf,0,11,.42,.45,1.0);t.castShadow=true;t.shadow.mapSize.set(512,512);t.shadow.bias=-.003;t.shadow.camera.near=.3;t.visible=false;s.add(t,t.target);
   this.dark=0;this.darkT=0;this.time=0;this.fade=1;this.iris=2;this.irisT=2;this.bad=0;this.scale=1;this.shake=0;this.c={x:0,y:1.7,z:16};this.look=new T.Vector3(0,1.7,-1.2);this.shot=null;this.w=11;this.cx=-1;this.cy=1.6}
