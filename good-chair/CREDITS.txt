@@ -1,0 +1,7 @@
+Not the Good Chair. Design, code, writing, models, textures and sound made for hyperwumpus.github.io.
+
+Libraries and fonts
+three.js r170 (MIT) - https://threejs.org
+N8AO 2.1.2 by N8python (CC0) - https://github.com/N8python/n8ao
+Young Serif (SIL Open Font License) - Bastien Sozeau
+Atkinson Hyperlegible (SIL Open Font License) - Braille Institute
