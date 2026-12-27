@@ -1,2 +1,2 @@
 Trust Me, a Hyperwumpus game. Art is drawn in code.
-Sound effects by Kenney (kenney.nl), CC0. Fonts: Saira, SIL Open Font License 1.1.
+Sound effects by Kenney (kenney.nl), CC0. Fonts: Caprasimo and Alegreya Sans, SIL Open Font License 1.1.
