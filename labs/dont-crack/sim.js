@@ -1,4 +1,4 @@
-import { ROOMS } from './rooms.js?v=3';
+import { ROOMS } from './rooms.js?v=4';
 export { ROOMS };
 export const W = 18, H = 12, PW = .56, PH = .78, DT = 1 / 60; const G = 54, V0 = 18.2, RUN = 6.6;
 const fresh = R => R.t.map((d, i) => { const e = { i }; for (const k in d) if (k !== 'act') e[k] = d[k]; return e; });

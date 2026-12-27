@@ -1,5 +1,5 @@
 import { LINES } from './lines.js';
-import { ROOMS, W, H, load, step } from './sim.js?v=3';
+import { ROOMS, W, H, load, step } from './sim.js?v=4';
 const X = 16, PX = W * X, PY = H * X, LIVES = 10, cv = document.getElementById('c'), G = cv.getContext('2d'), lo = document.createElement('canvas'); lo.width = PX; lo.height = PY; const g = lo.getContext('2d');
 const hi = document.createElement('canvas'); hi.width = PX * 5; hi.height = PY * 5; const hg = hi.getContext('2d'); hg.imageSmoothingEnabled = false;
 const C = { ink: '#140f1f', night: '#1d1a33', wall: '#2a2547', wall2: '#332d57', tile: '#e6e0d2', tile2: '#cfc6b8', grout: '#8f8791', shade: '#a59aa3', wood: '#c9743c', wood2: '#8e4527', hi: '#f0a860', steel: '#dfe7ee', steel2: '#8d9bb0', steel3: '#566079', yolk: '#ffb91f', shell: '#fff4df', shell2: '#e8cda9', red: '#e2433c', mint: '#4fb79a' };
@@ -99,8 +99,9 @@ function draw() {
 }
 /* input */
 const mute = () => { muted = !muted; if (out) out.gain.value = muted ? 0 : .5; }, which = (x, y) => y < V.h * .4 ? null : x > V.w * .56 ? 'j' : x < (V.b.l[0] + V.b.r[0]) / 2 ? 'l' : 'r';
-addEventListener('pointerdown', e => { e.preventDefault(); audio(); const x = e.clientX, y = e.clientY; if (V.tall && x > V.w - 95 && y < V.y) return mute(); if (V.tall && mode === 'play' && x < 190 && y < V.y) { if (!dead) die(); return; } if (mode !== 'play') { const a = (x - V.x) / V.k, b = (y - V.y) / V.k, q = B.find(q => a > q[1] - 4 && a < q[1] + q[3] + 4 && b > q[2] - 3 && b < q[2] + q[4] + 4); if (q) begin(q[0]); return; } if (canTouch) touch.set(e.pointerId, which(x, y)); });
-addEventListener('pointermove', e => { const c = touch.get(e.pointerId); if (c && c !== 'j') { const k = which(e.clientX, V.h); if (k !== 'j') touch.set(e.pointerId, k); } }); for (const v of ['pointerup', 'pointercancel']) addEventListener(v, e => touch.delete(e.pointerId));
+function press(x, y) { audio(); if (V.tall && x > V.w - 95 && y < V.y) { mute(); return true; } if (V.tall && mode === 'play' && x < 190 && y < V.y) { if (!dead) die(); return true; } if (mode !== 'play') { const a = (x - V.x) / V.k, b = (y - V.y) / V.k, q = B.find(q => a > q[1] - 4 && a < q[1] + q[3] + 4 && b > q[2] - 3 && b < q[2] + q[4] + 4); if (q) begin(q[0]); return true; } }
+const ignore = new Set(); function fingers(e) { e.preventDefault(); if (e.type === 'touchstart') for (const t of e.changedTouches) if (press(t.clientX, t.clientY)) ignore.add(t.identifier); touch.clear(); const now = new Set(); for (const t of e.touches) { now.add(t.identifier); if (!ignore.has(t.identifier)) touch.set(t.identifier, which(t.clientX, t.clientY)); } for (const i of ignore) if (!now.has(i)) ignore.delete(i); }
+for (const v of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) addEventListener(v, fingers, { passive: false }); addEventListener('mousedown', e => press(e.clientX, e.clientY));
 addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (k === ' ' || k.startsWith('arrow')) e.preventDefault(); audio(); if (e.repeat) return; if (k === 'm') return mute(); if (k === 'r' && mode === 'play' && !dead) return die(); if (mode !== 'play') { if ((k === ' ' || k === 'enter') && B[0]) begin(B[0][0]); return; } keys.add(k); }); addEventListener('keyup', e => keys.delete(e.key.toLowerCase())); addEventListener('contextmenu', e => e.preventDefault());
 const drop = () => { keys.clear(); touch.clear(); }; addEventListener('blur', drop); document.addEventListener('visibilitychange', () => { drop(); prev = 0; if (ac) document.hidden ? ac.suspend() : ac.resume(); });
 function frame(ms) { const dt = prev ? Math.min(.1, (ms - prev) / 1000) : 0; prev = ms; T += dt; acc += dt; shake -= dt; while (acc >= 1 / 60) { acc -= 1 / 60; tick(); } draw(); requestAnimationFrame(frame); }

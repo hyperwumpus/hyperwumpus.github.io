@@ -16,7 +16,7 @@ const ceil = [0, 0, 18, 2];
 export const ROOMS = [
   { name: 'Nice kitchen', in: 9, out: 9, s: [ceil, [0, 9, 18, 3]], t: [pop(7.5, 9, 2, p => p.x > 6.6), pan(11, 2, p => p.x > 10.4), pop(15, 9, 1.6, p => p.x > 14.2, { hold: .9 }),
     // you are not even safe at the door you came in
-    block('shove', -7, 8, 7, .9, (e, S, p) => { if (arm(e, S, S.t > .8 && p.x < 4.5, 'fork')) { if (!e.back) { if (go(e, .9, 8, 7.5)) e.back = 1; } else go(e, -7, 8, 9); } }, { look: 'spat' }),
+    block('shove', -7, 8, 7, .9, (e, S, p) => { if (arm(e, S, S.t > .8 && p.x < 4.5, 'fork')) { if (!e.back) { if (e.on < .5) go(e, -6.2, 8, 6); else if (go(e, .9, 8, 8)) e.back = 1; } else go(e, -7, 8, 9); } }, { look: 'spat' }),
     // nor at the one you leave by
     block('boot', 18, 8, 3, .9, (e, S, p) => { if (arm(e, S, p.x > 16.3, 'fork')) { if (!e.back) { if (go(e, 14.6, 8, 11)) e.back = 1; } else if (e.on > .6) go(e, 18, 8, 9); } }, { look: 'spat', flip: 1 }), pop(12.6, 9, 1.6, (p, E) => E.boot.on, { hold: .8 })] },
   { name: 'Mind the sink', safe: 4, in: 9, out: 6, s: [ceil, [0, 9, 4, 3], [14, 6, 4, 6]], up: [[4, 11.5, 10]],
