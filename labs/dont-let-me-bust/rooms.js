@@ -1,5 +1,7 @@
 // Rooms are 18 x 12 tiles. s: solid rects. ^ and v: fork strips [x, y, w] (y is the surface they stick out of).
 // safe: waiting left of this x puts every trap back, so nobody gets stuck.
+// soft: a blast can break it. Rooms 1 to 3 (DEAD) are the ones where dead cans stay and help.
+export const DEAD = 3;
 // Things (t) are plain data plus an act(e, S, p, E) that runs every step. Traps never change, so you can learn them.
 const go = (e, x, y, sp) => { const dx = x - e.x, dy = y - e.y, d = Math.hypot(dx, dy), m = sp / 60; if (d <= m) { e.x = x; e.y = y; return true; } e.x += dx / d * m; e.y += dy / d * m; return false; };
 const arm = (e, S, c, ev) => { if (!e.on && c) { e.on = 1 / 60; if (ev) S.ev.push(ev); } else if (e.on) e.on += 1 / 60; return e.on || 0; };
@@ -18,10 +20,11 @@ export const ROOMS = [
     // you are not even safe at the door you came in
     block('shove', -7, 8, 7, .9, (e, S, p) => { if (arm(e, S, S.t > .8 && p.x < 4.5, 'fork')) { if (!e.back) { if (e.on < .5) go(e, -6.2, 8, 6); else if (go(e, .9, 8, 8)) e.back = 1; } else go(e, -7, 8, 9); } }, { look: 'spat' }),
     // nor at the one you leave by
-    block('boot', 18, 8, 3, .9, (e, S, p) => { if (arm(e, S, p.x > 16.3, 'fork')) { if (!e.back) { if (go(e, 14.6, 8, 11)) e.back = 1; } else if (e.on > .6) go(e, 18, 8, 9); } }, { look: 'spat', flip: 1 }), pop(12.6, 9, 1.6, (p, E) => E.boot.on, { hold: .8 })] },
+    block('stack', 13.2, 6.2, 1, 2.8, () => { }, { look: 'stack', soft: 1 }),
+    block('boot', 18, 8, 3, .9, (e, S, p) => { if (arm(e, S, p.x > 16.3, 'fork')) { if (!e.back) { if (go(e, 15, 8, 11)) e.back = 1; } else if (e.on > .6) go(e, 18, 8, 9); } }, { look: 'spat', flip: 1 }), pop(14.2, 9, 1, (p, E) => E.boot.on, { hold: .8 })] },
   { name: 'Mind the sink', safe: 4, in: 9, out: 6, s: [ceil, [0, 9, 4, 3], [14, 6, 4, 6]], up: [[4, 11.5, 10]],
-    t: [block('a', 5.6, 8, 1.6, .8, (e, S, p, E) => { if (arm(e, S, S.on === 'a') > .35) e.y += 2.6 / 60; }), block('b', 8.4, 7, 1.6, .8, (e, S, p) => { if (arm(e, S, p.x > 6.6 && !p.ground)) go(e, 9.7, 7, 9); }), pop(14, 6, 1.3, p => p.x > 10.6, { hold: .75 }), pan(15.4, 2, p => p.x > 14.6, { floor: 6, wait: .05 })] },
-  { name: 'Low ceiling', safe: 4, in: 6, out: 6, s: [[0, 0, 4, 2], [15, 0, 3, 2], [0, 6, 18, 6]], t: [block('lid', 4, -2, 11, 4, (e, S, p) => { if (arm(e, S, p.x > 5, 'crack')) go(e, 4, 1.8, 1.7); }, { look: 'lid' }), pop(8, 6, 1.1, p => p.x > 7), pop(11.4, 6, 1.1, p => p.x > 10.5), pop(15.4, 6, 1.2, p => p.x > 13.6, { hold: .45 })] },
+    t: [block('a', 5.6, 8, 1.6, .8, (e, S, p, E) => { if (arm(e, S, S.on === 'a') > .25) e.y += 4.4 / 60; }), block('b', 8.4, 7, 1.6, .8, (e, S, p) => { if (arm(e, S, p.x > 6.6 && !p.ground)) go(e, 9.7, 7, 9); }), pop(14, 6, 1.3, p => p.x > 10.6, { hold: .75 }), pan(15.4, 2, p => p.x > 14.6, { floor: 6, wait: .05 })] },
+  { name: 'Low ceiling', safe: 4, in: 6, out: 6, s: [[0, 0, 4, 2], [15, 0, 3, 2], [0, 6, 18, 6]], t: [block('lid', 4, -2, 11, 4, (e, S, p) => { if (arm(e, S, p.x > 5, 'crack')) go(e, 4, 1.8, 1.8); }, { look: 'lid' }), pop(8, 6, 1.1, p => p.x > 7), pop(11.4, 6, 1.1, p => p.x > 10.5), pop(15.4, 6, 1.2, p => p.x > 13.6, { hold: .45 })] },
   { name: 'Boomerang', in: 6, out: 9, s: [ceil, [0, 6, 4, 6], [4, 9, 14, 3]], t: [knife(17.5, 8.45, -11, p => p.x > 6, { back: 4.2 }), pop(9, 9, 1.4, (p, E, S) => S.t > 0 && p.x > 8.1), knife(17.5, 7.2, -13, p => p.x > 12.4), pop(16, 9, 1.4, p => p.x > 15.2, { hold: .8 })] },
   { name: 'Nothing there', in: 9, out: 9, s: [ceil, [0, 9, 6, 3], [10, 9, 8, 3]], up: [[6, 11.5, 4]], t: [{ k: 'ghost', x: 6.9, y: 5.9, w: 1.4, h: .8, act() { } }, pop(10, 9, 1.5, p => p.x > 8.4, { hold: .7 }), { k: 'ghost', x: 13.1, y: 6.7, w: 1.4, h: .8, act() { } }, pop(13, 9, 1.6, p => p.x > 12.2), pan(15.6, 2, p => p.x > 14.9)] },
   { name: 'Good crate', in: 9, out: 9, s: [ceil, [0, 9, 18, 3], [16, 2, 2, 3]], t: [block('crate', 7, 8, 1, 1, (e, S, p) => {
