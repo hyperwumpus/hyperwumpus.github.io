@@ -1,11 +1,12 @@
-import { ROOMS } from './rooms.js';
+import { ROOMS } from './rooms.js?v=3';
 export { ROOMS };
 export const W = 18, H = 12, PW = .56, PH = .78, DT = 1 / 60; const G = 54, V0 = 18.2, RUN = 6.6;
-export function load(n) { const R = ROOMS[n]; return { n, R, t: 0, on: '', ev: [], end: null, rain: 0, e: R.t.map((d, i) => { const e = { i }; for (const k in d) if (k !== 'act') e[k] = d[k]; return e; }), p: { x: .6, y: R.in, vx: 0, vy: 0, ground: 1, coy: 0, buf: 0, held: 1, cut: 0, face: 1, run: 0 } }; }
-export const clone = s => ({ ...s, ev: [], p: { ...s.p }, e: s.e.map(e => ({ ...e })) });
+const fresh = R => R.t.map((d, i) => { const e = { i }; for (const k in d) if (k !== 'act') e[k] = d[k]; return e; });
+export function load(n) { const R = ROOMS[n]; return { n, R, t: 0, idle: 0, still: 0, sx: .6, drop: null, on: '', ev: [], end: null, rain: 0, e: fresh(R), p: { x: .6, y: R.in, vx: 0, vy: 0, ground: 1, coy: 0, buf: 0, held: 1, cut: 0, face: 1, run: 0 } }; }
+export const clone = s => ({ ...s, drop: s.drop && { ...s.drop }, ev: [], p: { ...s.p }, e: s.e.map(e => ({ ...e })) });
 const over = (p, b) => p.x + PW / 2 > b.x && p.x - PW / 2 < b.x + b.w && p.y > b.y && p.y - PH < b.y + b.h;
 export function step(S, inp) {
-  const { p, R } = S; S.ev.length = 0; if (S.end) return S; S.t += DT; const E = {}; for (const e of S.e) if (e.id) E[e.id] = e;
+  const { p, R } = S; S.ev.length = 0; if (S.end) return S; S.t += DT; S.idle = R.safe && p.ground && p.x < R.safe + PW / 2 && S.e.some(e => e.on) ? S.idle + DT : 0; if (S.idle > 1.2) { S.e = fresh(R); S.idle = 0; S.ev.push('click'); } const E = {}; for (const e of S.e) if (e.id) E[e.id] = e;
   const die = why => { if (!S.end) { S.end = { why }; S.ev.push('die'); } };
   for (const e of S.e) { if (e.gone) continue; const x = e.x, y = e.y; R.t[e.i].act(e, S, p, E); if (S.end) return S; const dx = e.x - x, dy = e.y - y; if (e.solid && !e.gone) { if (S.on === e.id && p.ground) { p.x += dx; p.y = e.y; } else if ((dx || dy) && over(p, e)) { if (Math.abs(dx) > Math.abs(dy)) p.x = dx > 0 ? e.x + e.w + PW / 2 : e.x - PW / 2; else if (dy > 0) { p.y = e.y + e.h + PH; if (p.ground || R.s.some(r => over(p, { x: r[0], y: r[1], w: r[2], h: r[3] }))) die('flat'); } else p.y = e.y; } } }
   const solids = R.s.map(r => ({ x: r[0], y: r[1], w: r[2], h: r[3] })); for (const e of S.e) if (!e.gone && (e.solid || (e.k === 'ghost' && e.seen))) solids.push(e);
@@ -20,5 +21,9 @@ export function step(S, inp) {
   const x0 = p.x - .17, x1 = p.x + .17, y0 = p.y - PH + .12, stab = (x, w) => x1 > x + .1 && x0 < x + w - .1;
   for (const [x, y, w] of R.up || []) if (stab(x, w) && p.y > y - .4 && y0 < y) die('fork'); for (const [x, y, w] of R.down || []) if (stab(x, w) && y0 < y + .45 && p.y > y) die('fork');
   for (const e of S.e) { if (e.gone) continue; if (e.k === 'pop' && e.up > .55) { const b = R.t[e.i]; if (stab(e.x, e.w) && p.y > e.y - .5 && y0 < e.y) { die('fork'); } } else if (e.kill && x1 > e.x + .12 && x0 < e.x + e.w - .12 && p.y - .08 > e.y + .06 && y0 < e.y + e.h - .06) die(e.k); }
+  // stand still anywhere and a pan finds you
+  if (Math.abs(p.x - S.sx) > .7) { S.sx = p.x; S.still = 0; } else S.still += DT;
+  if (S.still > 2.6 && !S.drop) { S.drop = { x: p.x - 1, y: p.y - 7, vy: 0, t: 0 }; S.ev.push('crack'); }
+  if (S.drop) { const d = S.drop; d.t += DT; if (d.t > .3) { d.vy += 1; d.y += d.vy / 60; if (x1 > d.x + .1 && x0 < d.x + 1.9 && y0 < d.y + .9 && p.y > d.y) die('pan'); if (d.y > H) { S.drop = null; S.still = 1; } } }
   if (p.y > H + 1) die('fall'); if (!S.end && p.x > W + .1) { S.end = { next: 1 }; S.ev.push('door'); } return S;
 }
