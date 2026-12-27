@@ -1,3 +1,4 @@
+import { LINES } from './lines.js';
 import { ROOMS, W, H, load, step } from './sim.js?v=3';
 const X = 16, PX = W * X, PY = H * X, LIVES = 10, cv = document.getElementById('c'), G = cv.getContext('2d'), lo = document.createElement('canvas'); lo.width = PX; lo.height = PY; const g = lo.getContext('2d');
 const hi = document.createElement('canvas'); hi.width = PX * 5; hi.height = PY * 5; const hg = hi.getContext('2d'); hg.imageSmoothingEnabled = false;
@@ -41,6 +42,14 @@ function things(S, T) {
     else { tiles(e.x, e.y, e.w, e.h); px(C.ink, x - 1, y, 1, h); px(C.ink, x + w, y, 1, h); px(C.ink, x, y + h, w, 1); counter(e.x, e.y, e.w); }
   }
 }
+/* the egg talks */
+let talk = null, seen = new Set(), lastDie = {}, bag = {}; const voices = {};
+function say(l, hold = 2.1) { if (Array.isArray(l) && l[1]) { if (!muted) { const a = voices[l[1]] ||= new Audio('voice/' + l[1]); a.currentTime = 0; a.play().catch(() => { }); } l = l[0]; } talk = { s: l, t: 0, hold: Math.max(hold, l.length * .06) }; }
+function pick(k) { let b = bag[k]; if (!b || !b.length) b = bag[k] = LINES[k].slice().sort(() => Math.random() - .5); return b.pop(); }
+function bubble() {
+  if (!talk || talk.t > talk.hold || (mode !== 'play' && mode !== 'win')) return; const f = Math.max(13, Math.min(22, V.k * 10.5)); G.font = `800 ${f}px ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif`; const w = G.measureText(talk.s).width + f * 1.4, h = f * 1.75, ex = V.x + S.p.x * X * V.k, x = Math.max(V.x + 4, Math.min(V.x + PX * V.k - w - 4, ex - w / 2)), y = V.y + 17 * V.k, q = Math.min(1, talk.t * 9);
+  G.save(); G.globalAlpha = Math.min(1, (talk.hold - talk.t) * 5); G.translate(ex, y + h); G.scale(q, q); G.translate(-ex, -y - h); G.fillStyle = C.ink; G.beginPath(); G.roundRect(x - 3, y - 3, w + 6, h + 6, f * .55); G.fill(); G.beginPath(); G.moveTo(ex - f * .7, y + h); G.lineTo(ex, y + h + f); G.lineTo(ex + f * .7, y + h); G.fill(); G.fillStyle = '#fff'; G.beginPath(); G.roundRect(x, y, w, h, f * .45); G.fill(); G.beginPath(); G.moveTo(ex - f * .4, y + h - 1); G.lineTo(ex, y + h + f * .55); G.lineTo(ex + f * .4, y + h - 1); G.fill(); G.fillStyle = C.ink; G.textAlign = 'center'; G.textBaseline = 'middle'; G.fillText(talk.s, x + w / 2, y + h / 2 + 1); G.restore();
+}
 /* state */
 let save = { best: 0 }; try { save = { ...save, ...JSON.parse(localStorage.dontcrack || '{}') }; } catch (e) { } const keep = () => { try { localStorage.dontcrack = JSON.stringify(save); } catch (e) { } };
 let S = load(0), mode = 'title', n = 0, lives = LIVES, practice = 0, deaths = 0, dead = 0, T = 0, acc = 0, prev = 0, bits = [], shake = 0, intro = 0, over = 0, won = 0, splat = [];
@@ -48,15 +57,20 @@ let ac, out, buf, muted = false; const CUT = { land: [.853, .3], hit: [2.668, .1
 function audio() { if (ac) { if (ac.state === 'suspended') ac.resume(); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); out = ac.createGain(); out.gain.value = muted ? 0 : .5; out.connect(ac.destination); fetch('sfx.mp3').then(r => r.arrayBuffer()).then(b => ac.decodeAudioData(b)).then(b => { buf = b; }).catch(() => { }); }
 function sfx(k, v = 1, r = 1) { if (!ac || !buf) return; const s = ac.createBufferSource(), a = ac.createGain(); s.buffer = buf; s.playbackRate.value = r; a.gain.value = v; s.connect(a); a.connect(out); s.start(0, ...CUT[k]); }
 const SND = { jump: ['jump', .3, 1.6], land: ['land', .25, 1.6], fork: ['pop', .8, 1.5], crack: ['crack', .8], slam: ['slam', .9], click: ['pick', .8, 1.2], bonk: ['hit', .9, 1], hop: ['pop', .5, .9], door: ['gem', .8, 1.3] };
-function room(k) { n = k; S = load(k); dead = 0; bits = []; }
-function begin(id) { practice = id === 'practice' ? 1 : 0; lives = LIVES; deaths = 0; splat = []; mode = 'play'; intro = 1.4; room(practice ? Math.min(save.best, ROOMS.length - 1) : 0); }
-function die() { deaths++; if (!practice) lives--; dead = 1; shake = .2; sfx('hit', 1, 1.2); sfx('hurt', .5, 1.4); const { x, y } = S.p, Y = Math.min(y, H - .5); if (y < H) splat.push([n, x, Math.min(y, 11.4)]); if (splat.length > 40) splat.shift(); for (let i = 0; i < 18; i++) bits.push([x * X, Y * X - 6, (Math.random() - .5) * 220, -60 - Math.random() * 170, i % 3 ? C.shell : C.yolk, 1 + Math.random() * 3 | 0]); }
+function room(k) {
+  n = k; S = load(k); dead = 0; bits = []; const L = lastDie;
+  if (!seen.has(k)) { seen.add(k); say(practice && seen.size === 1 ? LINES.practice[0] : LINES.room[k], 2.4); L.c = 0; }
+  else if (L.fresh) { L.fresh = 0; const low = !practice && LINES.low[lives]; if (low) say(low); else if (L.c >= 3 && L.c % 2) say(pick('same')); else if (Math.random() < .6) say(pick('died')); }
+}
+function begin(id) { practice = id === 'practice' ? 1 : 0; lives = LIVES; deaths = 0; splat = []; seen = new Set(); lastDie = {}; talk = null; mode = 'play'; intro = 1.4; room(practice ? Math.min(save.best, ROOMS.length - 1) : 0); }
+function die() { deaths++; if (!practice) lives--; dead = 1; shake = .2; sfx('hit', 1, 1.2); sfx('hurt', .5, 1.4); talk = null; { const L = lastDie, d = L.n === n && Math.abs(L.x - S.p.x) < 1.6; L.c = d ? L.c + 1 : 1; L.n = n; L.x = S.p.x; L.fresh = 1; } const { x, y } = S.p, Y = Math.min(y, H - .5); if (y < H) splat.push([n, x, Math.min(y, 11.4)]); if (splat.length > 40) splat.shift(); for (let i = 0; i < 18; i++) bits.push([x * X, Y * X - 6, (Math.random() - .5) * 220, -60 - Math.random() * 170, i % 3 ? C.shell : C.yolk, 1 + Math.random() * 3 | 0]); }
 const keys = new Set(), touch = new Map(), held = k => [...touch.values()].includes(k);
 const input = () => ({ dir: (keys.has('arrowright') || keys.has('d') || held('r') ? 1 : 0) - (keys.has('arrowleft') || keys.has('a') || held('l') ? 1 : 0), jump: keys.has(' ') || keys.has('arrowup') || keys.has('w') || held('j') ? 1 : 0 });
 function tick() {
   for (const b of bits) { b[3] += 9; b[0] += b[2] / 60; b[1] += b[3] / 60; } if (mode === 'over') { over++; return; } if (mode === 'win') { won++; return; } if (mode !== 'play') return; intro -= 1 / 60;
   if (dead) { if (++dead > 17) { if (!practice && lives <= 0) { mode = 'over'; over = 0; sfx('slam', 1, .7); } else room(n); } return; }
-  step(S, input()); for (const e of S.ev) { if (SND[e]) sfx(...SND[e]); if (e === 'slam') shake = .15; } if (!S.end) return;
+  step(S, input()); { const once = (k, c) => { if (c && !S['s_' + k]) { S['s_' + k] = 1; say(pick(k), 1.5); } }; once('still', S.still > 1.7); for (const e of S.e) { if (e.look === 'spat') once('shove', e.on && Math.abs(e.x + (e.flip ? 0 : e.w) - S.p.x) < .7); if (e.look === 'angry') once('crate', 1); if (e.id === 'shut') once('sealed', e.on > .5); if (e.k === 'carton') once('run', e.n); } } if (talk) talk.t += 1 / 60;
+  for (const e of S.ev) { if (SND[e]) sfx(...SND[e]); if (e === 'slam') shake = .15; } if (!S.end) return;
   if (S.end.why) die(); else if (S.end.win) { mode = 'win'; won = 0; save.best = 0; save.won = 1; keep(); sfx('pick', 1); } else { save.best = Math.max(save.best, n + 1); keep(); intro = 1.4; room(n + 1); }
 }
 /* draw */
@@ -74,13 +88,14 @@ function layout() { const d = Math.min(3, devicePixelRatio || 1), w = innerWidth
 addEventListener('resize', layout); layout(); const canTouch = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
 function button(id, s, y, main) { const w = main ? 116 : 150, h = main ? 21 : 13, x = PX / 2 - w / 2; if (main) { px(C.ink, x - 2, y - 2, w + 4, h + 6); px(C.wood2, x, y + 2, w, h); px(C.red, x, y, w, h - 2); px('#ff8a6b', x, y, w, 2); } label(s, PX / 2, y + (main ? 5 : 3), main ? '#fff' : C.shell, main ? 2 : 1, 1); B.push([id, x, y, w, h]); }
 function draw() {
-  B = []; if (mode === 'title') { g.drawImage(bg[0], 0, 0); tiles(0, 10, 18, 2); counter(0, 10, 18); forks(2, 10, 3, .5 + .5 * Math.sin(T * 3)); forks(13, 10, 3, .5 + .5 * Math.sin(T * 3 + 2)); label("Don't", PX / 2, 18, C.shell, 6, 1); label('Crack', PX / 2, 55, C.yolk, 8, 1); egg(PX / 2 + Math.sin(T * 1.2) * 42, 160, { face: Math.cos(T * 1.2) > 0 ? 1 : -1, leg: 1 + (T * 8 | 0) % 2 }); button('go', `${LIVES} eggs`, 106, 1); if (save.best) button('practice', `Practice from room ${Math.min(save.best, 11) + 1}`, 131, 0); }
+  B = []; if (mode === 'title') { g.drawImage(bg[0], 0, 0); tiles(0, 10, 18, 2); counter(0, 10, 18); forks(2, 10, 3, .5 + .5 * Math.sin(T * 3)); forks(13, 10, 3, .5 + .5 * Math.sin(T * 3 + 2)); label("Don't", PX / 2, 10, C.shell, 5, 1); label('Crack', PX / 2, 39, C.yolk, 8, 1); label('Me', PX / 2 + 2, 83, C.shell, 4, 1); if (T % 7 > 1.5) label('Please.', PX / 2 + Math.sin(T * 1.2) * 42, 139, '#fff', 1, 1); egg(PX / 2 + Math.sin(T * 1.2) * 42, 160, { face: Math.cos(T * 1.2) > 0 ? 1 : -1, leg: 1 + (T * 8 | 0) % 2 }); button('go', `${LIVES} eggs`, 109, 1); if (save.best) button('practice', `Practice from room ${Math.min(save.best, 11) + 1}`, 171, 0); }
   else { scene(); hud(); if (intro > 0 && mode === 'play') label(S.R.name, PX / 2, 50, C.shell, 2, 1);
     if (mode === 'over') { g.globalAlpha = .75; px(C.ink, 0, 0, PX, PY); g.globalAlpha = 1; label('Scrambled', PX / 2, 40, C.yolk, 5, 1); label(`You reached room ${n + 1} of ${ROOMS.length}`, PX / 2, 78, C.shell, 1, 1); if (over > 20) { button('go', 'Again', 98, 1); button('practice', 'Practice this room', 126, 0); } }
     if (mode === 'win') { g.globalAlpha = Math.min(.7, won / 50); px(C.ink, 0, 0, PX, PY); g.globalAlpha = 1; label('Home', PX / 2, 30, C.yolk, 8, 1); label(practice ? 'Now do it with 10 eggs.' : `Eggs broken: ${deaths}`, PX / 2, 82, C.shell, 1, 1); egg(PX / 2, 118 - Math.abs(Math.sin(T * 5)) * 10, {}); if (won > 60) button('go', 'Again', 130, 1); } }
   G.setTransform(V.d, 0, 0, V.d, 0, 0); G.fillStyle = C.ink; G.fillRect(0, 0, V.w, V.h); hg.drawImage(lo, 0, 0, hi.width, hi.height); G.imageSmoothingEnabled = true; G.imageSmoothingQuality = 'high'; const s = shake > 0 ? Math.round(Math.sin(T * 90) * shake * 16) : 0; G.drawImage(hi, V.x + s, V.y + s * .6, PX * V.k, PY * V.k);
   G.font = '600 14px system-ui, sans-serif'; G.fillStyle = '#ffffffaa'; G.textBaseline = 'middle'; G.textAlign = 'right'; if (V.tall && mode === 'play') { G.textAlign = 'left'; G.fillText(practice ? 'Restart room' : 'Restart room (1 egg)', 12, Math.max(16, V.y - 16)); G.textAlign = 'right'; } if (V.tall) G.fillText(muted ? 'Sound off' : 'Sound on', V.w - 12, Math.max(16, V.y - 16)); if (!canTouch && mode === 'title') { G.textAlign = 'center'; G.fillText('Arrow keys to run, Space to jump, M for sound', V.w / 2, V.h - 14); }
   if (canTouch) for (const [k, [x, y, r]] of Object.entries(V.b)) { const o = held(k); G.globalAlpha = V.tall ? 1 : .55; G.fillStyle = o ? C.yolk : C.wall2; G.strokeStyle = C.shell; G.lineWidth = 3; G.beginPath(); G.roundRect(x - r, y - r, r * 2, r * 2, r * .35); G.fill(); G.stroke(); G.fillStyle = o ? C.ink : C.shell; G.beginPath(); const A = k === 'j' ? [[0, -.45], [.5, .28], [-.5, .28]] : k === 'l' ? [[-.45, 0], [.28, -.48], [.28, .48]] : [[.45, 0], [-.28, -.48], [-.28, .48]]; for (const [a, b] of A) G.lineTo(x + a * r, y + b * r); G.fill(); G.globalAlpha = 1; }
+  bubble();
 }
 /* input */
 const mute = () => { muted = !muted; if (out) out.gain.value = muted ? 0 : .5; }, which = (x, y) => y < V.h * .4 ? null : x > V.w * .56 ? 'j' : x < (V.b.l[0] + V.b.r[0]) / 2 ? 'l' : 'r';

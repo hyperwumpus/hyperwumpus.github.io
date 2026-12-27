@@ -1,2 +1,2 @@
-Don't Crack, a Hyperwumpus game. Pixel art drawn in code.
+Don't Crack Me, a Hyperwumpus game. Pixel art drawn in code.
 Sound effects by Kenney (kenney.nl), CC0.
