@@ -13,8 +13,7 @@
   const busy = 'a,button,input,select,textarea,label,summary,form,video,audio,canvas,iframe,[role="button"],[tabindex]';
   document.querySelectorAll('details.fold').forEach(d => {
     const back = () => requestAnimationFrame(() => {
-      const s = d.closest('section');
-      if (s.getBoundingClientRect().top < 66) s.scrollIntoView();
+      if (d.getBoundingClientRect().top < 66) d.scrollIntoView();
     });
     d.querySelector(':scope > summary').addEventListener('click', () => { if (d.open) back(); });
     d.querySelector(':scope > .fold-body').addEventListener('click', e => {
