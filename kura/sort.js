@@ -44,12 +44,14 @@ function kind(s,g){const n=s.toLowerCase();if(/\bremind(er)?\b|\bappointment\b|\
   if(g==='Videos')return'video';if(g==='Home and food'&&toks(s).length<4)return'buy';return toks(s).length<9&&g!=='Check by hand'&&g!=='Faith and me'?'do':'keep'}
 function soon(s,k){const n=s.toLowerCase();if(k==='idea'||k==='keep'||k==='video'||k==='biz')return 0;if(/\b(asap|urgent|today|tonight|deadline|due|right now|emergency)\b/.test(n))return 3;if(/\b(tomorrow|this week|monday|tuesday|wednesday|thursday|friday|saturday|sunday|before)\b/.test(n))return 2;return 1}
 const step=(s,k)=>k!=='do'?'':/\b(call|phone)\b/i.test(s)&&/^\W*(i\s\w+\s\w+\s)?call/i.test(s)?'Find the number and tap call.':/^\W*(\w+\s){0,3}(text|message|email|ask)\b/i.test(s)?'Write one sentence and send it.':'';
+// A video about a chore is not the chore.
+const about=s=>/\b(video|skit|film|vlog|episode)\b.*\babout\b/i.test(s);
 window.KuraSort=function(raw,items,groups){
- const docs=[],df={},cap=new Map();const add=(ref,s)=>{const t=toks(s);if(!t.length||(cap.get(ref)||0)>=14)return;cap.set(ref,(cap.get(ref)||0)+1);docs.push({ref,t:new Set(t)});t.forEach(w=>df[w]=(df[w]||0)+1)};
+ const docs=[],df={},cap=new Map();const add=(ref,s)=>{const t=toks(s);if(!t.length||(cap.get(ref)||0)>=14)return;cap.set(ref,(cap.get(ref)||0)+1);docs.push({ref,t:new Set(t),v:about(s)});t.forEach(w=>df[w]=(df[w]||0)+1)};
  for(const i of items){add(i,i.t);for(const o of i.o||[])for(const p of split(o))add(i,p)}
  const idf=w=>Math.log(1+(docs.length+8)/((df[w]||0)+.6));const res=new Map(),fresh=[];
  for(const s of split(raw)){const q=toks(s),Q=q.reduce((a,w)=>a+idf(w),0);let best=null,bs=0;
-  if(q.length)for(const d of docs){let sh=0,D=0;for(const w of d.t){const v=idf(w);D+=v;if(q.includes(w))sh+=v}if(!sh||q.length>2&&d.t.size<2)continue;const v=2*sh/(Q+D)+(sh/Q>.99&&q.length>1?.15:0);if(v>bs){bs=v;best=d.ref}}
+  if(q.length)for(const d of docs){let sh=0,D=0;for(const w of d.t){const v=idf(w);D+=v;if(q.includes(w))sh+=v}if(!sh||d.v!==about(s)||q.length>2&&d.t.size<2)continue;const v=2*sh/(Q+D)+(sh/Q>.99&&q.length>1?.15:0);if(v>bs){bs=v;best=d.ref}}
   if(best&&bs>=.58){const r=res.get(best)||{ref:best,o:[],u:0};r.o.push(s);r.u=Math.max(r.u,best.k==='do'||best.fresh?soon(s,best.k):0);res.set(best,r);if(best.fresh)best.u=Math.max(best.u,r.u);if(bs>.8)add(best,s);continue}
   let g='Check by hand',gs=0;for(const n of groups){const v=q.filter(w=>T[n]?.has(w)).length+(n==='Videos'&&q.includes('video')?1:0);if(v>gs){gs=v;g=n}}
   const k=kind(s,g),it={fresh:true,t:title(s),g,k,u:soon(s,k),step:step(s,k),w:when(s),o:[]};res.set(it,{ref:it,o:[s],u:it.u});fresh.push(it);add(it,s)}
