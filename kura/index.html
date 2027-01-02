@@ -41,7 +41,7 @@ const all=()=>[...new Set([...Object.keys(base),...Object.keys(ov)])].map(id=>{c
 const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const office=()=>{const d=new Date(),h=d.getHours();return d.getDay()%6!==0&&h>=8&&h<17},score=i=>i.u*100+Math.min(i.n,20)*4-(i.c&&!office()?150:0)+(i.w&&i.w.d<=day()?250:0);
 const act=i=>i.k==='do'||i.k==='remind',live=i=>i.s==='open'&&!(i.later>day());
-const queue=()=>{const a=all(),st=Object.fromEntries(a.map(i=>[i.id,i.s]));return a.filter(i=>act(i)&&live(i)&&!(i.after&&st[i.after]==='open')&&!(i.k==='remind'&&i.w&&i.w.d>day())).sort((x,y)=>score(y)-score(x))};
+const queue=()=>{const a=all(),st=Object.fromEntries(a.map(i=>[i.id,i.s]));return a.filter(i=>act(i)&&live(i)&&!(i.after&&st[i.after]==='open')&&!(i.k==='remind'&&i.w&&i.w.d>day())).sort((x,y)=>Number(y.id===focus.id)-Number(x.id===focus.id)||score(y)-score(x))};
 const save=(id,ch)=>{ov[id]={...ov[id],...ch};put('kura.items',ov);draw()};
 let tt;function toast(m,f,l='Undo'){const t=$('toast');t.hidden=false;t.firstChild.textContent=m;const b=t.lastChild;b.hidden=!f;b.textContent=l;b.onclick=()=>{t.hidden=true;f()};clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,6000)}
 function set(id,ch,m){const i=one(id);if(i.nu&&ch.s)ch={...ch,ns:1};const o={s:i.s,k:i.k,step:i.step||'',later:i.later||'',doneAt:i.doneAt||'',u:i.u,answer:i.answer||''};shut();save(id,ch);toast(m,()=>{save(id,i.nu?{...o,ns:1}:o);sync()});if(ch.ns)sync()}
@@ -52,8 +52,9 @@ const tick=i=>`<div class="g r"><button class="tk${i.s==='done'?' y':''}" data-a
 let stuck='';const loops=()=>all().filter(i=>i.s==='open'&&i.n>=4&&i.k!=='keep'&&i.k!=='buy').sort((a,b)=>b.n-a.n);
 const V={
 home(){const h=new Date().getHours(),Q=queue(),i=Q[0],won=all().filter(x=>x.doneAt===day()&&x.s==='done').length,a=all().filter(x=>x.k==='decide'&&live(x)).sort((x,y)=>score(y)-score(x))[0],R=all().filter(x=>x.k==='remind'&&x.s==='open'&&x.w&&x.w.d>day()).sort((x,y)=>x.w.d<y.w.d?-1:1).slice(0,3);
- return`<h1>Good ${h<12?'morning':h<18?'afternoon':'evening'}</h1><p class="s">${won?won+' done today.':'Just one thing at a time.'}</p><img id="fox" src="fox.webp" alt="Kura the fox">
- <div class="g">${i?`<small>${won?'Next':'Do this one'}</small><h1 style="font-size:27px;margin:3px 0 12px">${E(i.t)}</h1>${i.k==='remind'&&i.w?`<p style="font-weight:600">${E(nice(i.w))}</p>`:''}${i.step?`<blockquote style="margin:0;font-size:18px;font-weight:500"><small>First step</small>${E(i.step)}</blockquote>`:''}${i.why?`<p class="s" style="margin-top:11px">${E(i.why)}</p>`:''}<div class="bs">${B('done',i.id,'Done','o')}${B('later',i.id,'Not today')}${B('open',i.id,'My words')}</div>`:`<h1 style="font-size:27px">Your head is clear</h1><p class="s" style="margin-top:6px">Tap the orange button and tell me what's on your mind.</p>${all().length?'':`<div class="bs">${B('load','','Load my saved notes')}</div>`}`}</div>
+ return`${strip(i)}<h1>Good ${h<12?'morning':h<18?'afternoon':'evening'}</h1><p class="s">${won?won+' done today.':'Just one thing at a time.'}</p><img id="fox" src="fox.webp" alt="Kura the fox">
+ <div class="g">${i?`<small>${won?'Next':'Right now'}</small><h1 style="font-size:27px;margin:3px 0 12px">${E(i.t)}</h1>${i.k==='remind'&&i.w?`<p style="font-weight:600">${E(nice(i.w))}</p>`:''}${(i.step||focus.id===i.id&&focus.next)?`<blockquote style="margin:0;font-size:18px;font-weight:500"><small>First step</small>${E(line(i))}</blockquote>`:''}${i.why?`<p class="s" style="margin-top:11px">${E(i.why)}</p>`:''}<div class="bs">${B('done',i.id,'Done','o')}${B('later',i.id,'Not today')}${B('open',i.id,'My words')}</div>`:`<h1 style="font-size:27px">Ready when you are</h1><p class="s" style="margin-top:6px">Tap the orange button and tell me what's on your mind.</p>${all().length?'':`<div class="bs">${B('load','','Load my saved notes')}${B('startChair','','Clear one chair','o')}</div>`}`}</div>
+ ${i?session(i):''}
  ${a?`<h2>One question to answer</h2><div class="g"><h3>${E(a.t)}</h3>${a.step?`<p class="s" style="margin-top:4px">To help you decide: ${E(a.step)}</p>`:''}<input id="ans" style="margin-top:12px" aria-label="Your answer" placeholder="Your answer"><div class="bs">${B('answer',a.id,'That is my answer','o')}${B('later',a.id,'Ask me tomorrow')}</div></div>`:''}
  ${R.length?'<h2>Coming up</h2>'+R.map(x=>row(x)).join(''):''}${Q.length>1?'<h2>After that</h2>'+Q.slice(1,3).map(x=>row(x)).join(''):''}`},
 todo(){const T=all().filter(i=>(act(i)||i.k==='buy')&&(i.s==='open'||i.s==='done')),cats=GN.map(g=>[g,T.filter(i=>i.g===g&&i.s==='open').length,T.filter(i=>i.g===g&&i.s==='done').length]).filter(x=>x[1]+x[2]);if(cat!=='All'&&!cats.some(c=>c[0]===cat))cat='All';
@@ -101,7 +102,7 @@ const A={cat:g=>{cat=g;more={};draw();scrollTo(0,0)},go:v=>{flt='All';book=null;
  now:id=>{const i=one(id);set(id,{u:3,later:'',...(act(i)?{}:{k:'do'})},'It is up next.')},answer:id=>{const v=$('ans').value.trim();if(!v)return $('ans').focus();set(id,{s:'done',doneAt:day(),answer:v},'Decided: '+v)},
  fix:id=>{const d=$('ed').value,h=$('eh').value,c={k:$('ek').value,g:$('eg').value,t:$('et').value.trim()||one(id).t,step:$('es').value.trim(),u:+$('eu').value,w:d||h?{d:d||day(),t:h}:null};if(goes({...one(id),...c})&&id[0]==='n')c.ns=1;shut();save(id,c);toast('Saved.');sync()},
  ics:id=>{const i=one(id),w=i.w||{d:day(1),t:'09:00'},s=w.d.replace(/-/g,''),t=(w.t||'09:00').replace(':','')+'00',x=v=>String(v).replace(/([\\;,])/g,'\\$1').replace(/\n/g,'\\n');give(new File([['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Kura//EN','BEGIN:VEVENT','UID:'+id+'@kura','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART:'+s+'T'+t,'DURATION:PT30M','SUMMARY:'+x(i.t),'DESCRIPTION:'+x(i.o.join('\n')),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+x(i.t),'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n')],'reminder.ics',{type:'text/calendar'}),i.t)},
- load:()=>$('file').click(),back:()=>give(new File([JSON.stringify({app:'Kura',day:day(),items:all()})],'kura-backup-'+day()+'.json',{type:'application/json'})),
+ load:()=>$('file').click(),back:()=>give(new File([JSON.stringify(backup())],'kura-backup-'+day()+'.json',{type:'application/json'})),
  share:async()=>{const o=all().filter(i=>i.s==='open').sort((a,b)=>score(b)-score(a)),t='My Kura list, '+day()+'\n\n'+GN.map(g=>{const l=o.filter(i=>i.g===g);return l.length?g+'\n'+l.map(i=>'- '+K[i.k][0]+': '+i.t+(i.step?' (first: '+i.step+')':'')).join('\n'):''}).filter(Boolean).join('\n\n');try{await navigator.share({title:'My Kura list',text:t})}catch(e){if(e.name!=='AbortError')try{await navigator.clipboard.writeText(t);toast('Copied. Paste it into Notion.')}catch{toast('Sharing is blocked in this browser.')}}},
  talk:()=>{$('talk').hidden=false;$('hear').textContent="What's on your mind?";listen()}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.i);else if(e.target===$('sheet'))shut()});
@@ -115,8 +116,47 @@ function listen(){if(!SR)return kb();rec=new SR();rec.lang=navigator.language||'
 const stop=()=>{if(on)try{rec.stop()}catch{}};
 $('mic').onclick=()=>on?stop():listen();$('shut').onclick=()=>{stop();$('talk').hidden=true};
 $('sort').onclick=()=>{stop();setTimeout(()=>{const t=$('in').value.trim();if(!t)return $('in').focus();if(addText(t)){$('in').value='';keepDraft();$('talk').hidden=true}},on?500:0)};
-$('file').onchange=async e=>{let n=0,bad=0,tx=0;for(const f of e.target.files){const t=await f.text();let j=null;try{j=JSON.parse(t)}catch{}
-  if(j&&Array.isArray(j.items)){for(const i of j.items)if(i&&typeof i.t==='string'&&(base[i.id]?base[i.id].t===i.t&&+i.n>base[i.id].n:!ov[i.id]?.t)){base[i.id]={...i,id:String(i.id),o:(i.o||[]).map(String),n:+i.n||1,u:+i.u||0};n++}}else if(!j&&t.trim()){addText(t.trim());tx++}else bad++}
+$('file').onchange=async e=>{let n=0,bad=0,tx=0;const count=e.target.files.length;for(const f of e.target.files){const t=await f.text();let j=null;try{j=JSON.parse(t)}catch{}
+  if(j?.version===2&&j.app==='Kura'){e.target.value='';if(count>1||n||tx)return toast('Choose only one backup.');return recover(j)}if(j&&Array.isArray(j.items)){for(const i of j.items)if(i&&typeof i.t==='string'&&(base[i.id]?base[i.id].t===i.t&&+i.n>base[i.id].n:!ov[i.id]?.t)){base[i.id]={...i,id:String(i.id),o:(i.o||[]).map(String),n:+i.n||1,u:+i.u||0};n++}}else if(!j&&t.trim()){addText(t.trim());tx++}else bad++}
  put('kura.base',base);e.target.value='';if(n){go('home');toast(`Loaded ${n} things.`)}else if(!tx)toast(bad?'I could not read that file.':'Those are already here.')};
-navigator.storage?.persist?.();draw();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+// Resume and private reference library
+const library=JSON.parse(document.getElementById('archive')?.textContent||'[]');
+let focus=get('kura.place',{}),term='',reading=-1,position=0;
+const when=()=>new Date().toLocaleString(undefined,{weekday:'long',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+function retain(p){if(put('kura.place',p)){focus=p;return true}}
+function speak(t){if(!window.speechSynthesis)return toast('Read aloud unavailable in this browser');speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))}
+function clock(){if($('moment'))$('moment').textContent=when();
+ if(focus.until&&focus.until<=Date.now()&&!$('minutes')){focus.until=0;retain(focus);if(focus.audio)speak('Five minutes. Save where you stopped.')}if($('minutes')){let s=Math.max(0,Math.ceil((focus.until-Date.now())/1000));$('minutes').textContent=s?Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' left':'Time to save your place';
+ if(!s&&focus.until){focus.until=0;retain(focus);if(focus.audio)speak('Five minutes. Save where you stopped.')}}}
+setInterval(clock,1000);
+const line=i=>focus.id===i?.id&&focus.next||i?.step||i?.t||'Tell me what you want to pick up.';
+function strip(i){return '<div id="moment" style="font-weight:600">'+E(when())+'</div><div class="bs">'+B('listenNow','','Listen')+B('vault','','Find my notes')+B('back','','Backup')+'</div>'+(get('kura.read',null)?B('resumeRead','','Resume reading'):'')}
+function session(i){return '<div class="g"><small>Save your place</small><input id="nextline" aria-label="Next step" placeholder="Next time, start with…" value="'+E(focus.id===i.id?focus.next:'')+'"><div class="bs">'+B('pinNow',i.id,'Save & resume')+B('five',i.id,'Start 5 min','o')+'</div>'+(focus.id===i.id&&focus.until?'<h2 id="minutes">5:00 left</h2>'+B('bell','','Spoken cue '+(focus.audio?'on':'off'))+B('pauseNow','','Stop timer'):'')+'</div>'}
+function docs(){return [...Object.values(dumps).map(x=>({title:'Capture · '+x.day,text:x.text,sources:[]})).reverse(),...library]}
+function chunks(t){return t.match(/[^\n]{1,240}(?:\s|$)|[^\n]{1,240}/g)||['']}
+function results(){let w=term.trim().toLowerCase();let a=docs().map((d,i)=>[d,i]).filter(([d])=>(d.title+' '+d.text).toLowerCase().includes(w));
+ return '<p>'+a.length+' matches</p>'+a.map(([d,i])=>'<div class="g" style="overflow-wrap:anywhere">'+B('readDoc',i,E(d.title))+'<p>'+E(d.text.slice(Math.max(0,d.text.toLowerCase().indexOf(w)-35)).slice(0,130))+'</p></div>').join('')}
+V.library=()=>'<h1>My originals</h1><input id="lookup" aria-label="Search originals" placeholder="Search a phrase" value="'+E(term)+'"><div id="matches">'+results()+'</div>';
+V.reader=()=>{let d=docs()[reading],c=chunks(d.text);put('kura.read',{title:d.title,first:d.text.slice(0,100),position});return B('vault','','Back to search')+'<div class="g" style="overflow-wrap:anywhere"><small>'+E(d.title)+' · '+(position+1)+' / '+c.length+'</small><p style="font-size:21px;line-height:1.6;margin:18px 0">'+E(c[position])+'</p><div class="bs">'+B('prevPart','','Previous')+B('sayPart','','Listen','o')+B('nextPart','','Next')+'</div><small>'+E(d.sources.join(' · '))+'</small></div>'};
+document.addEventListener('input',e=>{if(e.target.id==='lookup'){term=e.target.value;$('matches').innerHTML=results()}});
+function pin(id,start){if(retain({id,next:$('nextline').value.trim(),until:start?Date.now()+300000:0,audio:!!focus.audio})){draw();toast(start?'Five minutes started. Keep Kura open.':'Saved. Come back here to resume.')}}
+function backup(){return {app:'Kura',version:2,day:day(),items:all(),originals:dumps,place:focus,bookmark:get('kura.read',null),draft:$('in').value}}
+function recover(j){
+ if(j.app!=='Kura'||!Array.isArray(j.items)||!j.originals||typeof j.originals!=='object'||!j.items.every(i=>i&&typeof i.id==='string'&&typeof i.t==='string'&&Object.hasOwn(K,i.k)&&(!i.o||Array.isArray(i.o)))||!Object.values(j.originals).every(x=>typeof x?.text==='string'))return toast('Invalid backup. Nothing restored.');
+ if(all().length||Object.keys(dumps).length||$('in').value||Object.keys(focus).length)return toast('Restore needs an empty Kura. Your current data is unchanged.');
+ if(!confirm('Restore '+j.items.length+' cards and '+Object.keys(j.originals).length+' originals on this device?'))return;
+ const pairs={'kura.read':JSON.stringify(j.bookmark||null),'kura.base':JSON.stringify(Object.fromEntries(j.items.map(i=>[i.id,i]))),'kura.items':'{}','kura.dumps':JSON.stringify(j.originals),'kura.place':JSON.stringify({...j.place,until:0}),kd:String(j.draft||'')};
+ const before={};try{for(const k in pairs)before[k]=localStorage.getItem(k);for(const k in pairs)localStorage.setItem(k,pairs[k])}catch{for(const k in before)try{before[k]===null?localStorage.removeItem(k):localStorage.setItem(k,before[k])}catch{}return toast('Restore failed. Keep your backup.')}
+ location.reload()}
+Object.assign(A,{
+ startChair:()=>{let id='chair'+Date.now();save(id,{t:'Clear one chair',k:'do',g:'Home and food',step:'Take only the clothes off the chair. Put them in the laundry basket. Stop when you can sit.',o:['Clear one chair'],n:1,u:0,s:'open'});go('home')},pinNow:id=>pin(id,false),five:id=>pin(id,true),pauseNow:()=>{retain({...focus,until:0});draw()},bell:()=>{retain({...focus,audio:!focus.audio});draw()},
+ listenNow:()=>{let i=queue()[0];speak(when()+'. '+(i?i.t+'. '+line(i):'Stand up and walk to the window. Notice one sound. When you return, choose a task or tap the microphone.'))},
+ vault:()=>{window.speechSynthesis?.cancel();go('library')},
+ readDoc:id=>{reading=+id;position=Math.max(0,chunks(docs()[reading].text).findIndex(x=>x.toLowerCase().includes(term.toLowerCase())));go('reader')},
+ resumeRead:()=>{const v=get('kura.read',{});reading=docs().findIndex(d=>d.title===v.title&&d.text.slice(0,100)===v.first);if(reading<0)return toast('Open the copy with this library.');position=Math.min(chunks(docs()[reading].text).length-1,Number(v.position)||0);go('reader')},
+ sayPart:()=>speak(chunks(docs()[reading].text)[position]),prevPart:()=>{position=Math.max(0,position-1);draw()},nextPart:()=>{position=Math.min(chunks(docs()[reading].text).length-1,position+1);draw()}
+});
+
+navigator.storage?.persist?.();draw();if(location.protocol!=='file:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }</script></body></html>
