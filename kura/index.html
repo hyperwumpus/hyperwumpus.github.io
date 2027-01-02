@@ -23,6 +23,22 @@ nav{position:fixed;inset:auto 0 0;z-index:5;padding:0 12px calc(10px + env(safe-
 #sheet{background:#1c0c05a6;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;align-items:flex-end;padding:60px 0 0}#sheet>div{width:100%;max-width:600px;margin:auto auto 0;border-radius:30px 30px 0 0;background:light-dark(#fff3e4f5,#3c1f12f7);padding:22px 18px calc(26px + env(safe-area-inset-bottom,0px))}label{display:block;font-size:14.5px;color:var(--soft);margin-top:12px}label>*{margin-top:4px;color:var(--ink)}blockquote{margin:8px 0;padding:11px 14px;border-radius:15px;background:var(--glass2);white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px}
 #toast{position:fixed;z-index:30;left:16px;right:16px;bottom:calc(98px + env(safe-area-inset-bottom,0px));max-width:440px;margin:auto;background:#3a1a0cf2;color:#fff3e6;border-radius:24px;padding:7px 7px 7px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style><style>
+:root{color-scheme:light;--ink:#30281f;--soft:#67594f;--deep:#934116;--glass:#fffdf9;--glass2:#f6eee3;--edge:#e9dece;--bar:#fffdf9f5}
+#sky{display:none}body{background:radial-gradient(ellipse at 50% 0,#ffecd0,transparent 65%),#f9f6f0;font-family:Outfit,system-ui,sans-serif}
+.scene header,.actions,.foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.scene header b{font: bold 28px Georgia;letter-spacing:-1px}
+.scene button{font-size:15px;font-weight:550;min-height:44px;padding:0 13px;background:none;border:0;color:#6f4934}
+.dial{position:relative;isolation:isolate;padding:24px 0 50px;text-align:center;overflow:hidden}.date{font-size:16px;color:#744f38}
+#timeNow{font-size:clamp(36px,11vw,64px);letter-spacing:-.055em;font-weight:500;line-height:1.16;font-variant-numeric:tabular-nums}
+.skyline{position:absolute;inset:auto 5% -55px;height:104px;border-radius:50%;background:linear-gradient(#ffc68a,transparent);z-index:-1}
+.guide{width:clamp(74px,21vw,110px);position:absolute;bottom:-16px;right:0}
+.paper{border-radius:30px;background:#fffefbf7;border:1px solid white;box-shadow:0 16px 60px #77421713;padding:clamp(20px,5vw,34px);overflow-wrap:anywhere}
+.eyebrow{color:#984818;font-size:12px;letter-spacing:.15em;text-transform:uppercase;font-weight:700}
+.paper h1{font-size:clamp(29px,6vw,40px);letter-spacing:-.035em;margin:10px 0 12px;line-height:1.12}.paper p{font-size:19px;color:#65594e;line-height:1.5}.actions{margin-top:14px;justify-content:center}.actions+.actions{margin-top:2px}.scene .o{flex:1;background:#ff954e;color:#341c0d;min-height:54px;font-size:17px}.foot{margin:12px auto;justify-content:center}.foot button{padding:0 6px}
+#minutes{font-size:36px;font-variant-numeric:tabular-nums;letter-spacing:-.03em;margin:14px 0}
+body.inFocus nav{display:none}body.inFocus main{padding-bottom:36px}
+@media(min-width:980px){body:has(.scene) main{max-width:1000px}.scene{display:grid;grid-template-columns:42% 1fr;column-gap:50px;align-items:center}.scene header{grid-column:1/-1;margin:1vh 0 9vh}.foot{grid-column:2}.dial{padding-bottom:120px}.guide{right:33%;width:134px}.skyline{bottom:-14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <svg id="sky" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="light-dark(#f59a5b,#2b1420)" style="stop-color:light-dark(#f8a566,#2a1322)"/><stop offset=".36" style="stop-color:light-dark(#ffcf98,#8a3b1c)"/><stop offset=".6" style="stop-color:light-dark(#ffe6c6,#4a1f10)"/><stop offset="1" style="stop-color:light-dark(#fff0dc,#1f0f08)"/></linearGradient><radialGradient id="b"><stop style="stop-color:light-dark(#fff6df,#ffb45e)"/><stop offset="1" stop-color="#ffb45e" stop-opacity="0"/></radialGradient></defs><path fill="url(#a)" d="M0 0h400v800H0z"/><circle cx="292" cy="196" r="190" fill="url(#b)" opacity=".75"/><path style="fill:light-dark(#e98a55,#5c2616)" opacity=".5" d="M0 300q40-60 74-84 24 34 50 40 30-66 66-100 34 60 62 84 30-34 58-44 40 52 90 88v160H0z"/><path style="fill:light-dark(#f0a56f,#43190e)" opacity=".62" d="M0 350q54-46 96-52 42 34 82 30 50-40 92-44 60 40 130 58v160H0z"/><path style="fill:light-dark(#ffd9b0,#2c120a)" opacity=".85" d="M0 410q100-40 200-22t200-14v426H0z"/></svg>
 <main id="m"></main>
@@ -51,12 +67,7 @@ const row=(i,sub)=>`<button class="g r" data-a="open" data-i="${E(i.id)}">${icon
 const tick=i=>`<div class="g r"><button class="tk${i.s==='done'?' y':''}" data-a="${i.s==='done'?'open1':'done'}" data-i="${E(i.id)}" aria-label="${i.s==='done'?'Bring back':'Done'}: ${E(i.t)}">${ic('check')}</button><button class="tx" data-a="open" data-i="${E(i.id)}">${E(i.t)}<small>${E((i.k==='remind'&&i.w?nice(i.w)+'. ':'')+(i.s==='done'?'':i.step||(i.k==='buy'?'To buy':'')))}</small></button></div>`;
 let stuck='';const loops=()=>all().filter(i=>i.s==='open'&&i.n>=4&&i.k!=='keep'&&i.k!=='buy').sort((a,b)=>b.n-a.n);
 const V={
-home(){const h=new Date().getHours(),Q=queue(),i=Q[0],won=all().filter(x=>x.doneAt===day()&&x.s==='done').length,a=all().filter(x=>x.k==='decide'&&live(x)).sort((x,y)=>score(y)-score(x))[0],R=all().filter(x=>x.k==='remind'&&x.s==='open'&&x.w&&x.w.d>day()).sort((x,y)=>x.w.d<y.w.d?-1:1).slice(0,3);
- return`${strip(i)}<h1>Good ${h<12?'morning':h<18?'afternoon':'evening'}</h1><p class="s">${won?won+' done today.':'Just one thing at a time.'}</p><img id="fox" src="fox.webp" alt="Kura the fox">
- <div class="g">${i?`<small>${won?'Next':'Right now'}</small><h1 style="font-size:27px;margin:3px 0 12px">${E(i.t)}</h1>${i.k==='remind'&&i.w?`<p style="font-weight:600">${E(nice(i.w))}</p>`:''}${(i.step||focus.id===i.id&&focus.next)?`<blockquote style="margin:0;font-size:18px;font-weight:500"><small>First step</small>${E(line(i))}</blockquote>`:''}${i.why?`<p class="s" style="margin-top:11px">${E(i.why)}</p>`:''}<div class="bs">${B('done',i.id,'Done','o')}${B('later',i.id,'Not today')}${B('open',i.id,'My words')}</div>`:`<h1 style="font-size:27px">Ready when you are</h1><p class="s" style="margin-top:6px">Tap the orange button and tell me what's on your mind.</p>${all().length?'':`<div class="bs">${B('load','','Load my saved notes')}${B('startChair','','Clear one chair','o')}</div>`}`}</div>
- ${i?session(i):''}
- ${a?`<h2>One question to answer</h2><div class="g"><h3>${E(a.t)}</h3>${a.step?`<p class="s" style="margin-top:4px">To help you decide: ${E(a.step)}</p>`:''}<input id="ans" style="margin-top:12px" aria-label="Your answer" placeholder="Your answer"><div class="bs">${B('answer',a.id,'That is my answer','o')}${B('later',a.id,'Ask me tomorrow')}</div></div>`:''}
- ${R.length?'<h2>Coming up</h2>'+R.map(x=>row(x)).join(''):''}${Q.length>1?'<h2>After that</h2>'+Q.slice(1,3).map(x=>row(x)).join(''):''}`},
+home:()=>face(),
 todo(){const T=all().filter(i=>(act(i)||i.k==='buy')&&(i.s==='open'||i.s==='done')),cats=GN.map(g=>[g,T.filter(i=>i.g===g&&i.s==='open').length,T.filter(i=>i.g===g&&i.s==='done').length]).filter(x=>x[1]+x[2]);if(cat!=='All'&&!cats.some(c=>c[0]===cat))cat='All';
  const a=T.filter(i=>i.s==='open'&&(cat==='All'||i.g===cat)).sort((x,y)=>score(y)-score(x)),dn=T.filter(i=>i.s==='done'&&(cat==='All'||i.g===cat)).sort((x,y)=>(y.doneAt||'')>(x.doneAt||'')?1:-1),tot=a.length+dn.length;
  const sec=(n,l,m)=>l.length?`<h2>${E(n)}</h2>`+l.slice(0,more[n]?999:m).map(tick).join('')+(l.length>m&&!more[n]?B('more',n,`Show ${l.length-m} more`):''):'';
@@ -69,7 +80,7 @@ loop(){const l=loops(),d=all().filter(i=>i.s==='park');return`<h1>What you keep 
  ${d.length?'<h2>Parking lot</h2>'+d.slice(0,more.park?999:5).map(x=>row(x,'Resting. Bring it back any time.')).join('')+(d.length>5&&!more.park?`<div style="margin-top:12px">${B('more','park',`Show ${d.length-5} more`)}</div>`:''):''}<h2>Notion</h2><div class="g">${nl.u?`<p style="font-weight:600">${E(nmsg||'Connected.')}</p><p class="s" style="margin-top:6px">New ideas go to Notion by themselves. To-dos stay here.</p><div class="bs">${B('nsync','','Send now')}${B('noff','','Disconnect')}</div>`:`<p class="s">Connect once, and every new idea lands in the right place in Notion.</p><div id="nf"><label>Helper address<input id="nu" type="url" inputmode="url" autocapitalize="off" placeholder="https://kura-sync.name.workers.dev"></label><label>Your code<input id="nc" type="password" autocomplete="off"></label></div><div class="bs">${B('non','','Connect','o')}</div><p style="margin-top:12px"><a href="connect.html">Show me how to set it up</a></p>`}</div><h2>Your data</h2><div class="g"><p class="s">Everything is saved on this phone. Save a backup now and then.</p><div class="bs">${B('load','','Load a file')}${B('back','','Save backup')}${B('share','','Send to Notion')}</div></div>`},
 got(){return`<h1>Got it!</h1><p class="s">I found ${got.ids.length} ${got.ids.length===1?'thing':'things'} in that.${got.hit?` ${got.hit} ${got.hit===1?'was a repeat, so it':'were repeats, so they'} moved up.`:''}</p><div style="margin-top:16px">${got.ids.map(one).filter(Boolean).map(i=>row(i,K[i.k][0]+(i.w&&i.k==='remind'?', '+nice(i.w):'')+', in '+i.g)).join('')}</div><h2>Looks right?</h2><p class="s" style="margin:0 4px">Tap anything to fix it.</p><div class="bs">${B('home','','Looks good','o')}</div>`}};
 const head=()=>`<h1>Notebook</h1><input id="q" type="search" style="margin-top:14px" aria-label="Search" placeholder="Search your own words" value="${E(q)}"><div id="chips">${[['All','All'],...Object.entries(K).map(([k,v])=>[k,v[0]])].map(([k,n])=>`<button class="b" data-a="flt" data-i="${k}" aria-pressed="${flt===k&&!(k==='All'&&book)}">${n}</button>`).join('')}</div>`;
-function draw(){const x=$('chips')?.scrollLeft,typed=$('ans')?.value;$('m').innerHTML=V[view]();if($('chips'))$('chips').scrollLeft=x||0;if($('ans')&&typed)$('ans').value=typed;
+function draw(){document.body.classList.toggle('inFocus',view==='home'&&isOngoing());const x=$('chips')?.scrollLeft,typed=$('ans')?.value;$('m').innerHTML=V[view]();if($('chips'))$('chips').scrollLeft=x||0;if($('ans')&&typed)$('ans').value=typed;
  $('nav').innerHTML=[['home','Home','home'],['todo','To do','list'],0,['book','Notebook','book'],['loop','Loops','loop']].map(n=>n?`<button data-a="go" data-i="${n[0]}" aria-current="${view===n[0]}">${ic(n[2])}${n[1]}</button>`:`<button id="cap" data-a="talk" aria-label="Talk to Kura">${ic('mic')}</button>`).join('')}
 function sheet(i){$('sheet').hidden=false;$('sheet').innerHTML=`<div role="dialog" aria-label="Details"><div style="display:flex;gap:13px;align-items:center">${icon(i.k)}<h3 style="flex:1">${E(i.t)}</h3>${B('close','','Close')}</div>${i.nu?`<p style="margin-top:10px"><a href="${E(i.nu)}" target="_blank" rel="noopener">Open in Notion</a></p>`:''}${i.answer?`<p style="margin-top:10px">You decided: ${E(i.answer)}</p>`:''}
  <div class="bs">${i.s==='open'?B('done',i.id,'Done','o')+B('park',i.id,'Park it')+B('gone',i.id,'Let it go'):B('open1',i.id,'Bring it back','o')}${i.k==='remind'||i.w?B('ics',i.id,'Add to my calendar'):''}</div>
@@ -78,7 +89,7 @@ function sheet(i){$('sheet').hidden=false;$('sheet').innerHTML=`<div role="dialo
 const shut=()=>{$('sheet').hidden=true;$('sheet').innerHTML=''},go=v=>{view=v;draw();scrollTo(0,0)};
 function run(id){const d=dumps[id],r=KuraSort(d.text,all(),GN);let hit=0,n=0;const ids=[];for(const x of r){const e=x.id&&one(x.id);if(e){hit++;ids.push(e.id);const ch={o:[...e.o,...x.o],n:e.n+x.o.length};if(e.s==='done'&&!e.answer||e.s==='gone'){ch.s='open';ch.later=''}if(x.u>e.u)ch.u=x.u;if(goes(e))ch.ns=1;ov[e.id]={...ov[e.id],...ch}}
   else{const k='n'+Date.now().toString(36)+(n++)+Math.random().toString(36).slice(2,5);ids.push(k);ov[k]={t:x.t,g:x.g,k:x.k,u:x.u,step:x.step,w:x.w||null,why:'',n:x.o.length,o:x.o,s:'open',...(goes(x)?{ns:1}:{})}}}
- put('kura.items',ov);dumps[id]={...d,sorted:true};put('kura.dumps',dumps);got={ids:[...new Set(ids)],hit};go('got');sync()}
+ put('kura.items',ov);dumps[id]={...d,sorted:true};put('kura.dumps',dumps);got={ids:[...new Set(ids)],hit};if(isOngoing()){go('home');toast('Thought saved. Back to your step.')}else go('got');sync()}
 function addText(t){if(t.length>60&&Object.values(dumps).some(d=>d.text===t)){toast('You already added this exact note, so I did not count it again.');return true}const id='d'+Date.now()+Math.random().toString(36).slice(2,4);dumps[id]={text:t,day:day(),sorted:false};if(!put('kura.dumps',dumps)){delete dumps[id];return false}run(id);return true}
 const goes=i=>['video','biz','idea','keep'].includes(i.k)&&i.g!=='People'&&!/pass(word|code)|\bpin\b|\bssn\b|card number|account number/i.test(i.t+' '+(i.o||[]).join(' '));
 const WHY={code:'That code does not match the one in Cloudflare.',token:'Notion did not accept the secret. Copy it again into Cloudflare.',share:'Notion cannot see your HQ page yet. Add the Kura connection to it.',setup:'Cloudflare is missing one of the two secrets.'};
@@ -126,13 +137,17 @@ let focus=get('kura.place',{}),term='',reading=-1,position=0;
 const when=()=>new Date().toLocaleString(undefined,{weekday:'long',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 function retain(p){if(put('kura.place',p)){focus=p;return true}}
 function speak(t){if(!window.speechSynthesis)return toast('Read aloud unavailable in this browser');speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))}
-function clock(){if($('moment'))$('moment').textContent=when();
- if(focus.until&&focus.until<=Date.now()&&!$('minutes')){focus.until=0;retain(focus);if(focus.audio)speak('Five minutes. Save where you stopped.')}if($('minutes')){let s=Math.max(0,Math.ceil((focus.until-Date.now())/1000));$('minutes').textContent=s?Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' left':'Time to save your place';
- if(!s&&focus.until){focus.until=0;retain(focus);if(focus.audio)speak('Five minutes. Save where you stopped.')}}}
+function clock(){
+ const now=new Date();
+ if($('timeNow'))$('timeNow').textContent=now.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+ if($('dateNow'))$('dateNow').textContent=now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+ if(!focus.until)return;
+ if(focus.until> Date.now()){if($('minutes'))$('minutes').textContent=duration(focus.until-Date.now());return}
+ focus.until=0;focus.elapsed=true;retain(focus);
+ if(view==='home')draw();if(focus.audio)speak('Five minutes. Save where you stopped.')
+}
 setInterval(clock,1000);
 const line=i=>focus.id===i?.id&&focus.next||i?.step||i?.t||'Tell me what you want to pick up.';
-function strip(i){return '<div id="moment" style="font-weight:600">'+E(when())+'</div><div class="bs">'+B('listenNow','','Listen')+B('vault','','Find my notes')+B('back','','Backup')+'</div>'+(get('kura.read',null)?B('resumeRead','','Resume reading'):'')}
-function session(i){return '<div class="g"><small>Save your place</small><input id="nextline" aria-label="Next step" placeholder="Next time, start with…" value="'+E(focus.id===i.id?focus.next:'')+'"><div class="bs">'+B('pinNow',i.id,'Save & resume')+B('five',i.id,'Start 5 min','o')+'</div>'+(focus.id===i.id&&focus.until?'<h2 id="minutes">5:00 left</h2>'+B('bell','','Spoken cue '+(focus.audio?'on':'off'))+B('pauseNow','','Stop timer'):'')+'</div>'}
 function docs(){return [...Object.values(dumps).map(x=>({title:'Capture · '+x.day,text:x.text,sources:[]})).reverse(),...library]}
 function chunks(t){return t.match(/[^\n]{1,240}(?:\s|$)|[^\n]{1,240}/g)||['']}
 function results(){let w=term.trim().toLowerCase();let a=docs().map((d,i)=>[d,i]).filter(([d])=>(d.title+' '+d.text).toLowerCase().includes(w));
@@ -156,6 +171,38 @@ Object.assign(A,{
  readDoc:id=>{reading=+id;position=Math.max(0,chunks(docs()[reading].text).findIndex(x=>x.toLowerCase().includes(term.toLowerCase())));go('reader')},
  resumeRead:()=>{const v=get('kura.read',{});reading=docs().findIndex(d=>d.title===v.title&&d.text.slice(0,100)===v.first);if(reading<0)return toast('Open the copy with this library.');position=Math.min(chunks(docs()[reading].text).length-1,Number(v.position)||0);go('reader')},
  sayPart:()=>speak(chunks(docs()[reading].text)[position]),prevPart:()=>{position=Math.max(0,position-1);draw()},nextPart:()=>{position=Math.min(chunks(docs()[reading].text).length-1,position+1);draw()}
+});
+
+const canResume=()=>queue()[0]?.id===focus.id && !!focus.id;
+const isOngoing=()=>canResume()&&!!(focus.until||focus.paused||focus.elapsed);
+const iconFox=()=>'<img alt="" class="guide" src="fox.webp">';
+function face(){
+ let i=queue()[0], running=isOngoing(), held=running&&focus.paused, end=running&&focus.elapsed;
+ let title=i?i.t:'Make room to sit', step=i?(line(i)===i.t?'':line(i)):'Move the clothes from one chair to a basket. Stop when you can sit down.';
+ let stamp=new Date(), time=stamp.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}), date=stamp.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+ let primary=running?(end?B('finishSession',i.id,'Save my place','o'):held?B('continueSession',i.id,'Resume','o'):B('pauseNow',i.id,'Pause','o')):i?B('begin',i.id,'Start 5 minutes','o'):B('demo','','Try 5 minutes','o');
+ return `<div class="scene"><header><b>Kura</b>${B('listenNow','','Listen')}</header>
+ <div class="dial"><div class="date" id="dateNow">${E(date)}</div><div id="timeNow">${E(time)}</div><div class="skyline"><i></i></div>${iconFox()}</div>
+ <section class="paper"><div class="eyebrow">${running?(end?'Time for a check-in':held?'Paused':'In focus'):canResume()?'Where you left off':i?'Up next':'Try a guided start'}</div>
+ <h1>${E(title)}</h1>${step?'<p>'+E(step)+'</p>':''}
+ ${running?'<div id="minutes">'+(held?duration(focus.paused):end?'Five minutes finished':duration(focus.until-Date.now()))+'</div>':''}
+ <div class="actions">${primary}${running?B('saveStep',i.id,'Stop & save'):i?B('saveStep',i.id,'Edit step'):B('talk','','Use my own')}</div>
+ ${running?'<div class="actions">'+B('talk','','Park a thought')+B('finishTask',i.id,'Done')+'</div>':i?'<div class="actions">'+B('done',i.id,'Done')+B('later',i.id,'Not today')+B('open',i.id,'Details')+'</div>':''}
+ </section>${running?'<div class="foot">'+B('bell','','Spoken cue '+(focus.audio?'on':'off'))+'<small>Keep Kura open for the cue.</small></div>':'<div class="foot">'+B('vault','','Find my notes')+(get('kura.read',null)?B('resumeRead','','Resume reading'):'')+B('go','loop','Data & backup')+'</div>'}</div>`
+}
+function duration(ms){let s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+V.home=face;
+function updateFocus(delta){if(retain({...focus,...delta}))go('home')}
+function begin(id){updateFocus({id,next:focus.steps?.[id]|| (focus.id===id?focus.next:'')||'',until:Date.now()+300000,paused:0,elapsed:false})}
+Object.assign(A,{
+ demo:()=>{A.startChair();begin(queue()[0].id)},begin,
+ pauseNow:()=>updateFocus({paused:Math.max(1,focus.until-Date.now()),until:0}),
+ continueSession:()=>updateFocus({until:Date.now()+focus.paused,paused:0}),
+ finishSession:id=>A.saveStep(id),
+ finishTask:id=>{if(retain({...focus,until:0,paused:0,elapsed:false}))A.done(id)},
+ saveStep:id=>{let i=one(id);$('sheet').innerHTML='<div><h2>Where should we pick up?</h2><label>Next action<input id="nextline" value="'+E(focus.steps?.[id]||(focus.id===id&&focus.next)||i.step||'')+'"></label><div class="bs">'+B('pinNow',id,'Save & stop','o')+B('close','','Cancel')+'</div></div>';$('sheet').hidden=false;$('nextline').focus()},
+ pinNow:id=>{let next=$('nextline').value.trim();if(retain({...focus,id,next,steps:{...focus.steps,[id]:next},until:0,paused:0,elapsed:false})){shut();go('home');toast('Saved for next time.')}},
+ listenNow:()=>{const i=queue()[0];speak(when()+'. '+(i?i.t+(i.t===line(i)?'':'. '+line(i)):'Move the clothes from one chair to a basket. Stop when you can sit down.'))}
 });
 
 navigator.storage?.persist?.();draw();if(location.protocol!=='file:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
